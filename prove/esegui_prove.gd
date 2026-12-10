@@ -40,6 +40,7 @@ func _init() -> void:
 	_prove_indagine_libera()
 	_prove_nessuno_agisce()
 	_prove_stanze()
+	load("res://prove/prove_gurps.gd").new(self).esegui()
 	_prove_equipaggiamento()
 	_prove_bestiario()
 	_prove_incantesimi_in_scontro()

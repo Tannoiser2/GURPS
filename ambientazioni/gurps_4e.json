@@ -1,0 +1,551 @@
+{
+ "id": "gurps_4e",
+ "nome": "GURPS 4a edizione (Lite)",
+ "sistema": "gurps",
+ "attributi": [
+  "ST",
+  "DX",
+  "IQ",
+  "HT"
+ ],
+ "regole": {
+  "sanita": false,
+  "tiro_paura": true,
+  "punti_personaggio": true
+ },
+ "abilita": {
+  "Ascia/Mazza": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Spada a due mani": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Spada corta": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Spada larga": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Coltello": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Lancia": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Bastone": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Frusta": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Pugilato": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Rissa": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Judo": {
+   "attributo": "DX",
+   "difficolta": "D",
+   "predefinito": false
+  },
+  "Karate": {
+   "attributo": "DX",
+   "difficolta": "D",
+   "predefinito": false
+  },
+  "Lotta": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Scudo": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Arco": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Balestra": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Lanciare": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Fionda": {
+   "attributo": "DX",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Armi da fuoco (Pistola)": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Armi da fuoco (Fucile)": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Armi da fuoco (Mitra)": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Armi da fuoco (Fucile a pompa)": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Armi pesanti": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Arma da lancio (Coltello)": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Acrobazia": {
+   "attributo": "DX",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Arrampicarsi": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Cavalcare": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Furtività": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Guidare (Automobile)": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Pilotare": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Nuotare": {
+   "attributo": "HT",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Correre": {
+   "attributo": "HT",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Saltare": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Borseggio": {
+   "attributo": "DX",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Gioco di mano": {
+   "attributo": "DX",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Scassinare": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Barca": {
+   "attributo": "DX",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Sci": {
+   "attributo": "HT",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Portare carichi": {
+   "attributo": "HT",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Bere": {
+   "attributo": "HT",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Diplomazia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Raggirare": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Intimidire": {
+   "attributo": "Vol",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Leadership": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Mercanteggiare": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Recitazione": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Seduzione": {
+   "attributo": "HT",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Savoir-faire": {
+   "attributo": "IQ",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Interrogare": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Parlare in pubblico": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Bassifondi": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Insegnare": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Psicologia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Travestimento": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Medicina": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": false
+  },
+  "Pronto soccorso": {
+   "attributo": "IQ",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Fisiologia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Diagnosi": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Farmacia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Veterinaria": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Chimica": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Fisica": {
+   "attributo": "IQ",
+   "difficolta": "MD",
+   "predefinito": true
+  },
+  "Matematica": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Biologia": {
+   "attributo": "IQ",
+   "difficolta": "MD",
+   "predefinito": true
+  },
+  "Geologia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Astronomia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Storia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Archeologia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Antropologia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Occultismo": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Teologia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Legge": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Contabilità": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Ricerca": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Scrittura": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Lingue": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": false
+  },
+  "Criptografia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Strategia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Tattica": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Meccanica": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Elettronica": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Informatica": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Demolizioni": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Armaiolo": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Fabbro": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Falsificazione": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Navigazione": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Cartografia": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Fotografia": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Arte": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Musica": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Strumento musicale": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": false
+  },
+  "Cucina": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Taumatologia": {
+   "attributo": "IQ",
+   "difficolta": "MD",
+   "predefinito": false
+  },
+  "Esoterismo": {
+   "attributo": "IQ",
+   "difficolta": "MD",
+   "predefinito": false
+  },
+  "Osservazione": {
+   "attributo": "Per",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Seguire tracce": {
+   "attributo": "Per",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Sopravvivenza": {
+   "attributo": "Per",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Naturalismo": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Addestrare animali": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Mimetismo": {
+   "attributo": "IQ",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Pedinare": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Perquisire": {
+   "attributo": "Per",
+   "difficolta": "M",
+   "predefinito": true
+  }
+ },
+ "difficolta": {
+  "F": "Facile",
+  "M": "Media",
+  "D": "Difficile",
+  "MD": "Molto difficile"
+ },
+ "modificatori_prova": {
+  "normale": 0,
+  "arduo": -4,
+  "estremo": -8,
+  "facile": 4
+ },
+ "punti_iniziali": {
+  "comune": 75,
+  "eroico": 150,
+  "leggendario": 250
+ },
+ "limite_svantaggi": -50
+}

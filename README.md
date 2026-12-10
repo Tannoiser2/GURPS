@@ -14,15 +14,19 @@ Le regole del Richiamo di Cthulhu (d100) vanno sostituite con quelle di GURPS
 1. [x] Copia del motore di Cthulhu
 2. [x] Tabelle di GURPS-legacy convertite in JSON (`dati/`): abilita',
        vantaggi e svantaggi, armi, incantesimi, oggetti
-3. [ ] Prove: 3d6 sotto l'abilita' effettiva, critici, margine, confronti
-       rapidi, reazioni (da `riferimenti/legacy/`)
-4. [ ] Combattimento: attacco e difesa attiva (schivata, parata, blocco),
+3. [x] Prove: 3d6 sotto l'abilita' effettiva, critici, margine, confronti
+       rapidi, reazioni, probabilita' (`regole/gurps/tiri.gd`)
+4. [x] Combattimento (`regole/gurps/combattimento.gd`): attacco e difesa attiva (schivata, parata, blocco),
        danni e RD, soglie di ferita, shock, ferita grave, atterramento, tiri
-       contro la morte, attacco/difesa totale, gittata e raffica
-5. [ ] Scheda e creazione a punti; crescita con i punti personaggio
+       contro la morte, attacco/difesa totale, gittata (raffica: da fare)
+5. [~] Personaggio (`regole/gurps/personaggio.gd`): attributi, secondarie,
+       abilita' a punti con predefiniti, danno base, costo in punti.
+       Da fare: schermata di creazione, crescita
+5b. [ ] Collegare le regole GURPS a partita, scontro e interfaccia
+       (oggi il motore usa ancora quelle del Richiamo)
 6. [ ] Interfaccia: abilita' e probabilita' in 3d6 al posto delle percentuali
-7. [ ] Ambientazione `gurps_4e` al posto di `cthulhu_7e` (che resta solo
-       perche' le prove del motore girino)
+7. [~] Ambientazione `gurps_4e` (103 abilita' con attributo, difficolta' e
+       predefinito); `cthulhu_7e` resta finche' il motore non e' collegato
 8. [ ] Pubblicazione su Pages (il flusso e' sospeso:
        `.github/workflows/pages.yml.sospeso`)
 

@@ -1,0 +1,94 @@
+extends RefCounted
+## Prove delle regole GURPS (3d6, abilita', combattimento).
+
+var prove: Object
+
+func _init(chi_prova: Object) -> void:
+	prove = chi_prova
+
+func uguale(a: Variant, b: Variant, cosa: String) -> void:
+	prove.uguale(a, b, cosa)
+
+
+func esegui() -> void:
+	_tiri()
+	_personaggio()
+	_combattimento()
+
+
+func _tiri() -> void:
+	uguale([GurpsTiri.livello(4, 3), GurpsTiri.livello(5, 14), GurpsTiri.livello(5, 15), GurpsTiri.livello(6, 16)],
+		[GurpsTiri.CRITICO, GurpsTiri.SUCCESSO, GurpsTiri.CRITICO, GurpsTiri.CRITICO], "successi critici: 3-4 sempre, 5 con 15+, 6 con 16+")
+	uguale([GurpsTiri.livello(18, 20), GurpsTiri.livello(17, 15), GurpsTiri.livello(17, 16), GurpsTiri.livello(16, 6)],
+		[GurpsTiri.DISASTRO, GurpsTiri.DISASTRO, GurpsTiri.FALLIMENTO, GurpsTiri.DISASTRO], "fallimenti critici: 18, 17 con 15 o meno, 10 sopra l'abilita'")
+	uguale(GurpsTiri.livello(17, 20), GurpsTiri.FALLIMENTO, "il 17 fallisce sempre")
+	uguale(snappedf(GurpsTiri.probabilita(10), 0.001), 0.5, "abilita' 10: una volta su due")
+	uguale(snappedf(GurpsTiri.probabilita(3), 0.001), snappedf(4.0 / 216.0, 0.001), "abilita' 3: solo i critici")
+	uguale(snappedf(GurpsTiri.probabilita(20), 0.001), snappedf(212.0 / 216.0, 0.001), "abilita' 20: falliscono solo 17 e 18")
+	var d := Dadi.new(1)
+	d.prepara([3, 4, 5, 6, 6, 6])
+	var c: Dictionary = GurpsTiri.confronto(d, 14, 14)
+	uguale([c["a"]["margine"], c["b"]["margine"], c["vincitore"]], [2, -4, "a"], "confronto rapido: vince chi riesce")
+	d.prepara([2, 3])
+	uguale(GurpsTiri.danno(d, "2d+1"), 6, "danno 2d+1")
+	d.prepara([1])
+	uguale(GurpsTiri.danno(d, "1d-3"), 0, "il danno non va sotto zero")
+
+
+func _personaggio() -> void:
+	var p: GurpsPersonaggio = GurpsPersonaggio.crea({"nome": "Ada", "attributi": {"ST": 12, "DX": 13, "IQ": 11, "HT": 11},
+		"abilita": {"Spada larga": 4, "Pronto soccorso": 1, "Medicina": 2}})
+	uguale([p.pf_max(), p.volonta(), p.pa_max(), p.velocita(), p.movimento(), p.schivata()], [12, 11, 11, 6.0, 6, 9], "caratteristiche secondarie")
+	uguale([p.danno_base("spinta"), p.danno_base("fendente"), p.risolvi_danno("sw+1"), p.risolvi_danno("thr")], ["1d-1", "1d+2", "1d+3", "1d-1"], "danno base con ST 12")
+	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/gurps_4e.json")
+	var ab: Dictionary = amb.abilita_base()
+	uguale(p.livello_abilita("Spada larga", ab["Spada larga"]), 14, "DX 13, Media con 4 punti: DX+1")
+	uguale(p.livello_abilita("Pronto soccorso", ab["Pronto soccorso"]), 11, "IQ 11, Facile con 1 punto: IQ")
+	uguale(p.livello_abilita("Medicina", ab["Medicina"]), 10, "IQ 11, Difficile con 2 punti: IQ-1")
+	uguale(p.livello_abilita("Furtività", ab["Furtività"]), 8, "senza punti: predefinito DX-5")
+	uguale(p.livello_abilita("Judo", ab["Judo"]), 0, "Judo non ha predefinito")
+	uguale([GurpsPersonaggio.relativo("M", 8), GurpsPersonaggio.relativo("M", 12), GurpsPersonaggio.relativo("D", 4)], [2, 3, 0], "punti e livelli")
+	uguale(p.punti_attributi(), 20 + 60 + 20 + 10, "costo degli attributi")
+	var copia: GurpsPersonaggio = GurpsPersonaggio.da_dizionario(p.in_dizionario())
+	uguale([copia.ST, copia.abilita_punti["Spada larga"], copia.pf], [12, 4, 12], "salvataggio del personaggio")
+
+
+func _combattimento() -> void:
+	var a: GurpsPersonaggio = GurpsPersonaggio.crea({"nome": "Ada", "attributi": {"ST": 12, "DX": 13, "IQ": 10, "HT": 11}})
+	var b: GurpsPersonaggio = GurpsPersonaggio.crea({"nome": "Bruto", "attributi": {"ST": 10, "DX": 10, "IQ": 10, "HT": 10}, "rd": 1})
+	var spada := {"danno": "sw+1", "tipo": "cut"}
+	var d := Dadi.new(2)
+	# Attacco 10 su 14, schivata (8) fallita con 15, danno 1d+3 = 4+3 = 7; 7-1 RD = 6 x1,5 = 9.
+	d.prepara([3, 3, 4, 5, 5, 5, 4, 3, 3, 3])
+	var r: Dictionary = GurpsCombattimento.attacca(d, a, 14, spada, b, {"tipo": "schivata"})
+	uguale([r["colpito"], r["difeso"], r["danno"], r["ferita"], b.pf], [true, false, 7, 9, 1], "spada che passa la schivata: 6 oltre la RD, x1,5 per il taglio")
+	uguale([b.shock, r["eventi"].has("ferita_grave"), b.stordito], [4, true, false], "ferita grave: piu' di meta' dei PF, tiro su HT riuscito")
+	# Colpo critico: niente difesa.
+	b = GurpsPersonaggio.crea({"nome": "Bruto", "attributi": {"ST": 10, "DX": 10, "IQ": 10, "HT": 10}})
+	d.prepara([1, 1, 1, 1, 1])
+	r = GurpsCombattimento.attacca(d, a, 14, {"danno": "2d", "tipo": "cr"}, b, {"tipo": "parata", "abilita": 14})
+	uguale([r["eventi"].has("colpo_critico"), r["difesa"].is_empty(), r["ferita"]], [true, true, 2], "il colpo critico non si difende")
+	# Parata riuscita.
+	d.prepara([3, 4, 4, 3, 3, 3])
+	r = GurpsCombattimento.attacca(d, a, 14, spada, b, {"tipo": "parata", "abilita": 12})
+	uguale([r["difeso"], r["difesa"]["valore"]], [true, 9], "parata: 3 + abilita'/2")
+	uguale(GurpsCombattimento.valore_difesa(b, "parata", 12, {"a_distanza": true}), 0, "i proiettili non si parano")
+	uguale(GurpsCombattimento.valore_difesa(b, "schivata", 0, {"ritirata": true, "difesa_totale": true}), 8 + 3 + 2, "schivata con ritirata e difesa totale")
+	# Sotto zero: tiro per restare coscienti, poi contro la morte.
+	var c: GurpsPersonaggio = GurpsPersonaggio.crea({"nome": "Cleo", "attributi": {"ST": 10, "DX": 10, "IQ": 10, "HT": 12}})
+	c.pf = 2
+	d.prepara([2, 2, 2, 6, 6, 6])
+	var ev: Array = GurpsCombattimento.ferisci(d, c, 4)
+	uguale([c.pf, c.svenuto, ev.has("ferita_grave")], [-2, false, false], "a -2 PF tiro su HT riuscito: resta in piedi")
+	c.pf = -8
+	d.prepara([6, 6, 6])
+	ev = GurpsCombattimento.ferisci(d, c, 3)
+	uguale([c.pf, c.morto, ev.has("morto")], [-11, true, true], "a -1xPF tiro contro la morte fallito")
+	c = GurpsPersonaggio.crea({"nome": "Dino", "attributi": {"ST": 10, "DX": 10, "IQ": 10, "HT": 10}})
+	d.prepara([3, 3, 3])
+	ev = GurpsCombattimento.ferisci(d, c, 60)
+	uguale([c.morto, ev.back()], [true, "morto"], "a -5xPF morte certa, anche col tiro su HT riuscito")
+	uguale([GurpsCombattimento.penalita_distanza(2), GurpsCombattimento.penalita_distanza(10), GurpsCombattimento.penalita_distanza(100)], [0, -4, -10], "penalita' per la distanza")
+	var e: GurpsPersonaggio = GurpsPersonaggio.crea({"attributi": {"DX": 12}})
+	uguale(GurpsCombattimento.livello_attacco(14, e, {"manovra": "attacco_totale"}), 18, "attacco totale +4 in mischia")
+	uguale(GurpsCombattimento.livello_attacco(14, e, {"manovra": "muovi_e_attacca"}), 9, "muovi e attacca: al massimo 9")
