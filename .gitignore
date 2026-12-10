@@ -1,0 +1,7 @@
+.godot/
+*.import
+export/
+.DS_Store
+# I moduli di avventura convertiti non stanno mai in questo repository.
+avventure_private/
+versione.json

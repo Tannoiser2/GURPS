@@ -1,0 +1,6 @@
+{
+  "api_key": "AIzaSyB3QVc2bpnit-CqTNOX3UZWgeS_26i5LXY",
+  "database_url": "https://gurps-d5d46-default-rtdb.europe-west1.firebasedatabase.app",
+  "auth_url": "https://identitytoolkit.googleapis.com/v1",
+  "token_url": "https://securetoken.googleapis.com/v1"
+}

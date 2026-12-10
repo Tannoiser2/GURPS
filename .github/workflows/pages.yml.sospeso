@@ -1,0 +1,80 @@
+name: Pubblica su Pages
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recupera i modelli di esportazione
+        id: modelli
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.7.stable
+          key: godot-4.7-stable-web
+      - name: Scarica Godot 4.7
+        run: |
+          curl -sL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          mv Godot_v4.7-stable_linux.x86_64 "$RUNNER_TEMP/godot"
+          rm godot.zip
+      - name: Scarica i modelli web
+        if: steps.modelli.outputs.cache-hit != 'true'
+        run: |
+          curl -sL -o modelli.tpz https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.7.stable
+          unzip -oj modelli.tpz templates/web_nothreads_release.zip templates/web_nothreads_debug.zip templates/version.txt -d ~/.local/share/godot/export_templates/4.7.stable/
+          rm modelli.tpz
+      - name: Prove del motore
+        run: |
+          "$RUNNER_TEMP/godot" --headless --path . --import
+          "$RUNNER_TEMP/godot" --headless --path . -s prove/esegui_prove.gd
+      - name: Esporta per il web
+        run: |
+          printf '{"commit": "%s", "data": "%s"}' "${GITHUB_SHA::7}" "$(TZ=Europe/Rome date +'%d/%m/%Y %H:%M')" > versione.json
+          mkdir -p export/web
+          "$RUNNER_TEMP/godot" --headless --path . --export-release "Web" export/web/index.html
+          test -s export/web/index.wasm
+          # Il pacchetto del gioco cambia nome a ogni pubblicazione: nessun browser
+          # puo' tenersi in memoria la versione vecchia.
+          mv export/web/index.pck "export/web/index-${GITHUB_SHA::7}.pck"
+          sed -i "s/\"index.pck\":/\"index-${GITHUB_SHA::7}.pck\":/; s/\"focusCanvas\":/\"mainPack\":\"index-${GITHUB_SHA::7}.pck\",\"focusCanvas\":/" export/web/index.html
+          grep -q "index-${GITHUB_SHA::7}.pck" export/web/index.html
+          touch export/web/.nojekyll
+      - name: Carica sul ramo gh-pages
+        run: |
+          cd export/web
+          git init -q -b gh-pages
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Pubblicazione da ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+      - name: Prepara il pacchetto per Pages
+        run: rm -rf export/web/.git
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: export/web
+  # Se nelle impostazioni la sorgente di Pages e' "GitHub Actions", il sito si
+  # pubblica da qui; se e' il ramo gh-pages, basta il lavoro precedente.
+  diretta:
+    needs: pubblica
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblicazione.outputs.page_url }}
+    steps:
+      - name: Pubblica con GitHub Actions
+        id: pubblicazione
+        uses: actions/deploy-pages@v4
+      - name: Indirizzo
+        run: echo "Sito pubblicato a ${{ steps.pubblicazione.outputs.page_url }}"

@@ -1,0 +1,29 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="GURPS"
+config/description="Gioco di ruolo con Custode digitale. Motore delle regole a d100."
+run/main_scene="res://interfaccia/principale.tscn"
+config/features=PackedStringArray("4.7")
+
+[audio]
+
+general/text_to_speech=true
+
+[display]
+
+window/size/viewport_width=1180
+window/size/viewport_height=820
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.063, 0.09, 0.102, 1)

@@ -1,0 +1,369 @@
+{
+ "per_caratteristica": {
+  "forza": [
+   "combattere",
+   "resistere",
+   "forzare",
+   "proteggere",
+   "trasportare",
+   "intimidire",
+   "lottare",
+   "sopravvivere",
+   "demolire",
+   "nuotare",
+   "arrampicarsi",
+   "lanciare",
+   "sollevare",
+   "saltare"
+  ],
+  "agilita": [
+   "schivare",
+   "furtivita",
+   "acrobazia",
+   "rapidita",
+   "mira",
+   "guidare",
+   "manualita",
+   "infiltrarsi",
+   "scassinare",
+   "pedinare",
+   "cavalcare",
+   "mimetizzare",
+   "equilibrio",
+   "borseggiare"
+  ],
+  "intelligenza": [
+   "investigare",
+   "analizzare",
+   "tecnologia",
+   "medicina",
+   "cultura",
+   "strategia",
+   "decifrare",
+   "osservare",
+   "ingegneria",
+   "scienze",
+   "legge",
+   "occultismo",
+   "seguire_tracce",
+   "navigare",
+   "sopravvivenza_urbana",
+   "storia",
+   "economia",
+   "meccanica",
+   "elettronica",
+   "informatica",
+   "astronomia",
+   "biologia",
+   "chimica",
+   "fisica",
+   "linguistica",
+   "filosofia",
+   "teologia",
+   "politica"
+  ],
+  "empatia": [
+   "persuadere",
+   "ingannare",
+   "intuire",
+   "calmare",
+   "ispirare",
+   "curare",
+   "comandare",
+   "comunicare",
+   "intrattenere",
+   "etichetta",
+   "recitazione",
+   "parlare_in_pubblico",
+   "interrogare",
+   "seduzione"
+  ]
+ },
+ "info": {
+  "combattere": {
+   "stat": "forza",
+   "difficulty": "M"
+  },
+  "resistere": {
+   "stat": "empatia",
+   "difficulty": "E"
+  },
+  "forzare": {
+   "stat": "forza",
+   "difficulty": "E"
+  },
+  "proteggere": {
+   "stat": "forza",
+   "difficulty": "M"
+  },
+  "trasportare": {
+   "stat": "forza",
+   "difficulty": "E"
+  },
+  "intimidire": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "lottare": {
+   "stat": "forza",
+   "difficulty": "M"
+  },
+  "sopravvivere": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "demolire": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "nuotare": {
+   "stat": "empatia",
+   "difficulty": "E"
+  },
+  "arrampicarsi": {
+   "stat": "agilita",
+   "difficulty": "M"
+  },
+  "lanciare": {
+   "stat": "agilita",
+   "difficulty": "E"
+  },
+  "sollevare": {
+   "stat": "forza",
+   "difficulty": "E"
+  },
+  "saltare": {
+   "stat": "agilita",
+   "difficulty": "E"
+  },
+  "schivare": {
+   "stat": "agilita",
+   "difficulty": "E"
+  },
+  "furtivita": {
+   "stat": "agilita",
+   "difficulty": "M"
+  },
+  "acrobazia": {
+   "stat": "agilita",
+   "difficulty": "D"
+  },
+  "rapidita": {
+   "stat": "agilita",
+   "difficulty": "E"
+  },
+  "mira": {
+   "stat": "agilita",
+   "difficulty": "E"
+  },
+  "guidare": {
+   "stat": "agilita",
+   "difficulty": "M"
+  },
+  "manualita": {
+   "stat": "agilita",
+   "difficulty": "M"
+  },
+  "infiltrarsi": {
+   "stat": "agilita",
+   "difficulty": "M"
+  },
+  "scassinare": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "pedinare": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "cavalcare": {
+   "stat": "agilita",
+   "difficulty": "M"
+  },
+  "mimetizzare": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "equilibrio": {
+   "stat": "agilita",
+   "difficulty": "E"
+  },
+  "borseggiare": {
+   "stat": "agilita",
+   "difficulty": "M"
+  },
+  "investigare": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "analizzare": {
+   "stat": "intelligenza",
+   "difficulty": "D"
+  },
+  "tecnologia": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "medicina": {
+   "stat": "intelligenza",
+   "difficulty": "D"
+  },
+  "cultura": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "strategia": {
+   "stat": "intelligenza",
+   "difficulty": "D"
+  },
+  "decifrare": {
+   "stat": "intelligenza",
+   "difficulty": "D"
+  },
+  "osservare": {
+   "stat": "intelligenza",
+   "difficulty": "E"
+  },
+  "ingegneria": {
+   "stat": "intelligenza",
+   "difficulty": "D"
+  },
+  "scienze": {
+   "stat": "intelligenza",
+   "difficulty": "D"
+  },
+  "legge": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "occultismo": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "seguire_tracce": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "navigare": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "sopravvivenza_urbana": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "storia": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "economia": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "meccanica": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "elettronica": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "informatica": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "astronomia": {
+   "stat": "intelligenza",
+   "difficulty": "D"
+  },
+  "biologia": {
+   "stat": "intelligenza",
+   "difficulty": "D"
+  },
+  "chimica": {
+   "stat": "intelligenza",
+   "difficulty": "D"
+  },
+  "fisica": {
+   "stat": "intelligenza",
+   "difficulty": "D"
+  },
+  "linguistica": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "filosofia": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "teologia": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "politica": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "persuadere": {
+   "stat": "empatia",
+   "difficulty": "M"
+  },
+  "ingannare": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "intuire": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "calmare": {
+   "stat": "empatia",
+   "difficulty": "M"
+  },
+  "ispirare": {
+   "stat": "empatia",
+   "difficulty": "M"
+  },
+  "curare": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "comandare": {
+   "stat": "empatia",
+   "difficulty": "M"
+  },
+  "comunicare": {
+   "stat": "empatia",
+   "difficulty": "E"
+  },
+  "intrattenere": {
+   "stat": "empatia",
+   "difficulty": "M"
+  },
+  "etichetta": {
+   "stat": "intelligenza",
+   "difficulty": "E"
+  },
+  "recitazione": {
+   "stat": "empatia",
+   "difficulty": "M"
+  },
+  "parlare_in_pubblico": {
+   "stat": "empatia",
+   "difficulty": "M"
+  },
+  "interrogare": {
+   "stat": "intelligenza",
+   "difficulty": "M"
+  },
+  "seduzione": {
+   "stat": "empatia",
+   "difficulty": "M"
+  }
+ },
+ "penalita_predefinita": {
+  "E": 3,
+  "M": 4,
+  "D": 5
+ }
+}

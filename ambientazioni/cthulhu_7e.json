@@ -1,0 +1,5735 @@
+{
+ "id": "cthulhu_7e",
+ "nome": "Il Richiamo di Cthulhu, 7a edizione",
+ "caratteristiche": [
+  "FOR",
+  "COS",
+  "TAG",
+  "DES",
+  "FAS",
+  "INT",
+  "POT",
+  "IST"
+ ],
+ "regole": {
+  "sanita": true,
+  "spesa_fortuna": true,
+  "tiro_forzato": true,
+  "magia": true,
+  "san_disastro_perdita_massima": true,
+  "soglia_trauma": 5
+ },
+ "abilita": {
+  "Ammaliare": 15,
+  "Antropologia": 1,
+  "Archeologia": 1,
+  "Armi da Fuoco (Pistola)": 20,
+  "Armi da Fuoco (Fucile/Shotgun)": 25,
+  "Arti e Mestieri": 5,
+  "Ascoltare": 20,
+  "Biblioteconomia": 20,
+  "Camuffare": 5,
+  "Cavalcare": 5,
+  "Combattere (Rissa)": 25,
+  "Contabilità": 5,
+  "Furtività": 20,
+  "Guidare Auto": 20,
+  "Individuare": 25,
+  "Intimidire": 15,
+  "Lanciare": 20,
+  "Legge": 5,
+  "Lingua (Altra)": 1,
+  "Lingua Madre": "IST",
+  "Manovrare Macchinari Pesanti": 1,
+  "Medicina": 1,
+  "Miti di Cthulhu": 0,
+  "Naturalistica": 10,
+  "Navigare": 10,
+  "Nuotare": 20,
+  "Occultismo": 5,
+  "Persuadere": 10,
+  "Pilotare": 1,
+  "Primo Soccorso": 30,
+  "Psicoanalisi": 1,
+  "Psicologia": 10,
+  "Raggirare": 5,
+  "Rapidità di Mano": 10,
+  "Riparazioni Elettriche": 10,
+  "Riparazioni Meccaniche": 10,
+  "Saltare": 20,
+  "Scalare": 20,
+  "Scassinare": 1,
+  "Schivare": "DES/2",
+  "Scienza": 1,
+  "Seguire Tracce": 10,
+  "Sopravvivenza": 10,
+  "Storia": 5,
+  "Valore di Credito": 0,
+  "Valutare": 5,
+  "Immersione": 1
+ },
+ "armi": {
+  "disarmato": {
+   "nome": "Attacco disarmato",
+   "danno": "1D3",
+   "abilita": "Combattere (Rissa)",
+   "mischia": true,
+   "trafigge": false
+  },
+  "coltello_piccolo": {
+   "nome": "Coltello piccolo",
+   "danno": "1D4",
+   "abilita": "Combattere (Rissa)",
+   "mischia": true,
+   "trafigge": true
+  },
+  "machete": {
+   "nome": "Machete",
+   "danno": "1D8",
+   "abilita": "Combattere (Rissa)",
+   "mischia": true,
+   "trafigge": true
+  },
+  "randello_piccolo": {
+   "nome": "Randello piccolo",
+   "danno": "1D6",
+   "abilita": "Combattere (Rissa)",
+   "mischia": true,
+   "trafigge": false
+  },
+  "mazza_baseball": {
+   "nome": "Mazza da baseball",
+   "danno": "1D8",
+   "abilita": "Combattere (Rissa)",
+   "mischia": true,
+   "trafigge": false
+  },
+  "pistola": {
+   "nome": "Pistola",
+   "danno": "1D10",
+   "abilita": "Armi da Fuoco (Pistola)",
+   "mischia": false,
+   "trafigge": true,
+   "colpi_round": 3
+  },
+  "shotgun": {
+   "nome": "Shotgun",
+   "danno": "2D6",
+   "danno_ravvicinato": "4D6",
+   "abilita": "Armi da Fuoco (Fucile/Shotgun)",
+   "mischia": false,
+   "trafigge": false,
+   "colpi_round": 1
+  },
+  "fucile": {
+   "nome": "Fucile",
+   "danno": "2D6+4",
+   "abilita": "Armi da Fuoco (Fucile/Shotgun)",
+   "mischia": false,
+   "trafigge": true,
+   "colpi_round": 1
+  }
+ },
+ "episodi_follia": [
+  "Amnesia",
+  "Disabilità psicosomatica",
+  "Violenza",
+  "Paranoia",
+  "Persona importante",
+  "Svenimento",
+  "Fuga in preda al panico",
+  "Isteria fisica o sfogo emotivo",
+  "Fobia",
+  "Mania"
+ ],
+ "specializzazioni": {
+  "Arti e Mestieri": [
+   "Arti e Mestieri (Fotografia)",
+   "Arti e Mestieri (Belle Arti)",
+   "Arti e Mestieri (Letteratura)",
+   "Arti e Mestieri (Recitazione)",
+   "Arti e Mestieri (Strumento musicale)",
+   "Arti e Mestieri (Disegno Tecnico)",
+   "Arti e Mestieri (Falegnameria)",
+   "Arti e Mestieri (Falsificare)",
+   "Arti e Mestieri (Agricoltura)",
+   "Arti e Mestieri (Cucina)"
+  ],
+  "Lingua (Altra)": [
+   "Lingua (Latino)",
+   "Lingua (Greco antico)",
+   "Lingua (Francese)",
+   "Lingua (Tedesco)",
+   "Lingua (Italiano)",
+   "Lingua (Inglese)",
+   "Lingua (Arabo)",
+   "Lingua (Turco)",
+   "Lingua (Russo)",
+   "Lingua (Ebraico)"
+  ],
+  "Scienza": [
+   "Scienza (Astronomia)",
+   "Scienza (Biologia)",
+   "Scienza (Botanica)",
+   "Scienza (Chimica)",
+   "Scienza (Crittografia)",
+   "Scienza (Farmacia)",
+   "Scienza (Fisica)",
+   "Scienza (Geologia)",
+   "Scienza (Ingegneria)",
+   "Scienza (Matematica)",
+   "Scienza (Meteorologia)",
+   "Scienza (Scienza Forense)",
+   "Scienza (Zoologia)"
+  ],
+  "Pilotare": [
+   "Pilotare (Aereo)",
+   "Pilotare (Imbarcazione)"
+  ],
+  "Sopravvivenza": [
+   "Sopravvivenza (Deserto)",
+   "Sopravvivenza (Mare)",
+   "Sopravvivenza (Artico)",
+   "Sopravvivenza (Foresta)"
+  ]
+ },
+ "professioni": {
+  "Antiquario": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    30,
+    70
+   ],
+   "lovecraftiana": true,
+   "abilita": [
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    "Biblioteconomia",
+    "Individuare",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Storia",
+    "Valutare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ]
+  },
+  "Artista": {
+   "punti": [
+    "IST*2",
+    "DES|POT*2"
+   ],
+   "credito": [
+    9,
+    50
+   ],
+   "abilita": [
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    "Individuare",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    {
+     "scelta": [
+      "Naturalistica",
+      "Storia"
+     ],
+     "quante": 1,
+     "nome": "Naturalistica o Storia"
+    },
+    "Psicologia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ]
+  },
+  "Atleta": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    70
+   ],
+   "abilita": [
+    "Cavalcare",
+    "Combattere (Rissa)",
+    "Lanciare",
+    "Nuotare",
+    "Saltare",
+    "Scalare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ]
+  },
+  "Autore": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "lovecraftiana": true,
+   "abilita": [
+    "Arti e Mestieri (Letteratura)",
+    "Biblioteconomia",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Lingua Madre",
+    "Naturalistica",
+    "Occultismo",
+    "Psicologia",
+    "Storia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ]
+  },
+  "Avvocato": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    30,
+    80
+   ],
+   "abilita": [
+    "Biblioteconomia",
+    "Contabilità",
+    "Legge",
+    "Psicologia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ]
+  },
+  "Bibliotecario": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    35
+   ],
+   "lovecraftiana": true,
+   "abilita": [
+    "Biblioteconomia",
+    "Contabilità",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Lingua Madre",
+    {
+     "scelta": "qualsiasi",
+     "quante": 4,
+     "nome": "quattro abilità a scelta"
+    }
+   ]
+  },
+  "Clero, Persona del": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    60
+   ],
+   "abilita": [
+    "Ascoltare",
+    "Biblioteconomia",
+    "Contabilità",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Psicologia",
+    "Storia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ]
+  },
+  "Contadino": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Arti e Mestieri (Agricoltura)",
+    "Guidare Auto",
+    "Manovrare Macchinari Pesanti",
+    "Naturalistica",
+    "Riparazioni Meccaniche",
+    "Seguire Tracce",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ]
+  },
+  "Criminale": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    5,
+    65
+   ],
+   "abilita": [
+    "Furtività",
+    "Individuare",
+    "Psicologia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Camuffare",
+      "Combattere (Rissa)",
+      "Rapidità di Mano",
+      "Riparazioni Meccaniche",
+      "Scassinare",
+      "Valutare"
+     ],
+     "quante": 4,
+     "nome": "quattro tra Armi da Fuoco, Camuffare, Combattere, Rapidità di Mano, Riparazioni Meccaniche, Scassinare, Valutare"
+    }
+   ]
+  },
+  "Dilettante": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    50,
+    99
+   ],
+   "lovecraftiana": true,
+   "abilita": [
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    "Cavalcare",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 3,
+     "nome": "tre abilità a scelta"
+    }
+   ]
+  },
+  "Dottore in Medicina": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    30,
+    80
+   ],
+   "abilita": [
+    "Lingua (Latino)",
+    "Medicina",
+    "Primo Soccorso",
+    "Psicologia",
+    "Scienza (Biologia)",
+    "Scienza (Farmacia)",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ]
+  },
+  "Fanatico": {
+   "punti": [
+    "IST*2",
+    "FAS|POT*2"
+   ],
+   "credito": [
+    0,
+    30
+   ],
+   "abilita": [
+    "Furtività",
+    "Psicologia",
+    "Storia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 3,
+     "nome": "tre abilità a scelta"
+    }
+   ]
+  },
+  "Giornalista": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "lovecraftiana": true,
+   "abilita": [
+    "Arti e Mestieri (Fotografia)",
+    "Biblioteconomia",
+    "Lingua Madre",
+    "Psicologia",
+    "Storia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ]
+  },
+  "Ingegnere": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    30,
+    60
+   ],
+   "abilita": [
+    "Arti e Mestieri (Disegno Tecnico)",
+    "Biblioteconomia",
+    "Manovrare Macchinari Pesanti",
+    "Riparazioni Elettriche",
+    "Riparazioni Meccaniche",
+    "Scienza (Fisica)",
+    "Scienza (Ingegneria)",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ]
+  },
+  "Intrattenitore": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    9,
+    70
+   ],
+   "abilita": [
+    "Arti e Mestieri (Recitazione)",
+    "Ascoltare",
+    "Camuffare",
+    "Psicologia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ]
+  },
+  "Investigatore di Polizia": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    20,
+    50
+   ],
+   "lovecraftiana": true,
+   "abilita": [
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    {
+     "scelta": [
+      "Arti e Mestieri (Recitazione)",
+      "Camuffare"
+     ],
+     "quante": 1,
+     "nome": "Arti e Mestieri (Recitazione) o Camuffare"
+    },
+    "Ascoltare",
+    "Individuare",
+    "Legge",
+    "Psicologia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ]
+  },
+  "Investigatore Privato": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Arti e Mestieri (Fotografia)",
+    "Biblioteconomia",
+    "Camuffare",
+    "Individuare",
+    "Legge",
+    "Psicologia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ]
+  },
+  "Membro della Tribù": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    0,
+    15
+   ],
+   "abilita": [
+    "Ascoltare",
+    {
+     "scelta": [
+      "Combattere (Rissa)",
+      "Lanciare"
+     ],
+     "quante": 1,
+     "nome": "Combattere (Rissa) o Lanciare"
+    },
+    "Individuare",
+    "Naturalistica",
+    "Nuotare",
+    "Occultismo",
+    "Scalare",
+    {
+     "scelta": "Sopravvivenza",
+     "quante": 1,
+     "nome": "Sopravvivenza"
+    }
+   ]
+  },
+  "Missionario": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    0,
+    30
+   ],
+   "abilita": [
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    "Medicina",
+    "Naturalistica",
+    "Primo Soccorso",
+    "Riparazioni Meccaniche",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ]
+  },
+  "Musicista": {
+   "punti": [
+    "IST*2",
+    "DES|POT*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Arti e Mestieri (Strumento musicale)",
+    "Ascoltare",
+    "Psicologia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 4,
+     "nome": "quattro abilità a scelta"
+    }
+   ]
+  },
+  "Parapsicologo": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Antropologia",
+    "Arti e Mestieri (Fotografia)",
+    "Biblioteconomia",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Occultismo",
+    "Psicologia",
+    "Storia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ]
+  },
+  "Pilota": {
+   "punti": [
+    "IST*2",
+    "DES*2"
+   ],
+   "credito": [
+    20,
+    70
+   ],
+   "abilita": [
+    "Manovrare Macchinari Pesanti",
+    "Navigare",
+    "Pilotare (Aereo)",
+    "Riparazioni Elettriche",
+    "Riparazioni Meccaniche",
+    "Scienza (Astronomia)",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ]
+  },
+  "Professore": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    20,
+    70
+   ],
+   "lovecraftiana": true,
+   "abilita": [
+    "Biblioteconomia",
+    "Lingua Madre",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Psicologia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 4,
+     "nome": "quattro abilità a scelta"
+    }
+   ]
+  },
+  "Soldato": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Combattere (Rissa)",
+    "Furtività",
+    {
+     "scelta": [
+      "Nuotare",
+      "Scalare"
+     ],
+     "quante": 1,
+     "nome": "Nuotare o Scalare"
+    },
+    "Schivare",
+    {
+     "scelta": "Sopravvivenza",
+     "quante": 1,
+     "nome": "Sopravvivenza"
+    },
+    {
+     "scelta": [
+      "Lingua (Francese)",
+      "Lingua (Tedesco)",
+      "Medicina",
+      "Primo Soccorso",
+      "Riparazioni Meccaniche"
+     ],
+     "quante": 2,
+     "nome": "due tra Lingua (Altra), Medicina, Primo Soccorso, Riparazioni Meccaniche"
+    }
+   ]
+  },
+  "Ufficiale di Polizia": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Combattere (Rissa)",
+    "Individuare",
+    "Legge",
+    "Primo Soccorso",
+    "Psicologia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": [
+      "Cavalcare",
+      "Guidare Auto"
+     ],
+     "quante": 1,
+     "nome": "Cavalcare o Guidare Auto"
+    }
+   ]
+  },
+  "Ufficiale Militare": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    20,
+    70
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Contabilità",
+    "Navigare",
+    "Psicologia",
+    {
+     "scelta": "Sopravvivenza",
+     "quante": 1,
+     "nome": "Sopravvivenza"
+    },
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ]
+  },
+  "Contabile": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    30,
+    70
+   ],
+   "abilita": [
+    "Contabilità",
+    "Legge",
+    "Biblioteconomia",
+    "Ascoltare",
+    "Persuadere",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Acrobata": {
+   "punti": [
+    "IST*2",
+    "DES*2"
+   ],
+   "credito": [
+    9,
+    20
+   ],
+   "abilita": [
+    "Scalare",
+    "Schivare",
+    "Saltare",
+    "Lanciare",
+    "Individuare",
+    "Nuotare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Attore di Teatro": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    9,
+    40
+   ],
+   "abilita": [
+    "Arti e Mestieri (Recitazione)",
+    "Camuffare",
+    "Combattere (Rissa)",
+    "Storia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Psicologia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Star del Cinema": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    20,
+    90
+   ],
+   "abilita": [
+    "Arti e Mestieri (Recitazione)",
+    "Camuffare",
+    "Guidare Auto",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Psicologia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Investigatore di Agenzia": {
+   "punti": [
+    "IST*2",
+    "FOR|DES*2"
+   ],
+   "credito": [
+    20,
+    45
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Combattere (Rissa)",
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Legge",
+    "Biblioteconomia",
+    "Psicologia",
+    "Furtività",
+    "Seguire Tracce"
+   ],
+   "manuale": "investigatore"
+  },
+  "Alienista": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    10,
+    60
+   ],
+   "abilita": [
+    "Legge",
+    "Ascoltare",
+    "Medicina",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Psicoanalisi",
+    "Psicologia",
+    "Scienza (Biologia)",
+    "Scienza (Chimica)"
+   ],
+   "manuale": "investigatore"
+  },
+  "Addestratore di Animali": {
+   "punti": [
+    "IST*2",
+    "FAS|POT*2"
+   ],
+   "credito": [
+    10,
+    40
+   ],
+   "abilita": [
+    "Saltare",
+    "Ascoltare",
+    "Naturalistica",
+    "Psicologia",
+    "Scienza (Zoologia)",
+    "Furtività",
+    "Seguire Tracce",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Mercante di Antichità": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    30,
+    50
+   ],
+   "abilita": [
+    "Contabilità",
+    "Valutare",
+    "Guidare Auto",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Storia",
+    "Biblioteconomia",
+    "Navigare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Archeologo": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    10,
+    40
+   ],
+   "abilita": [
+    "Valutare",
+    "Archeologia",
+    "Storia",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Biblioteconomia",
+    "Individuare",
+    "Riparazioni Meccaniche",
+    {
+     "scelta": [
+      "Navigare",
+      "Scienza (Chimica)",
+      "Scienza (Fisica)",
+      "Scienza (Geologia)"
+     ],
+     "quante": 1,
+     "nome": "Navigare o Scienza"
+    }
+   ],
+   "lovecraftiana": true,
+   "manuale": "investigatore"
+  },
+  "Architetto": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    30,
+    70
+   ],
+   "abilita": [
+    "Contabilità",
+    "Arti e Mestieri (Disegno Tecnico)",
+    "Legge",
+    "Lingua Madre",
+    "Biblioteconomia",
+    "Persuadere",
+    "Psicologia",
+    "Scienza (Matematica)"
+   ],
+   "manuale": "investigatore"
+  },
+  "Sorvegliante di Manicomio": {
+   "punti": [
+    "IST*2",
+    "FOR|DES*2"
+   ],
+   "credito": [
+    8,
+    20
+   ],
+   "abilita": [
+    "Schivare",
+    "Combattere (Rissa)",
+    "Primo Soccorso",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Ascoltare",
+    "Psicologia",
+    "Furtività"
+   ],
+   "manuale": "investigatore"
+  },
+  "Barista": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    8,
+    25
+   ],
+   "abilita": [
+    "Contabilità",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Combattere (Rissa)",
+    "Ascoltare",
+    "Psicologia",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Esperto di Caccia Grossa": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    20,
+    50
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    {
+     "scelta": [
+      "Ascoltare",
+      "Individuare"
+     ],
+     "quante": 1,
+     "nome": "Ascoltare o Individuare"
+    },
+    "Naturalistica",
+    "Navigare",
+    {
+     "scelta": [
+      "Lingua (Altra)",
+      "Sopravvivenza (Foresta)",
+      "Sopravvivenza (Deserto)",
+      "Sopravvivenza (Artico)"
+     ],
+     "quante": 1,
+     "nome": "Lingua (Altra) o Sopravvivenza"
+    },
+    {
+     "scelta": [
+      "Scienza (Biologia)",
+      "Scienza (Botanica)"
+     ],
+     "quante": 1,
+     "nome": "Scienza"
+    },
+    "Furtività",
+    "Seguire Tracce"
+   ],
+   "manuale": "investigatore"
+  },
+  "Mercante di Libri": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    20,
+    40
+   ],
+   "abilita": [
+    "Contabilità",
+    "Valutare",
+    "Guidare Auto",
+    "Storia",
+    "Biblioteconomia",
+    "Lingua Madre",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Cacciatore di Taglie": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Guidare Auto",
+    "Riparazioni Elettriche",
+    "Combattere (Rissa)",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Legge",
+    "Psicologia",
+    "Seguire Tracce",
+    "Furtività"
+   ],
+   "manuale": "investigatore"
+  },
+  "Pugile/Lottatore": {
+   "punti": [
+    "IST*2",
+    "FOR*2"
+   ],
+   "credito": [
+    9,
+    60
+   ],
+   "abilita": [
+    "Schivare",
+    "Combattere (Rissa)",
+    "Intimidire",
+    "Saltare",
+    "Psicologia",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Maggiordomo/Valletto/Domestico": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    40
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Contabilità",
+      "Valutare"
+     ],
+     "quante": 1,
+     "nome": "Contabilità o Valutare"
+    },
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    "Primo Soccorso",
+    "Ascoltare",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Psicologia",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Cowboy/Cowgirl": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    20
+   ],
+   "abilita": [
+    "Schivare",
+    "Combattere (Rissa)",
+    {
+     "scelta": [
+      "Primo Soccorso",
+      "Naturalistica"
+     ],
+     "quante": 1,
+     "nome": "Primo Soccorso o Naturalistica"
+    },
+    "Saltare",
+    "Cavalcare",
+    {
+     "scelta": "Sopravvivenza",
+     "quante": 1,
+     "nome": "Sopravvivenza"
+    },
+    "Lanciare",
+    "Seguire Tracce"
+   ],
+   "manuale": "investigatore"
+  },
+  "Artigiano": {
+   "punti": [
+    "IST*2",
+    "DES*2"
+   ],
+   "credito": [
+    10,
+    40
+   ],
+   "abilita": [
+    "Contabilità",
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 2,
+     "nome": "Arti e Mestieri (due qualsiasi)"
+    },
+    "Riparazioni Meccaniche",
+    "Naturalistica",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Assassino": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    30,
+    60
+   ],
+   "abilita": [
+    "Camuffare",
+    "Riparazioni Elettriche",
+    "Combattere (Rissa)",
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Scassinare",
+    "Riparazioni Meccaniche",
+    "Furtività",
+    "Psicologia"
+   ],
+   "manuale": "investigatore"
+  },
+  "Rapinatore di Banche": {
+   "punti": [
+    "IST*2",
+    "FOR|DES*2"
+   ],
+   "credito": [
+    5,
+    75
+   ],
+   "abilita": [
+    "Guidare Auto",
+    {
+     "scelta": [
+      "Riparazioni Elettriche",
+      "Riparazioni Meccaniche"
+     ],
+     "quante": 1,
+     "nome": "Riparazioni Elettriche o Meccaniche"
+    },
+    "Combattere (Rissa)",
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Intimidire",
+    "Scassinare",
+    "Manovrare Macchinari Pesanti",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Picchiatore": {
+   "punti": [
+    "IST*2",
+    "FOR*2"
+   ],
+   "credito": [
+    5,
+    30
+   ],
+   "abilita": [
+    "Guidare Auto",
+    "Combattere (Rissa)",
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Psicologia",
+    "Furtività",
+    "Individuare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Scassinatore": {
+   "punti": [
+    "IST*2",
+    "DES*2"
+   ],
+   "credito": [
+    5,
+    40
+   ],
+   "abilita": [
+    "Valutare",
+    "Scalare",
+    {
+     "scelta": [
+      "Riparazioni Elettriche",
+      "Riparazioni Meccaniche"
+     ],
+     "quante": 1,
+     "nome": "Riparazioni Elettriche o Meccaniche"
+    },
+    "Ascoltare",
+    "Scassinare",
+    "Rapidità di Mano",
+    "Furtività",
+    "Individuare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Truffatore": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    10,
+    65
+   ],
+   "abilita": [
+    "Valutare",
+    "Arti e Mestieri (Recitazione)",
+    {
+     "scelta": [
+      "Legge",
+      "Lingua (Altra)"
+     ],
+     "quante": 1,
+     "nome": "Legge o Lingua (Altra)"
+    },
+    "Ascoltare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Psicologia",
+    "Rapidità di Mano"
+   ],
+   "manuale": "investigatore"
+  },
+  "Pupa del Gangster": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    10,
+    80
+   ],
+   "abilita": [
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Combattere (Rissa)",
+    "Guidare Auto",
+    "Ascoltare",
+    "Furtività",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Ricettatore": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    20,
+    40
+   ],
+   "abilita": [
+    "Contabilità",
+    "Valutare",
+    "Arti e Mestieri (Falsificare)",
+    "Storia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Biblioteconomia",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Falsario": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    20,
+    60
+   ],
+   "abilita": [
+    "Contabilità",
+    "Valutare",
+    "Arti e Mestieri (Falsificare)",
+    "Storia",
+    "Biblioteconomia",
+    "Individuare",
+    "Rapidità di Mano",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Contrabbandiere": {
+   "punti": [
+    "IST*2",
+    "FAS|DES*2"
+   ],
+   "credito": [
+    20,
+    60
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Ascoltare",
+    "Navigare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Guidare Auto",
+    "Psicologia",
+    "Rapidità di Mano",
+    "Individuare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Teppista di Strada": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    3,
+    10
+   ],
+   "abilita": [
+    "Scalare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Combattere (Rissa)",
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Saltare",
+    "Rapidità di Mano",
+    "Furtività",
+    "Lanciare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Capo di Culto": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    30,
+    60
+   ],
+   "abilita": [
+    "Contabilità",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Occultismo",
+    "Psicologia",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Designer": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    20,
+    60
+   ],
+   "abilita": [
+    "Contabilità",
+    "Arti e Mestieri (Fotografia)",
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    "Biblioteconomia",
+    "Riparazioni Meccaniche",
+    "Psicologia",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Sommozzatore": {
+   "punti": [
+    "IST*2",
+    "DES*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Immersione",
+    "Primo Soccorso",
+    "Riparazioni Meccaniche",
+    "Pilotare (Imbarcazione)",
+    "Scienza (Biologia)",
+    "Individuare",
+    "Nuotare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Girovago": {
+   "punti": [
+    "IST*2",
+    "FAS|DES|FOR*2"
+   ],
+   "credito": [
+    0,
+    5
+   ],
+   "abilita": [
+    "Scalare",
+    "Saltare",
+    "Ascoltare",
+    "Navigare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Furtività",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Chauffeur": {
+   "punti": [
+    "IST*2",
+    "DES*2"
+   ],
+   "credito": [
+    10,
+    40
+   ],
+   "abilita": [
+    "Guidare Auto",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Ascoltare",
+    "Riparazioni Meccaniche",
+    "Navigare",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Autista": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    20
+   ],
+   "abilita": [
+    "Contabilità",
+    "Guidare Auto",
+    "Ascoltare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Riparazioni Meccaniche",
+    "Navigare",
+    "Psicologia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Tassista": {
+   "punti": [
+    "IST*2",
+    "DES*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Contabilità",
+    "Guidare Auto",
+    "Riparazioni Elettriche",
+    "Raggirare",
+    "Riparazioni Meccaniche",
+    "Navigare",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Redattore": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    10,
+    30
+   ],
+   "abilita": [
+    "Contabilità",
+    "Storia",
+    "Lingua Madre",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Psicologia",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Funzionario Eletto": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    50,
+    90
+   ],
+   "abilita": [
+    "Ammaliare",
+    "Storia",
+    "Intimidire",
+    "Raggirare",
+    "Ascoltare",
+    "Lingua Madre",
+    "Persuadere",
+    "Psicologia"
+   ],
+   "manuale": "investigatore"
+  },
+  "Esploratore": {
+   "punti": [
+    "IST*2",
+    "FAS|DES|FOR*2"
+   ],
+   "credito": [
+    55,
+    80
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Scalare",
+      "Nuotare"
+     ],
+     "quante": 1,
+     "nome": "Scalare o Nuotare"
+    },
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Storia",
+    "Saltare",
+    "Naturalistica",
+    "Navigare",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    {
+     "scelta": "Sopravvivenza",
+     "quante": 1,
+     "nome": "Sopravvivenza"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Agente Federale": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    20,
+    40
+   ],
+   "abilita": [
+    "Guidare Auto",
+    "Combattere (Rissa)",
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Legge",
+    "Persuadere",
+    "Furtività",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Vigile del Fuoco": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Scalare",
+    "Schivare",
+    "Guidare Auto",
+    "Primo Soccorso",
+    "Saltare",
+    "Riparazioni Meccaniche",
+    "Manovrare Macchinari Pesanti",
+    "Lanciare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Corrispondente Estero": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    10,
+    40
+   ],
+   "abilita": [
+    "Storia",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Lingua Madre",
+    "Ascoltare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Psicologia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Medico Legale": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    40,
+    60
+   ],
+   "abilita": [
+    "Lingua (Latino)",
+    "Biblioteconomia",
+    "Medicina",
+    "Persuadere",
+    "Scienza (Biologia)",
+    "Scienza (Scienza Forense)",
+    "Scienza (Farmacia)",
+    "Individuare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Giocatore d'Azzardo": {
+   "punti": [
+    "IST*2",
+    "FAS|DES*2"
+   ],
+   "credito": [
+    8,
+    50
+   ],
+   "abilita": [
+    "Contabilità",
+    "Arti e Mestieri (Recitazione)",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Ascoltare",
+    "Psicologia",
+    "Rapidità di Mano",
+    "Individuare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Capo della Mala": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    60,
+    95
+   ],
+   "abilita": [
+    "Combattere (Rissa)",
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Legge",
+    "Ascoltare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Psicologia",
+    "Individuare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Gangster": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    20
+   ],
+   "abilita": [
+    "Guidare Auto",
+    "Combattere (Rissa)",
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Psicologia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Gentiluomo/Gentildonna": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    40,
+    90
+   ],
+   "abilita": [
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Armi da Fuoco (Fucile/Shotgun)",
+    "Storia",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Navigare",
+    "Cavalcare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Vagabondo": {
+   "punti": [
+    "IST*2",
+    "FAS|DES*2"
+   ],
+   "credito": [
+    0,
+    5
+   ],
+   "abilita": [
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    "Scalare",
+    "Saltare",
+    "Ascoltare",
+    {
+     "scelta": [
+      "Scassinare",
+      "Rapidità di Mano"
+     ],
+     "quante": 1,
+     "nome": "Scassinare o Rapidità di Mano"
+    },
+    "Navigare",
+    "Furtività",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Inserviente Ospedaliero": {
+   "punti": [
+    "IST*2",
+    "FOR*2"
+   ],
+   "credito": [
+    6,
+    15
+   ],
+   "abilita": [
+    "Riparazioni Elettriche",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Combattere (Rissa)",
+    "Primo Soccorso",
+    "Ascoltare",
+    "Riparazioni Meccaniche",
+    "Psicologia",
+    "Furtività"
+   ],
+   "manuale": "investigatore"
+  },
+  "Giornalista Investigativo": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Arti e Mestieri (Belle Arti)",
+      "Arti e Mestieri (Fotografia)"
+     ],
+     "quante": 1,
+     "nome": "Arti e Mestieri (Belle Arti) o Arti e Mestieri (Fotografia)"
+    },
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Storia",
+    "Biblioteconomia",
+    "Lingua Madre",
+    "Psicologia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "lovecraftiana": true,
+   "manuale": "investigatore"
+  },
+  "Reporter": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Arti e Mestieri (Recitazione)",
+    "Storia",
+    "Ascoltare",
+    "Lingua Madre",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Psicologia",
+    "Furtività",
+    "Individuare"
+   ],
+   "lovecraftiana": true,
+   "manuale": "investigatore"
+  },
+  "Giudice": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    50,
+    80
+   ],
+   "abilita": [
+    "Storia",
+    "Intimidire",
+    "Legge",
+    "Biblioteconomia",
+    "Ascoltare",
+    "Lingua Madre",
+    "Persuadere",
+    "Psicologia"
+   ],
+   "manuale": "investigatore"
+  },
+  "Assistente di Laboratorio": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    10,
+    30
+   ],
+   "abilita": [
+    "Biblioteconomia",
+    "Riparazioni Elettriche",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Scienza (Chimica)",
+    {
+     "scelta": "Scienza",
+     "quante": 2,
+     "nome": "due specializzazioni di Scienza"
+    },
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Manovale": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Guidare Auto",
+    "Riparazioni Elettriche",
+    "Combattere (Rissa)",
+    "Primo Soccorso",
+    "Riparazioni Meccaniche",
+    "Manovrare Macchinari Pesanti",
+    "Lanciare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Taglialegna": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Scalare",
+    "Schivare",
+    "Combattere (Rissa)",
+    "Primo Soccorso",
+    "Saltare",
+    "Riparazioni Meccaniche",
+    {
+     "scelta": [
+      "Naturalistica",
+      "Scienza (Biologia)",
+      "Scienza (Botanica)"
+     ],
+     "quante": 1,
+     "nome": "Naturalistica o Scienza"
+    },
+    "Lanciare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Minatore": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Scalare",
+    "Scienza (Geologia)",
+    "Saltare",
+    "Riparazioni Meccaniche",
+    "Manovrare Macchinari Pesanti",
+    "Furtività",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Meccanico": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    40
+   ],
+   "abilita": [
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    "Scalare",
+    "Guidare Auto",
+    "Riparazioni Elettriche",
+    "Riparazioni Meccaniche",
+    "Manovrare Macchinari Pesanti",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Alpinista": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    30,
+    60
+   ],
+   "abilita": [
+    "Scalare",
+    "Primo Soccorso",
+    "Saltare",
+    "Ascoltare",
+    "Navigare",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Sopravvivenza (Montagna)",
+    "Seguire Tracce"
+   ],
+   "manuale": "investigatore"
+  },
+  "Curatore di Museo": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    10,
+    30
+   ],
+   "abilita": [
+    "Contabilità",
+    "Valutare",
+    "Archeologia",
+    "Storia",
+    "Biblioteconomia",
+    "Occultismo",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Individuare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Infermiere": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Primo Soccorso",
+    "Ascoltare",
+    "Medicina",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Psicologia",
+    "Scienza (Biology))",
+    "Scienza ((Chemistry)",
+    "Individuare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Occultista": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    65
+   ],
+   "abilita": [
+    "Antropologia",
+    "Storia",
+    "Biblioteconomia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Occultismo",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Scienza (Astronomia)",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Uomo/Donna dei Boschi": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    5,
+    20
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Primo Soccorso",
+    "Ascoltare",
+    "Naturalistica",
+    "Navigare",
+    "Individuare",
+    {
+     "scelta": "Sopravvivenza",
+     "quante": 1,
+     "nome": "Sopravvivenza"
+    },
+    "Seguire Tracce"
+   ],
+   "manuale": "investigatore"
+  },
+  "Farmacista": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    35,
+    75
+   ],
+   "abilita": [
+    "Contabilità",
+    "Primo Soccorso",
+    "Lingua (Latino)",
+    "Biblioteconomia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Psicologia",
+    "Scienza (Farmacia)",
+    "Scienza (Chimica)"
+   ],
+   "manuale": "investigatore"
+  },
+  "Fotografo": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Arti e Mestieri (Fotografia)",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Psicologia",
+    "Scienza (Chimica)",
+    "Furtività",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Fotogiornalista": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    10,
+    30
+   ],
+   "abilita": [
+    "Arti e Mestieri (Fotografia)",
+    "Scalare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Psicologia",
+    "Scienza (Chimica)",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Aviatore": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    30,
+    60
+   ],
+   "abilita": [
+    "Contabilità",
+    "Riparazioni Elettriche",
+    "Ascoltare",
+    "Riparazioni Meccaniche",
+    "Navigare",
+    "Pilotare (Aereo)",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Prospettore": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    0,
+    10
+   ],
+   "abilita": [
+    "Scalare",
+    "Primo Soccorso",
+    "Storia",
+    "Riparazioni Meccaniche",
+    "Navigare",
+    "Scienza (Geologia)",
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Prostituta": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    5,
+    50
+   ],
+   "abilita": [
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Schivare",
+    "Psicologia",
+    "Rapidità di Mano",
+    "Furtività",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Psichiatra": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    30,
+    80
+   ],
+   "abilita": [
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Ascoltare",
+    "Medicina",
+    "Persuadere",
+    "Psicoanalisi",
+    "Psicologia",
+    "Scienza (Biology))",
+    "Scienza ((Chemistry)"
+   ],
+   "manuale": "investigatore"
+  },
+  "Psicologo/Psicoanalista": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    10,
+    40
+   ],
+   "abilita": [
+    "Contabilità",
+    "Biblioteconomia",
+    "Ascoltare",
+    "Persuadere",
+    "Psicoanalisi",
+    "Psicologia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Ricercatore": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Storia",
+    "Biblioteconomia",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Individuare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 3,
+     "nome": "tre abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Marinaio della Marina Militare": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Riparazioni Elettriche",
+      "Riparazioni Meccaniche"
+     ],
+     "quante": 1,
+     "nome": "Riparazioni Elettriche o Meccaniche"
+    },
+    "Combattere (Rissa)",
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Primo Soccorso",
+    "Navigare",
+    "Pilotare (Imbarcazione)",
+    "Sopravvivenza (Mare)",
+    "Nuotare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Marinaio Civile": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    20,
+    40
+   ],
+   "abilita": [
+    "Primo Soccorso",
+    "Riparazioni Meccaniche",
+    "Naturalistica",
+    "Navigare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Pilotare (Imbarcazione)",
+    "Individuare",
+    "Nuotare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Venditore": {
+   "punti": [
+    "IST*2",
+    "FAS*2"
+   ],
+   "credito": [
+    9,
+    40
+   ],
+   "abilita": [
+    "Contabilità",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Guidare Auto",
+    "Ascoltare",
+    "Psicologia",
+    {
+     "scelta": [
+      "Furtività",
+      "Rapidità di Mano"
+     ],
+     "quante": 1,
+     "nome": "Furtività o Rapidità di Mano"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Scienziato": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    50
+   ],
+   "abilita": [
+    {
+     "scelta": "Scienza",
+     "quante": 3,
+     "nome": "tre specializzazioni di Scienza"
+    },
+    "Biblioteconomia",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Lingua Madre",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Individuare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Segretario": {
+   "punti": [
+    "IST*2",
+    "DES|FAS*2"
+   ],
+   "credito": [
+    9,
+    30
+   ],
+   "abilita": [
+    "Contabilità",
+    {
+     "scelta": [
+      "Arti e Mestieri (Dattilografia)",
+      "Arti e Mestieri (Stenografia)"
+     ],
+     "quante": 1,
+     "nome": "Arti e Mestieri (Dattilografia) o Arti e Mestieri (Stenografia)"
+    },
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Lingua Madre",
+    "Biblioteconomia",
+    "Psicologia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Negoziante": {
+   "punti": [
+    "IST*2",
+    "FAS|DES*2"
+   ],
+   "credito": [
+    20,
+    40
+   ],
+   "abilita": [
+    "Contabilità",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Riparazioni Elettriche",
+    "Ascoltare",
+    "Riparazioni Meccaniche",
+    "Psicologia",
+    "Individuare"
+   ],
+   "manuale": "investigatore"
+  },
+  "Spia": {
+   "punti": [
+    "IST*2",
+    "FAS|DES*2"
+   ],
+   "credito": [
+    20,
+    60
+   ],
+   "abilita": [
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    {
+     "scelta": [
+      "Armi da Fuoco (Pistola)",
+      "Armi da Fuoco (Fucile/Shotgun)"
+     ],
+     "quante": 1,
+     "nome": "Armi da Fuoco"
+    },
+    "Ascoltare",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Psicologia",
+    "Rapidità di Mano",
+    "Furtività"
+   ],
+   "manuale": "investigatore"
+  },
+  "Studente/Tirocinante": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    5,
+    10
+   ],
+   "abilita": [
+    {
+     "scelta": [
+      "Lingua Madre",
+      "Lingua (Altra)"
+     ],
+     "quante": 1,
+     "nome": "Lingua Madre o Altra"
+    },
+    "Biblioteconomia",
+    "Ascoltare",
+    {
+     "scelta": "qualsiasi",
+     "quante": 5,
+     "nome": "tre campi di studio e due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Cascatore": {
+   "punti": [
+    "IST*2",
+    "DES|FOR*2"
+   ],
+   "credito": [
+    10,
+    50
+   ],
+   "abilita": [
+    "Scalare",
+    "Schivare",
+    {
+     "scelta": [
+      "Riparazioni Elettriche",
+      "Riparazioni Meccaniche"
+     ],
+     "quante": 1,
+     "nome": "Riparazioni Elettriche o Riparazioni Meccaniche"
+    },
+    "Combattere (Rissa)",
+    "Primo Soccorso",
+    "Saltare",
+    "Nuotare",
+    {
+     "scelta": [
+      "Immersione",
+      "Guidare Auto",
+      "Pilotare (Aereo)",
+      "Pilotare (Imbarcazione)",
+      "Cavalcare"
+     ],
+     "quante": 1,
+     "nome": "Immersione, Guidare Auto, Pilotare o Cavalcare"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Becchino": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    20,
+    40
+   ],
+   "abilita": [
+    "Contabilità",
+    "Guidare Auto",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    "Storia",
+    "Occultismo",
+    "Psicologia",
+    "Scienza (Biology))",
+    "Scienza ((Chemistry)"
+   ],
+   "manuale": "investigatore"
+  },
+  "Sindacalista": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    5,
+    30
+   ],
+   "abilita": [
+    "Contabilità",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Combattere (Rissa)",
+    "Legge",
+    "Ascoltare",
+    "Manovrare Macchinari Pesanti",
+    "Psicologia"
+   ],
+   "manuale": "investigatore"
+  },
+  "Cameriere": {
+   "punti": [
+    "IST*2",
+    "FAS|DES*2"
+   ],
+   "credito": [
+    9,
+    20
+   ],
+   "abilita": [
+    "Contabilità",
+    {
+     "scelta": "Arti e Mestieri",
+     "quante": 1,
+     "nome": "Arti e Mestieri (qualsiasi)"
+    },
+    "Schivare",
+    "Ascoltare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Psicologia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 1,
+     "nome": "una abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Impiegato": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    20
+   ],
+   "abilita": [
+    "Contabilità",
+    "Lingua Madre",
+    "Legge",
+    "Biblioteconomia",
+    "Ascoltare",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 1,
+     "nome": "una abilità interpersonale"
+    },
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Dirigente": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    20,
+    80
+   ],
+   "abilita": [
+    "Contabilità",
+    {
+     "scelta": "Lingua (Altra)",
+     "quante": 1,
+     "nome": "Lingua (Altra)"
+    },
+    "Legge",
+    {
+     "scelta": [
+      "Ammaliare",
+      "Intimidire",
+      "Persuadere",
+      "Raggirare"
+     ],
+     "quante": 2,
+     "nome": "due abilità interpersonali"
+    },
+    "Psicologia",
+    {
+     "scelta": "qualsiasi",
+     "quante": 2,
+     "nome": "due abilità a scelta"
+    }
+   ],
+   "manuale": "investigatore"
+  },
+  "Guardiano dello Zoo": {
+   "punti": [
+    "IST*4"
+   ],
+   "credito": [
+    9,
+    40
+   ],
+   "abilita": [
+    "Arti e Mestieri (Addestrare Animali)",
+    "Contabilità",
+    "Schivare",
+    "Primo Soccorso",
+    "Naturalistica",
+    "Medicina",
+    "Scienza (Farmacia)",
+    "Scienza (Zoologia)"
+   ],
+   "manuale": "investigatore"
+  }
+ },
+ "eta": [
+  {
+   "da": 15,
+   "a": 19,
+   "riduci": [
+    "FOR",
+    "TAG"
+   ],
+   "quanto": 5,
+   "IST": -5,
+   "controlli_IST": 0,
+   "fortuna_doppia": true,
+   "FAS": 0,
+   "MOV": 0
+  },
+  {
+   "da": 20,
+   "a": 39,
+   "riduci": [],
+   "quanto": 0,
+   "IST": 0,
+   "controlli_IST": 1,
+   "FAS": 0,
+   "MOV": 0
+  },
+  {
+   "da": 40,
+   "a": 49,
+   "riduci": [
+    "FOR",
+    "COS",
+    "DES"
+   ],
+   "quanto": 5,
+   "IST": 0,
+   "controlli_IST": 2,
+   "FAS": -5,
+   "MOV": -1
+  },
+  {
+   "da": 50,
+   "a": 59,
+   "riduci": [
+    "FOR",
+    "COS",
+    "DES"
+   ],
+   "quanto": 10,
+   "IST": 0,
+   "controlli_IST": 3,
+   "FAS": -10,
+   "MOV": -2
+  },
+  {
+   "da": 60,
+   "a": 69,
+   "riduci": [
+    "FOR",
+    "COS",
+    "DES"
+   ],
+   "quanto": 20,
+   "IST": 0,
+   "controlli_IST": 4,
+   "FAS": -15,
+   "MOV": -3
+  },
+  {
+   "da": 70,
+   "a": 79,
+   "riduci": [
+    "FOR",
+    "COS",
+    "DES"
+   ],
+   "quanto": 40,
+   "IST": 0,
+   "controlli_IST": 4,
+   "FAS": -20,
+   "MOV": -4
+  },
+  {
+   "da": 80,
+   "a": 89,
+   "riduci": [
+    "FOR",
+    "COS",
+    "DES"
+   ],
+   "quanto": 80,
+   "IST": 0,
+   "controlli_IST": 4,
+   "FAS": -25,
+   "MOV": -5
+  }
+ ],
+ "credito": [
+  {
+   "fino_a": 0,
+   "tenore": "Squattrinato",
+   "contanti": 0.5,
+   "spese": 0.5,
+   "beni": 0
+  },
+  {
+   "fino_a": 9,
+   "tenore": "Povero",
+   "contanti": "x1",
+   "spese": 2,
+   "beni": "x10"
+  },
+  {
+   "fino_a": 49,
+   "tenore": "Medio",
+   "contanti": "x2",
+   "spese": 10,
+   "beni": "x50"
+  },
+  {
+   "fino_a": 89,
+   "tenore": "Benestante",
+   "contanti": "x5",
+   "spese": 50,
+   "beni": "x500"
+  },
+  {
+   "fino_a": 98,
+   "tenore": "Ricco",
+   "contanti": "x20",
+   "spese": 250,
+   "beni": "x2000"
+  },
+  {
+   "fino_a": 99,
+   "tenore": "Nababbo",
+   "contanti": 50000,
+   "spese": 5000,
+   "beni": 5000000
+  }
+ ],
+ "creazione": {
+  "valori_fissi": [
+   40,
+   50,
+   50,
+   50,
+   60,
+   60,
+   70,
+   80
+  ],
+  "punti_totali": 460,
+  "minimo": 15,
+  "massimo": 90,
+  "massimo_abilita": 99,
+  "tira": {
+   "FOR": "3D6*5",
+   "COS": "3D6*5",
+   "DES": "3D6*5",
+   "FAS": "3D6*5",
+   "POT": "3D6*5",
+   "TAG": "2D6+6*5",
+   "INT": "2D6+6*5",
+   "IST": "2D6+6*5"
+  },
+  "ordine": [
+   "FOR",
+   "COS",
+   "TAG",
+   "DES",
+   "FAS",
+   "INT",
+   "POT",
+   "IST"
+  ]
+ },
+ "episodi_reale": [
+  "Amnesia: non ricorda nulla da quando era l'ultima volta al sicuro. Si ritrova qui senza sapere come.",
+  "Disabilità psicosomatica: un braccio non risponde, o gli occhi non vedono, o le orecchie non sentono.",
+  "Violenza: un velo rosso gli cala sugli occhi e si scaglia contro ciò che ha intorno, amici o nemici.",
+  "Paranoia: tutti vogliono prenderlo, nessuno è degno di fiducia, ciò che vede è un trucco.",
+  "Persona importante: scambia qualcuno dei presenti per una persona cara e si comporta di conseguenza.",
+  "Svenimento: perde i sensi.",
+  "Fuga in preda al panico: deve scappare il più lontano possibile, con qualsiasi mezzo.",
+  "Isteria: è bloccato da risate, pianto o urla incontrollabili.",
+  "Fobia: nasce una paura nuova, e gli sembra che ciò che teme sia qui.",
+  "Mania: nasce un'ossessione nuova, e non riesce a non assecondarla."
+ ],
+ "episodi_riassunto": [
+  "Amnesia: si risveglia in un posto sconosciuto e non ricorda chi sia. La memoria torna piano.",
+  "Rapinato: si risveglia ore dopo, disarmato e derubato di ciò che aveva di valore.",
+  "Malmenato: si risveglia ore dopo, pesto e ferito. Nessuno lo ha derubato.",
+  "Violenza: ha avuto un accesso di furia e distruzione. Che cosa abbia fatto, e a chi, lo ricorda a stento.",
+  "Ideologia e credo: ha manifestato le sue convinzioni in modo estremo, folle e spettacolare.",
+  "Persone importanti: ha fatto di tutto per raggiungere una persona cara e agire sul vostro legame.",
+  "Internato: si risveglia in un reparto psichiatrico o in una cella.",
+  "Fuga: si risveglia lontano, perso, su un treno o in una strada sconosciuta.",
+  "Fobia: ha preso ogni precauzione per evitare la sua nuova paura.",
+  "Mania: si è dedicato anima e corpo alla sua nuova ossessione."
+ ],
+ "fobie": [
+  "Acrofobia: paura delle altezze",
+  "Agorafobia: paura degli spazi aperti",
+  "Aracnofobia: paura dei ragni",
+  "Batracofobia: paura di rane e rospi",
+  "Claustrofobia: paura degli spazi chiusi",
+  "Demonofobia: paura degli spiriti e dei demoni",
+  "Emofobia: paura del sangue",
+  "Entomofobia: paura degli insetti",
+  "Ittiofobia: paura dei pesci",
+  "Musofobia: paura di topi e ratti",
+  "Necrofobia: paura dei cadaveri",
+  "Nictofobia: paura del buio",
+  "Ofidiofobia: paura dei serpenti",
+  "Pirofobia: paura del fuoco",
+  "Selenofobia: paura della luna",
+  "Talassofobia: paura del mare",
+  "Tafofobia: paura di essere sepolti vivi",
+  "Tanatofobia: paura della morte",
+  "Teratofobia: paura dei mostri",
+  "Xenofobia: paura degli stranieri",
+  "Ailurofobia: paura dei gatti",
+  "Ornitofobia: paura degli uccelli",
+  "Brontofobia: paura dei tuoni",
+  "Ematofobia: paura delle ferite",
+  "Iatrofobia: paura dei medici",
+  "Coulrofobia: paura dei pagliacci",
+  "Automatonofobia: paura di manichini e statue",
+  "Bibliofobia: paura dei libri",
+  "Idrofobia: paura dell'acqua",
+  "Ipnofobia: paura di addormentarsi"
+ ],
+ "manie": [
+  "Ablutomania: bisogno compulsivo di lavarsi",
+  "Bibliomania: ossessione per i libri",
+  "Cleptomania: impulso a rubare",
+  "Dipsomania: bisogno incontrollabile di alcol",
+  "Elmintomania: attrazione per i vermi",
+  "Grafomania: bisogno di scrivere tutto",
+  "Mitomania: tendenza a mentire e ingigantire",
+  "Onomatomania: ossessione per certe parole",
+  "Piromania: attrazione per il fuoco",
+  "Pseudomania: menzogna compulsiva",
+  "Aritmomania: bisogno di contare ogni cosa",
+  "Logomania: bisogno di parlare senza sosta",
+  "Dromomania: impulso a vagabondare",
+  "Ecomania: ossessione per la propria casa",
+  "Egomania: ossessione per sé stessi",
+  "Megalomania: deliri di grandezza",
+  "Monomania: ossessione per un'unica idea",
+  "Necromania: ossessione per i morti",
+  "Oniomania: impulso a comprare",
+  "Sitomania: fame insaziabile",
+  "Teomania: convinzione di essere un dio",
+  "Tricotillomania: impulso a strapparsi i capelli",
+  "Clinomania: bisogno di stare a letto",
+  "Ludomania: gioco d'azzardo compulsivo",
+  "Nostomania: bisogno ossessivo di tornare a casa"
+ ],
+ "grimorio": {
+  "Dominare": {
+   "costo_pm": 1,
+   "costo_san": "1",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "blocca",
+    "turni": "1"
+   },
+   "descrizione": "Con un confronto di POT piega la volontà del bersaglio, che per un turno obbedisce invece di agire. Istantaneo, entro 10 metri."
+  },
+  "Affascinare Vittima": {
+   "costo_pm": 2,
+   "costo_san": "1D6",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "blocca",
+    "turni": "1D6+2"
+   },
+   "descrizione": "Dopo un round di parole calme, un confronto di POT lascia la vittima immobile e assente finché una violenza non la scuote."
+  },
+  "Incapacitare": {
+   "costo_pm": 3,
+   "costo_san": "1",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "blocca",
+    "turni": "1D6",
+    "sanita": "1/1D6+1"
+   },
+   "descrizione": "Un dolore lancinante acceca il bersaglio e lo rende indifeso per 1D6 round; vincere un confronto di POT, entro 10 metri."
+  },
+  "Atrofizzare Arto": {
+   "costo_pm": 8,
+   "costo_san": "1D6",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "danno",
+    "danno": "1D8",
+    "sanita": "0/1D3"
+   },
+   "descrizione": "Un braccio o una gamba del bersaglio avvizzisce: 1D8 danni e una perdita permanente di COS. Confronto di POT, entro 10 metri."
+  },
+  "Avvizzire": {
+   "costo_pm": 6,
+   "costo_san": "3",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "danno",
+    "danno": "6"
+   },
+   "descrizione": "Un'esplosione di energia annerisce la pelle della vittima: 1 punto ferita per ogni Punto Magia investito (qui 6). Confronto di POT."
+  },
+  "Esplosione Mentale": {
+   "costo_pm": 10,
+   "costo_san": "1D3",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "mente",
+    "sanita": "5",
+    "turni": "1D3"
+   },
+   "descrizione": "Un assalto alla mente: la vittima perde 5 Sanità e cade nella follia temporanea. Confronto di POT."
+  },
+  "Incantesimo della Morte": {
+   "costo_pm": 24,
+   "costo_san": "3D10",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "tormento",
+    "sequenza": [
+     "1D3",
+     "1D6",
+     "1D10"
+    ],
+    "turni": 8,
+    "blocca": false,
+    "sanita_presenti": "1/1D6"
+   },
+   "descrizione": "La vittima brucia dall'interno: ustioni, poi fiamme sempre più forti a ogni round, finché l'incantatore si concentra. Confronto di POT ogni round."
+  },
+  "Instillare Paura": {
+   "costo_pm": 12,
+   "costo_san": "1D6",
+   "minuti": 1,
+   "combattimento": true,
+   "effetto": {
+    "tipo": "paura",
+    "sanita": "0/1D6"
+   },
+   "descrizione": "Un dito puntato e una maledizione: il bersaglio, preso da terrore, cerca riparo e abbandona lo scontro."
+  },
+  "Morsa di Nyogtha": {
+   "costo_pm": 1,
+   "costo_san": "1D20",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "tormento",
+    "danno": "1D3",
+    "turni": 5,
+    "blocca": true
+   },
+   "descrizione": "Una mano invisibile serra il cuore della vittima: 1D3 danni a ogni round, paralizzata, finché l'incantatore mantiene la presa."
+  },
+  "Respiro del Profondo": {
+   "costo_pm": 8,
+   "costo_san": "1D6",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "tormento",
+    "danno": "1D8",
+    "turni": 6,
+    "blocca": true,
+    "fuga": "COS"
+   },
+   "descrizione": "I polmoni della vittima si riempiono d'acqua di mare: cade a terra e affoga, 1D8 danni a round, finché non supera un tiro COS Estremo."
+  },
+  "Segno Rosso": {
+   "costo_pm": 3,
+   "costo_san": "1D8",
+   "minuti": 1,
+   "combattimento": true,
+   "effetto": {
+    "tipo": "tormento",
+    "danno": "1D3",
+    "turni": 3,
+    "blocca": false,
+    "tutti": true
+   },
+   "descrizione": "Un segno rosso brilla nell'aria e scuote gli organi di chi è vicino: 1D3 danni a round a tutti gli avversari per alcuni round."
+  },
+  "Terrificante Maledizione di Azathoth": {
+   "costo_pm": 4,
+   "costo_san": "1D6",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "pot",
+    "pot": "3D6"
+   },
+   "descrizione": "L'Ultima Sillaba del nome di Azathoth risucchia 3D6 POT al bersaglio. Confronto di POT."
+  },
+  "Canzone di Hastur": {
+   "costo_pm": 4,
+   "costo_san": "1D4",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "tormento",
+    "danno": "1D6",
+    "turni": 3,
+    "blocca": false
+   },
+   "descrizione": "Un ululato che gonfia la carne della vittima di pustole: funziona solo di notte con Aldebaran visibile."
+  },
+  "Creare Foschia di R'lyeh": {
+   "costo_pm": 2,
+   "minuti": 1,
+   "combattimento": true,
+   "effetto": {
+    "tipo": "nebbia",
+    "turni": "1D6+4"
+   },
+   "descrizione": "Una densa foschia davanti all'incantatore copre la vista per alcuni round: le creature perdono il turno e fuggire è più facile."
+  },
+  "Vincolare": {
+   "costo_san": "1",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "vincola"
+   },
+   "descrizione": "Un round di cantilena e un confronto di POT: una creatura dei Miti evocata o sopraggiunta smette di combattere e ubbidisce."
+  },
+  "Suggestione Mentale": {
+   "costo_pm": 5,
+   "costo_san": "1D3",
+   "minuti": 1,
+   "combattimento": true,
+   "contrastato_pot": true,
+   "effetto": {
+    "tipo": "blocca",
+    "turni": "1D3"
+   },
+   "descrizione": "Un comando mentale breve e preciso, accettato dalla vittima che perde un confronto di POT."
+  },
+  "Tutela della Carne": {
+   "costo_pm": 2,
+   "costo_san": "1D4",
+   "minuti": 1,
+   "effetto": {
+    "tipo": "armatura",
+    "per_pm": "1D6"
+   },
+   "descrizione": "Ogni Punto Magia dà 1D6 punti di armatura contro gli attacchi non magici, che si consumano man mano che fermano i colpi. Dura 24 ore; richiede 5 round, quindi non si lancia nel mezzo di uno scontro."
+  },
+  "Segno degli Antichi": {
+   "costo_pot": 10,
+   "minuti": 60,
+   "effetto": {
+    "tipo": "oggetto",
+    "oggetto": "Segno degli Antichi"
+   },
+   "descrizione": "Crea una stella di pietra che tiene lontani i servitori dei Grandi Antichi, al prezzo di 10 POT. Richiede un'ora."
+  },
+  "Benedire Lama": {
+   "costo_san": "1D4",
+   "costo_pot": 5,
+   "minuti": 60,
+   "effetto": {
+    "tipo": "oggetto",
+    "oggetto": "Lama benedetta"
+   },
+   "descrizione": "Un coltello di ferro o d'argento, bagnato del sangue di un animale, diventa capace di ferire le entità immuni alle armi comuni."
+  },
+  "Incantare Coltello": {
+   "costo_san": "1D4",
+   "costo_pot": 3,
+   "minuti": 120,
+   "effetto": {
+    "tipo": "oggetto",
+    "oggetto": "Coltello incantato"
+   },
+   "descrizione": "Un coltello rituale che può ferire le creature dei Miti e servire in altri incantesimi."
+  },
+  "Polvere di Ibn-Ghazi": {
+   "costo_pm": 3,
+   "minuti": 2880,
+   "effetto": {
+    "tipo": "oggetto",
+    "oggetto": "Polvere di Ibn-Ghazi"
+   },
+   "descrizione": "Tre dosi di una polvere che, soffiata, rende visibile per pochi istanti ciò che è invisibile. Due giorni di preparazione per dose."
+  },
+  "Polvere di Solimano": {
+   "costo_pm": 10,
+   "minuti": 1440,
+   "effetto": {
+    "tipo": "oggetto",
+    "oggetto": "Polvere di Solimano"
+   },
+   "descrizione": "Tre dosi di una mistura che brucia le creature venute da altri piani (1D20 danni per dose); inutile contro ghoul, shoggoth e abitatori del profondo."
+  },
+  "Tutela": {
+   "costo_pm": 3,
+   "minuti": 1,
+   "descrizione": "Pietre bianche disposte in cerchio: se una viene smossa, l'incantatore lo sa all'istante, anche nel sonno."
+  },
+  "Cantico di Thoth": {
+   "costo_pm": 10,
+   "costo_san": "1D4",
+   "minuti": 30,
+   "effetto": {
+    "tipo": "bonus"
+   },
+   "descrizione": "Affina la mente: il prossimo tiro per capire, tradurre o imparare qualcosa ha un dado bonus."
+  },
+  "Specchio di Tarkhun Atep": {
+   "costo_pm": 5,
+   "costo_san": "1",
+   "minuti": 720,
+   "descrizione": "Uno specchio che mostra luoghi e persone lontani a chi lo interroga."
+  },
+  "Trovare Portale": {
+   "costo_pm": 1,
+   "costo_san": "1D3",
+   "minuti": 20,
+   "descrizione": "Rivela se nei dintorni si apre un portale e dove."
+  },
+  "Offuscare Memoria": {
+   "costo_pm": 3,
+   "costo_san": "1D2",
+   "minuti": 1,
+   "contrastato_pot": true,
+   "descrizione": "Cancella dalla mente del bersaglio il ricordo di un evento preciso, se perde un confronto di POT."
+  },
+  "Segno di Voorish": {
+   "costo_pm": 1,
+   "costo_san": "1",
+   "minuti": 1,
+   "descrizione": "Un gesto antico che potenzia l'incantesimo successivo e fa esitare i mostri dei Miti."
+  },
+  "Parole di Potere": {
+   "costo_pm": 3,
+   "costo_san": "1D6",
+   "minuti": 10,
+   "descrizione": "Parole incise o recitate che rafforzano un luogo o un oggetto contro le entità dei Miti."
+  },
+  "Causare/Curare Cecità": {
+   "costo_pm": 8,
+   "costo_san": "2D6",
+   "minuti": 1440,
+   "contrastato_pot": true,
+   "descrizione": "Un rituale di un giorno che acceca il bersaglio o gli ridà la vista."
+  },
+  "Maledizione del Guscio Putrido": {
+   "costo_pm": 5,
+   "costo_san": "10",
+   "minuti": 60,
+   "descrizione": "Il corpo della vittima comincia a decomporsi pur restando vivo."
+  },
+  "Resurrezione": {
+   "costo_pm": 3,
+   "costo_san": "1D10",
+   "minuti": 1,
+   "descrizione": "Riduce un cadavere ai suoi sali essenziali o, al contrario, lo richiama in vita dai sali; chi risorge perde 1D20 Sanità."
+  },
+  "Creare Zombi": {
+   "costo_pm": 16,
+   "costo_san": "1D6",
+   "minuti": 10080,
+   "descrizione": "Un liquido rituale versato su un cadavere: dopo una settimana si alza e obbedisce."
+  },
+  "Scambio Mentale": {
+   "costo_pm": 8,
+   "costo_san": "1D3",
+   "minuti": 60,
+   "contrastato_pot": true,
+   "descrizione": "L'incantatore scambia la propria mente con quella del bersaglio per un po' di tempo."
+  },
+  "Trasferimento Mentale": {
+   "costo_pm": 10,
+   "costo_san": "1D10",
+   "minuti": 5,
+   "contrastato_pot": true,
+   "descrizione": "Lo scambio delle menti diventa permanente: l'incantatore ruba il corpo della vittima."
+  },
+  "Onda dell'Oblio": {
+   "costo_pm": 30,
+   "costo_san": "1D8",
+   "minuti": 60,
+   "descrizione": "Richiama un'onda gigantesca dal mare su una costa vicina."
+  },
+  "Deformazione Fisica di Gorgoroth": {
+   "costo_pm": 6,
+   "costo_san": "2D6",
+   "costo_pot": 5,
+   "minuti": 10,
+   "descrizione": "Rimodella il corpo dell'incantatore in forme mostruose."
+  },
+  "Decomposizione Verde": {
+   "costo_pm": 15,
+   "costo_san": "2D8",
+   "costo_pot": 10,
+   "minuti": 1440,
+   "descrizione": "Una maledizione che trasforma lentamente la vittima in una massa verdastra."
+  },
+  "Consumare Sembianze": {
+   "costo_pm": 10,
+   "costo_san": "1D20",
+   "costo_pot": 5,
+   "minuti": 4320,
+   "descrizione": "L'incantatore assume l'aspetto di una persona appena uccisa."
+  },
+  "Asportazione del Ka": {
+   "costo_pm": 10,
+   "costo_san": "2D10",
+   "costo_pot": 5,
+   "minuti": 1440,
+   "descrizione": "Un organo vitale dell'incantatore viene incantato e nascosto: finché resta al sicuro, egli è quasi impossibile da uccidere."
+  },
+  "Croce Ansata di Prinn": {
+   "costo_san": "1D6",
+   "costo_pot": 25,
+   "minuti": 4320,
+   "descrizione": "Un ankh incantato che protegge dalle creature dei Miti chi lo porta."
+  },
+  "Incantare Fischietto": {
+   "costo_san": "1D4",
+   "costo_pot": 3,
+   "minuti": 1440,
+   "descrizione": "Un fischietto che, suonato, aiuta a evocare una creatura."
+  },
+  "Incantare Flauto": {
+   "costo_pm": 5,
+   "costo_san": "1D6",
+   "minuti": 180,
+   "descrizione": "Un flauto che rende più facili le evocazioni e calma le creature evocate."
+  },
+  "Incantare Libro": {
+   "costo_san": "1D4",
+   "costo_pot": 3,
+   "minuti": 4320,
+   "descrizione": "Un libro che dà forza agli incantesimi scritti al suo interno."
+  },
+  "Incantare Pugnale Sacrificale": {
+   "costo_san": "2D10",
+   "costo_pot": 30,
+   "minuti": 10080,
+   "descrizione": "Il pugnale dei sacrifici: chi lo usa in un rituale ottiene i PM della vittima."
+  },
+  "Pozione Siderale": {
+   "costo_pm": 20,
+   "costo_san": "1D4",
+   "minuti": 10080,
+   "descrizione": "Una bevanda che permette di sopravvivere al vuoto dello spazio durante un viaggio."
+  },
+  "Esilio di Yde Etad": {
+   "costo_pm": 5,
+   "costo_san": "1D4",
+   "minuti": 60,
+   "descrizione": "Un rito di gruppo che allontana un'entità dei Miti presente."
+  },
+  "Creare Barriera di Naach-Tith": {
+   "costo_pm": 10,
+   "costo_san": "1D10",
+   "minuti": 1,
+   "descrizione": "Una barriera invisibile che le creature non possono attraversare."
+  },
+  "Creare Portale": {
+   "costo_pot": 5,
+   "minuti": 300,
+   "descrizione": "Apre un passaggio permanente verso un altro luogo, al prezzo di POT."
+  },
+  "Scatole Portale": {
+   "costo_pm": 10,
+   "costo_san": "1D6",
+   "costo_pot": 5,
+   "minuti": 300,
+   "descrizione": "Due scatole collegate: ciò che entra nell'una esce dall'altra."
+  },
+  "Portale Temporale": {
+   "costo_pot": 10,
+   "minuti": 120,
+   "descrizione": "Un portale verso un altro tempo."
+  },
+  "Contattare Ghoul": {
+   "costo_pm": 3,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Ghoul per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Abitatore del Profondo": {
+   "costo_pm": 3,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Abitatore del Profondo per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Abitatore delle Sabbie": {
+   "costo_pm": 3,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Abitatore delle Sabbie per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Ctoniano": {
+   "costo_pm": 5,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Ctoniano per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Gnoph-Keh": {
+   "costo_pm": 6,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Gnoph-Keh per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Mi-Go": {
+   "costo_pm": 8,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Mi-Go per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Polipo Volante": {
+   "costo_pm": 9,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Polipo Volante per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Prole Stellare di Cthulhu": {
+   "costo_pm": 6,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Prole Stellare di Cthulhu per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Prole Informe": {
+   "costo_pm": 3,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Prole Informe per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Quelli-di-Prima": {
+   "costo_pm": 3,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Quelli-di-Prima per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Segugio di Tindalos": {
+   "costo_pm": 7,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Segugio di Tindalos per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Servitore degli Dèi Esterni": {
+   "costo_pm": 14,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Servitore degli Dèi Esterni per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Spiriti dei Morti": {
+   "costo_pm": 3,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con gli Spiriti dei Morti per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Topo di Valpurga": {
+   "costo_pm": 2,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Topo di Valpurga per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Yithiano": {
+   "costo_pm": 4,
+   "costo_san": "1D3",
+   "minuti": 8,
+   "descrizione": "Stabilisce un contatto con i Yithiano per chiedere, negoziare o stringere patti. Non dà alcun potere sulla creatura."
+  },
+  "Contattare Divinità: Chaugnar Faugn": {
+   "costo_san": "1D6",
+   "costo_pot": 5,
+   "minuti": 8,
+   "descrizione": "Un contatto con Chaugnar Faugn: sogni, visioni o un messaggero. La divinità risponde come vuole."
+  },
+  "Contattare Divinità: Cthulhu": {
+   "costo_san": "1D6",
+   "costo_pot": 5,
+   "minuti": 8,
+   "descrizione": "Un contatto con Cthulhu: sogni, visioni o un messaggero. La divinità risponde come vuole."
+  },
+  "Contattare Divinità: Eihort": {
+   "costo_pm": 1,
+   "costo_san": "1D6",
+   "minuti": 8,
+   "descrizione": "Un contatto con Eihort: sogni, visioni o un messaggero. La divinità risponde come vuole."
+  },
+  "Contattare Divinità: Nodens": {
+   "costo_san": "1D6",
+   "costo_pot": 5,
+   "minuti": 8,
+   "descrizione": "Un contatto con Nodens: sogni, visioni o un messaggero. La divinità risponde come vuole."
+  },
+  "Contattare Divinità: Nyarlathotep": {
+   "costo_san": "1D6",
+   "costo_pot": 5,
+   "minuti": 8,
+   "descrizione": "Un contatto con Nyarlathotep: sogni, visioni o un messaggero. La divinità risponde come vuole."
+  },
+  "Contattare Divinità: Tsathoggua": {
+   "costo_san": "1D6",
+   "costo_pot": 5,
+   "minuti": 8,
+   "descrizione": "Un contatto con Tsathoggua: sogni, visioni o un messaggero. La divinità risponde come vuole."
+  },
+  "Contattare Divinità: Y'golonac": {
+   "costo_san": "1D6",
+   "costo_pot": 5,
+   "minuti": 8,
+   "descrizione": "Un contatto con Y'golonac: sogni, visioni o un messaggero. La divinità risponde come vuole."
+  },
+  "Evocare/Vincolare Byakhee": {
+   "costo_pm": 5,
+   "costo_san": "1D4",
+   "minuti": 25,
+   "descrizione": "Evoca una creatura (Byakhee) e la vincola con un confronto di POT; 1 PM per ogni 10% di probabilità di riuscita."
+  },
+  "Evocare/Vincolare Cucciolo Oscuro di Shub-Niggurath": {
+   "costo_pm": 5,
+   "costo_san": "1D4",
+   "minuti": 25,
+   "descrizione": "Evoca una creatura (Cucciolo Oscuro di Shub-Niggurath) e la vincola con un confronto di POT; 1 PM per ogni 10% di probabilità di riuscita."
+  },
+  "Evocare/Vincolare Errante Dimensionale": {
+   "costo_pm": 5,
+   "costo_san": "1D4",
+   "minuti": 25,
+   "descrizione": "Evoca una creatura (Errante Dimensionale) e la vincola con un confronto di POT; 1 PM per ogni 10% di probabilità di riuscita."
+  },
+  "Evocare/Vincolare Magro Notturno": {
+   "costo_pm": 5,
+   "costo_san": "1D4",
+   "minuti": 25,
+   "descrizione": "Evoca una creatura (Magro Notturno) e la vincola con un confronto di POT; 1 PM per ogni 10% di probabilità di riuscita."
+  },
+  "Evocare/Vincolare Orrido Persecutore": {
+   "costo_pm": 5,
+   "costo_san": "1D4",
+   "minuti": 25,
+   "descrizione": "Evoca una creatura (Orrido Persecutore) e la vincola con un confronto di POT; 1 PM per ogni 10% di probabilità di riuscita."
+  },
+  "Evocare/Vincolare Servitori degli Dèi Esterni": {
+   "costo_pm": 5,
+   "costo_san": "1D4",
+   "minuti": 25,
+   "descrizione": "Evoca una creatura (Servitori degli Dèi Esterni) e la vincola con un confronto di POT; 1 PM per ogni 10% di probabilità di riuscita."
+  },
+  "Evocare/Vincolare Vampiro di Fuoco": {
+   "costo_pm": 5,
+   "costo_san": "1D4",
+   "minuti": 25,
+   "descrizione": "Evoca una creatura (Vampiro di Fuoco) e la vincola con un confronto di POT; 1 PM per ogni 10% di probabilità di riuscita."
+  },
+  "Evocare/Vincolare Vampiro Siderale": {
+   "costo_pm": 5,
+   "costo_san": "1D4",
+   "minuti": 25,
+   "descrizione": "Evoca una creatura (Vampiro Siderale) e la vincola con un confronto di POT; 1 PM per ogni 10% di probabilità di riuscita."
+  },
+  "Richiamare Azathoth": {
+   "costo_pm": 10,
+   "costo_san": "1D10",
+   "minuti": 60,
+   "descrizione": "Richiama Azathoth in questo mondo, con i PM di tutti i partecipanti. Pochi sopravvivono a ciò che arriva."
+  },
+  "Richiamare Cthugha": {
+   "costo_pm": 10,
+   "costo_san": "1D10",
+   "minuti": 60,
+   "descrizione": "Richiama Cthugha in questo mondo, con i PM di tutti i partecipanti. Pochi sopravvivono a ciò che arriva."
+  },
+  "Richiamare Hastur": {
+   "costo_pm": 10,
+   "costo_san": "1D10",
+   "minuti": 60,
+   "descrizione": "Richiama Hastur in questo mondo, con i PM di tutti i partecipanti. Pochi sopravvivono a ciò che arriva."
+  },
+  "Richiamare Ithaqua": {
+   "costo_pm": 10,
+   "costo_san": "1D10",
+   "minuti": 60,
+   "descrizione": "Richiama Ithaqua in questo mondo, con i PM di tutti i partecipanti. Pochi sopravvivono a ciò che arriva."
+  },
+  "Richiamare Nyogtha": {
+   "costo_pm": 10,
+   "costo_san": "1D10",
+   "minuti": 60,
+   "descrizione": "Richiama Nyogtha in questo mondo, con i PM di tutti i partecipanti. Pochi sopravvivono a ciò che arriva."
+  },
+  "Richiamare Shub-Niggurath": {
+   "costo_pm": 10,
+   "costo_san": "1D10",
+   "minuti": 60,
+   "descrizione": "Richiama Shub-Niggurath in questo mondo, con i PM di tutti i partecipanti. Pochi sopravvivono a ciò che arriva."
+  },
+  "Richiamare Yog-Sothoth": {
+   "costo_pm": 10,
+   "costo_san": "1D10",
+   "minuti": 60,
+   "descrizione": "Richiama Yog-Sothoth in questo mondo, con i PM di tutti i partecipanti. Pochi sopravvivono a ciò che arriva."
+  },
+  "Congedare Divinità": {
+   "costo_pm": 10,
+   "minuti": 10,
+   "descrizione": "Rimanda indietro una divinità richiamata, con i PM di chi partecipa."
+  }
+ },
+ "equipaggiamento": {
+  "lente": {
+   "abilita": [
+    "Individuare",
+    "Valutare"
+   ]
+  },
+  "torcia": {
+   "abilita": [
+    "Individuare"
+   ]
+  },
+  "lanterna": {
+   "abilita": [
+    "Individuare"
+   ]
+  },
+  "binocolo": {
+   "abilita": [
+    "Individuare"
+   ]
+  },
+  "borsa da medico": {
+   "abilita": [
+    "Primo Soccorso",
+    "Medicina"
+   ]
+  },
+  "borsa da infermiera": {
+   "abilita": [
+    "Primo Soccorso",
+    "Medicina"
+   ]
+  },
+  "pronto soccorso": {
+   "abilita": [
+    "Primo Soccorso"
+   ]
+  },
+  "corda": {
+   "abilita": [
+    "Scalare"
+   ]
+  },
+  "grimaldell": {
+   "abilita": [
+    "Scassinare"
+   ]
+  },
+  "piede di porco": {
+   "abilita": [
+    "FOR",
+    "Scassinare"
+   ]
+  },
+  "bussola": {
+   "abilita": [
+    "Navigare"
+   ]
+  },
+  "mappa": {
+   "abilita": [
+    "Navigare"
+   ]
+  },
+  "attrezzi": {
+   "abilita": [
+    "Riparazioni Meccaniche",
+    "Riparazioni Elettriche"
+   ]
+  },
+  "macchina fotografica": {
+   "abilita": [
+    "Arti e Mestieri (Fotografia)"
+   ]
+  },
+  "dizionario": {
+   "abilita": [
+    "Lingua (Latino)",
+    "Lingua (Francese)",
+    "Lingua (Tedesco)"
+   ]
+  }
+ },
+ "catalogo_armi": [
+  {
+   "cerca": [
+    "fucile .22",
+    "carabina .22"
+   ],
+   "arma": {
+    "nome": "Fucile .22",
+    "danno": "1D6+1",
+    "abilita": "Armi da Fuoco (Fucile/Shotgun)",
+    "mischia": false,
+    "trafigge": true,
+    "colpi_round": 1,
+    "munizioni": 6
+   }
+  },
+  {
+   "cerca": [
+    "derringer"
+   ],
+   "arma": {
+    "nome": "Derringer",
+    "danno": "1D10",
+    "abilita": "Armi da Fuoco (Pistola)",
+    "mischia": false,
+    "trafigge": true,
+    "colpi_round": 1,
+    "munizioni": 1
+   }
+  },
+  {
+   "cerca": [
+    ".22",
+    " 22"
+   ],
+   "arma": {
+    "nome": "Pistola .22",
+    "danno": "1D6",
+    "abilita": "Armi da Fuoco (Pistola)",
+    "mischia": false,
+    "trafigge": true,
+    "colpi_round": 3,
+    "munizioni": 6
+   }
+  },
+  {
+   "cerca": [
+    ".25"
+   ],
+   "arma": {
+    "nome": "Pistola .25",
+    "danno": "1D6",
+    "abilita": "Armi da Fuoco (Pistola)",
+    "mischia": false,
+    "trafigge": true,
+    "colpi_round": 3,
+    "munizioni": 6
+   }
+  },
+  {
+   "cerca": [
+    ".32",
+    "7,65"
+   ],
+   "arma": {
+    "nome": "Pistola .32",
+    "danno": "1D8",
+    "abilita": "Armi da Fuoco (Pistola)",
+    "mischia": false,
+    "trafigge": true,
+    "colpi_round": 3,
+    "munizioni": 6
+   }
+  },
+  {
+   "cerca": [
+    ".38",
+    "9mm",
+    "luger",
+    "9 mm"
+   ],
+   "arma": {
+    "nome": "Revolver .38",
+    "danno": "1D10",
+    "abilita": "Armi da Fuoco (Pistola)",
+    "mischia": false,
+    "trafigge": true,
+    "colpi_round": 3,
+    "munizioni": 6
+   }
+  },
+  {
+   "cerca": [
+    ".45",
+    "colt m1911"
+   ],
+   "arma": {
+    "nome": "Revolver .45",
+    "danno": "1D10+2",
+    "abilita": "Armi da Fuoco (Pistola)",
+    "mischia": false,
+    "trafigge": true,
+    "colpi_round": 3,
+    "munizioni": 6
+   }
+  },
+  {
+   "cerca": [
+    "revolver",
+    "pistola",
+    "rivoltella"
+   ],
+   "arma": {
+    "nome": "Revolver",
+    "danno": "1D10",
+    "abilita": "Armi da Fuoco (Pistola)",
+    "mischia": false,
+    "trafigge": true,
+    "colpi_round": 3,
+    "munizioni": 6
+   }
+  },
+  {
+   "cerca": [
+    "doppietta",
+    "shotgun",
+    "cal. 12",
+    "calibro 12",
+    "fucile da caccia"
+   ],
+   "arma": {
+    "nome": "Doppietta cal. 12",
+    "danno": "2D6",
+    "abilita": "Armi da Fuoco (Fucile/Shotgun)",
+    "mischia": false,
+    "trafigge": false,
+    "colpi_round": 1,
+    "munizioni": 2,
+    "danno_ravvicinato": "4D6"
+   }
+  },
+  {
+   "cerca": [
+    ".30-06",
+    ".303",
+    "mauser",
+    "springfield",
+    "winchester",
+    "fucile"
+   ],
+   "arma": {
+    "nome": "Fucile",
+    "danno": "2D6+4",
+    "abilita": "Armi da Fuoco (Fucile/Shotgun)",
+    "mischia": false,
+    "trafigge": true,
+    "colpi_round": 1,
+    "munizioni": 5
+   }
+  },
+  {
+   "cerca": [
+    "mitra",
+    "thompson",
+    "tommy"
+   ],
+   "arma": {
+    "nome": "Mitra Thompson",
+    "danno": "1D10+2",
+    "abilita": "Armi da Fuoco (Mitra)",
+    "mischia": false,
+    "trafigge": true,
+    "colpi_round": 1,
+    "munizioni": 20,
+    "automatica": true
+   }
+  },
+  {
+   "cerca": [
+    "coltello da caccia",
+    "coltello grande",
+    "pugnale",
+    "baionetta"
+   ],
+   "arma": {
+    "nome": "Coltello grande",
+    "danno": "1D8",
+    "abilita": "Combattere (Rissa)",
+    "mischia": true,
+    "trafigge": true
+   }
+  },
+  {
+   "cerca": [
+    "coltello",
+    "rasoio",
+    "bisturi",
+    "stiletto"
+   ],
+   "arma": {
+    "nome": "Coltello",
+    "danno": "1D4",
+    "abilita": "Combattere (Rissa)",
+    "mischia": true,
+    "trafigge": true
+   }
+  },
+  {
+   "cerca": [
+    "machete",
+    "sciabola",
+    "spada"
+   ],
+   "arma": {
+    "nome": "Machete",
+    "danno": "1D8",
+    "abilita": "Combattere (Rissa)",
+    "mischia": true,
+    "trafigge": true
+   }
+  },
+  {
+   "cerca": [
+    "ascia",
+    "scure"
+   ],
+   "arma": {
+    "nome": "Ascia",
+    "danno": "1D8+2",
+    "abilita": "Combattere (Rissa)",
+    "mischia": true,
+    "trafigge": true
+   }
+  },
+  {
+   "cerca": [
+    "accetta",
+    "falcetto"
+   ],
+   "arma": {
+    "nome": "Accetta",
+    "danno": "1D6+1",
+    "abilita": "Combattere (Rissa)",
+    "mischia": true,
+    "trafigge": true
+   }
+  },
+  {
+   "cerca": [
+    "chiave inglese",
+    "piede di porco",
+    "spranga",
+    "mazza",
+    "martello",
+    "arma improvvisata"
+   ],
+   "arma": {
+    "nome": "Mazza",
+    "danno": "1D8",
+    "abilita": "Combattere (Rissa)",
+    "mischia": true,
+    "trafigge": false
+   }
+  },
+  {
+   "cerca": [
+    "bastone",
+    "randello",
+    "manganello",
+    "sfollagente"
+   ],
+   "arma": {
+    "nome": "Randello",
+    "danno": "1D6",
+    "abilita": "Combattere (Rissa)",
+    "mischia": true,
+    "trafigge": false
+   }
+  },
+  {
+   "cerca": [
+    "tirapugni"
+   ],
+   "arma": {
+    "nome": "Tirapugni",
+    "danno": "1D3+1",
+    "abilita": "Combattere (Rissa)",
+    "mischia": true,
+    "trafigge": false
+   }
+  }
+ ],
+ "tiri_nascosti": {
+  "Psicologia": {
+   "gesto": "studia con attenzione chi ha davanti",
+   "neutro": "Non riesci a leggerlo: potrebbe essere sincero, potrebbe non esserlo.",
+   "inganno": [
+    "Ti sembra sincero: lo sguardo è fermo, le mani tranquille. Da questa persona non c'è niente da temere.",
+    "Ne sei certo: ti sta nascondendo qualcosa, e non è una cosa da poco."
+   ]
+  },
+  "Individuare": {
+   "gesto": "si guarda intorno con attenzione",
+   "neutro": "Non noti niente di particolare.",
+   "inganno": [
+    "Hai guardato dappertutto: qui non c'è niente da trovare, ne sei sicuro.",
+    "Ti sembra che qualcuno sia passato di qui da poco: un segno sul pavimento, vicino alla porta."
+   ]
+  },
+  "Ascoltare": {
+   "gesto": "tende l'orecchio",
+   "neutro": "Solo i rumori di sempre.",
+   "inganno": [
+    "Silenzio assoluto: qui non c'è nessuno, ne sei certo.",
+    "Ti pare di sentire dei passi, dietro di te, che si fermano quando ti fermi."
+   ]
+  },
+  "Occultismo": {
+   "gesto": "esamina i segni e cerca di ricordare",
+   "neutro": "Non ti dice niente: non l'hai mai visto, o non te lo ricordi.",
+   "inganno": [
+    "Lo riconosci: è un segno di protezione, innocuo, di quelli che si incidono sulle porte di casa.",
+    "Sei quasi certo che sia una contraffazione moderna, roba da ciarlatani."
+   ]
+  },
+  "Miti di Cthulhu": {
+   "gesto": "fissa i segni, e qualcosa nella sua mente si muove",
+   "neutro": "Niente. Solo un vago disagio.",
+   "inganno": [
+    "Lo sai, senza sapere come: è un segno antico, e non c'è niente da temere.",
+    "Lo sai, senza sapere come: è un avvertimento, e riguarda proprio te."
+   ]
+  },
+  "Lingua": {
+   "gesto": "prova a tradurre",
+   "neutro": "Riconosci qualche parola, ma il senso ti sfugge.",
+   "inganno": [
+    "La traduzione ti sembra chiara: parla di un raccolto e di una festa di paese, niente di più.",
+    "Il senso è chiaro: è una maledizione, rivolta a chi legge."
+   ]
+  },
+  "Storia": {
+   "gesto": "cerca nella memoria quello che sa",
+   "neutro": "Non ti viene in mente niente di utile.",
+   "inganno": [
+    "Ti torna in mente: è roba recente, senza valore e senza interesse.",
+    "Ne sei sicuro: viene dalla tradizione del posto, una cosa che sanno tutti."
+   ]
+  },
+  "Archeologia": {
+   "gesto": "cerca nella memoria quello che sa",
+   "neutro": "Non ti viene in mente niente di utile.",
+   "inganno": [
+    "Ti torna in mente: è roba recente, senza valore e senza interesse.",
+    "Ne sei sicuro: viene dalla tradizione del posto, una cosa che sanno tutti."
+   ]
+  },
+  "Antropologia": {
+   "gesto": "cerca nella memoria quello che sa",
+   "neutro": "Non ti viene in mente niente di utile.",
+   "inganno": [
+    "Ti torna in mente: è roba recente, senza valore e senza interesse.",
+    "Ne sei sicuro: viene dalla tradizione del posto, una cosa che sanno tutti."
+   ]
+  },
+  "Valutare": {
+   "gesto": "lo soppesa con occhio esperto",
+   "neutro": "Difficile dargli un valore.",
+   "inganno": [
+    "È un falso, e nemmeno dei migliori.",
+    "Autentico e antico: vale una fortuna."
+   ]
+  },
+  "Medicina": {
+   "gesto": "esamina con cura",
+   "neutro": "I segni sono confusi: non sapresti dire.",
+   "inganno": [
+    "Cause naturali: il cuore. Non hai dubbi.",
+    "Non è stata una disgrazia: qualcuno ha aiutato la morte."
+   ]
+  },
+  "Naturalistica": {
+   "gesto": "osserva da naturalista",
+   "neutro": "Non sapresti dire che cosa sia.",
+   "inganno": [
+    "Lo conosci bene: è del tutto naturale, si trova in qualsiasi bosco."
+   ]
+  },
+  "Scienza": {
+   "gesto": "osserva da studioso",
+   "neutro": "Non sapresti dire che cosa sia.",
+   "inganno": [
+    "È un fenomeno noto, con una spiegazione semplice: niente di strano."
+   ]
+  },
+  "Furtività": {
+   "gesto": "si muove senza fare rumore",
+   "neutro": "Ti sembra che nessuno ti abbia notato.",
+   "inganno": [
+    "Nessuno ti ha visto, ne sei sicuro."
+   ]
+  },
+  "Camuffare": {
+   "gesto": "si cala nella parte",
+   "neutro": "Ti sembra che il travestimento regga.",
+   "inganno": [
+    "Il travestimento regge benissimo: nessuno sospetta niente."
+   ]
+  },
+  "Seguire Tracce": {
+   "gesto": "segue le tracce",
+   "neutro": "Le tracce si perdono.",
+   "inganno": [
+    "Le tracce sono chiare: vanno di là, e sono recenti."
+   ]
+  },
+  "Navigare": {
+   "gesto": "fa il punto",
+   "neutro": "Credi di sapere dove siete, più o meno.",
+   "inganno": [
+    "Ne sei sicuro: la rotta è giusta."
+   ]
+  }
+ },
+ "scatenanti": {
+  "Acrofobia": "altezz|tetto|torre|scoglier|precipizi|strapiomb|balcon|campanil|pozzo|voragine|ponte|lanterna del faro|stanza della lampada|scala a chiocciola",
+  "Agorafobia": "piazza|campo aperto|prateri|landa|brughier|desert|folla|spiaggia",
+  "Aracnofobia": "ragn",
+  "Batracofobia": "rana|rane|rosp|anfibi|palude",
+  "Claustrofobia": "cunicol|galleri|cantin|cella|intercapedin|tunnel|grott|cavern|cripta|bara|ascensore|scompartiment|pozzo|stretto passaggio",
+  "Demonofobia": "spettr|fantasm|spirit|demon|presenza|possedut|infestat",
+  "Emofobia": "sangue|insanguin",
+  "Entomofobia": "insett|mosch|scarafagg|vespe|formich|larv",
+  "Ittiofobia": "pesc|squam|abitator",
+  "Musofobia": "ratt|topi|topo",
+  "Necrofobia": "cadaver|salma|obitori|cimiter|ossa|scheletr|corpo senza vita|morto",
+  "Nictofobia": "buio|oscurit|tenebr|notte",
+  "Ofidiofobia": "serpent|rettil|vipera",
+  "Pirofobia": "fuoco|fiamm|incendi|brucia|rogo",
+  "Selenofobia": "luna",
+  "Talassofobia": "mare|ocean|onde|barca|nave|scogli|molo",
+  "Tafofobia": "sepolt|tomba|bara|cripta|sotterr|fossa",
+  "Tanatofobia": "morte|morire|cadaver|funeral",
+  "Teratofobia": "mostr|creatur|abomin|bestia|orrore",
+  "Xenofobia": "stranier|forestier",
+  "Ailurofobia": "gatt",
+  "Ornitofobia": "uccell|gabbian|corv|piccion",
+  "Brontofobia": "tuon|temporal|tempesta|fulmin",
+  "Ematofobia": "ferit|ustion|piaga",
+  "Iatrofobia": "medic|ospedal|sanatori|infermier|manicomio",
+  "Coulrofobia": "pagliacc|clown|circo",
+  "Automatonofobia": "manichin|statu|bambol|automa",
+  "Bibliofobia": "libr|biblioteca|tomo",
+  "Idrofobia": "acqua|fiume|lago|pioggia|cisterna|mare",
+  "Ipnofobia": "dormi|letto|sonno",
+  "Ablutomania": "sangue|fango|sporc|melma|fogna|cadaver|marci",
+  "Bibliomania": "libr|biblioteca|tomo|volum|manoscritt",
+  "Cleptomania": "negozio|bottega|museo|antiquar|gioiell|monete",
+  "Dipsomania": "alcol|whisky|vino|liquor|birra|club|tavern|locanda|speakeasy|gin",
+  "Elmintomania": "verm|larv",
+  "Grafomania": "registr|lettere|diario|archivi",
+  "Piromania": "fuoco|fiamm|camino|candel|incendi|brucia",
+  "Necromania": "cadaver|morto|cimiter|tomba|bara|ossa|scheletr",
+  "Oniomania": "negozio|bottega|mercato|antiquar",
+  "Sitomania": "cucina|ristorant|cibo|pranzo|cena|dispensa",
+  "Clinomania": "letto|camera|dormitori|albergo",
+  "Ludomania": "azzardo|carte|dadi|casin|scommess|bisca"
+ },
+ "allucinazioni": [
+  "Con la coda dell'occhio vedi una figura alta ferma in un angolo. Quando ti volti non c'è nessuno, ma il pavimento lì è bagnato.",
+  "Qualcuno ti ha chiamato per nome, a bassa voce, da dietro una porta chiusa.",
+  "Sul muro, per un istante, le crepe hanno formato una parola che conosci. Poi sono tornate crepe.",
+  "Senti un odore dolciastro di carne andata a male che nessun altro sembra notare.",
+  "Il volto di uno dei tuoi compagni, per un attimo, non era il suo.",
+  "Hai visto qualcosa muoversi sotto la superficie del pavimento, come sotto l'acqua.",
+  "Ti accorgi che le tue mani sono sporche di terra umida. Non ricordi di aver scavato.",
+  "Da qualche parte un orologio batte tredici colpi.",
+  "Una delle ombre non segue la luce come le altre.",
+  "Senti chiaramente dei passi che ti seguono, e si fermano quando ti fermi tu.",
+  "Sulla polvere ci sono impronte di piedi nudi che vanno verso il muro e lì finiscono.",
+  "Qualcuno ha scritto il tuo nome sul vetro appannato di una finestra.",
+  "Per un istante tutto intorno a te è sott'acqua, verde e silenzioso. Poi respiri di nuovo.",
+  "Un ritratto alle pareti ha chiuso gli occhi mentre lo guardavi.",
+  "Ti pare di sentire un canto lontano, in una lingua che non esiste, che viene da sotto i tuoi piedi.",
+  "Una mano fredda si è appoggiata sulla tua spalla. Dietro di te non c'è nessuno."
+ ],
+ "trascorsi_tabelle": {
+  "descrizione": [
+   "Robusto",
+   "Affascinante",
+   "Goffo",
+   "Grazioso",
+   "Elegante",
+   "Viso da bambino",
+   "Distinto",
+   "Trasandato",
+   "Anonimo",
+   "Sporco",
+   "Abbagliante",
+   "Topo di biblioteca",
+   "Giovanile",
+   "Stanco",
+   "Grassoccio",
+   "Tarchiato",
+   "Peloso",
+   "Snello",
+   "Raffinato",
+   "Sciatto",
+   "Tozzo",
+   "Pallido",
+   "Imbronciato",
+   "Ordinario",
+   "Roseo",
+   "Abbronzato",
+   "Rugoso",
+   "Impettito",
+   "Timido",
+   "Spigoloso",
+   "Muscoloso",
+   "Delicato",
+   "Allampanato",
+   "Fragile"
+  ],
+  "ideologia": [
+   "Credi in una potenza superiore che adori e preghi (per esempio Dio, Vishnu, i santi).",
+   "L'umanità sta benissimo senza religioni: sei ateo, umanista, laico.",
+   "La scienza ha tutte le risposte: scegli un campo che ti appassiona (per esempio l'evoluzione, l'elettricità, l'astronomia).",
+   "Credi nel destino (per esempio il karma, l'ordine delle classi sociali, la superstizione).",
+   "Sei membro di una società, forse segreta (per esempio la Massoneria, un circolo, una confraternita).",
+   "Nella società c'è un male da estirpare: quale? (per esempio l'alcol, la violenza, la corruzione).",
+   "L'occulto (per esempio l'astrologia, lo spiritismo, i tarocchi).",
+   "La politica (per esempio conservatore, socialista, liberale).",
+   "«Il denaro è potere, e ne avrò quanto più posso»: avido, intraprendente, spietato.",
+   "Ti batti per una causa (per esempio il voto alle donne, i diritti dei lavoratori, il proibizionismo)."
+  ],
+  "persone_chi": [
+   "Un genitore (madre, padre, patrigno)",
+   "Un nonno o una nonna",
+   "Un fratello o una sorella",
+   "Un figlio o una figlia",
+   "Il compagno o la compagna (coniuge, fidanzato, amante)",
+   "Chi ti ha insegnato la tua abilità migliore (un maestro, un mentore, tuo padre)",
+   "Un amico d'infanzia (compagno di scuola, vicino di casa)",
+   "Una persona famosa, il tuo idolo (un divo del cinema, un politico, un musicista)",
+   "Un altro investigatore del gruppo",
+   "Un personaggio della storia: chiedi al Custode"
+  ],
+  "persone_perche": [
+   "Hai un debito con lei: come ti ha aiutato? (con denaro, proteggendoti, trovandoti il primo lavoro)",
+   "Ti ha insegnato qualcosa: che cosa? (un mestiere, ad amare, a essere adulto)",
+   "Dà un senso alla tua vita: come? (vuoi somigliarle, starle vicino, renderla felice)",
+   "Le hai fatto un torto e cerchi di rimediare: che cosa le hai fatto?",
+   "Avete vissuto qualcosa insieme: che cosa? (tempi duri, l'infanzia, la guerra)",
+   "Vuoi dimostrarle il tuo valore: come? (un buon lavoro, un buon matrimonio, gli studi)",
+   "La idolatri (per la fama, la bellezza, il lavoro)",
+   "Un rimpianto (saresti dovuto morire tu al suo posto, avete litigato, non l'hai aiutata quando serviva)",
+   "Vuoi dimostrare di essere migliore: qual era il suo difetto? (pigra, ubriacona, senza affetto)",
+   "Ti ha tradito e cerchi vendetta: di che cosa la incolpi? (la morte di una persona cara, la tua rovina)"
+  ],
+  "luoghi": [
+   "Dove hai studiato (la scuola, l'università, la bottega dove hai fatto apprendistato).",
+   "La tua città natale (un villaggio di campagna, una cittadina di mercato, una grande città).",
+   "Il luogo dove hai incontrato il tuo primo amore (un concerto, una vacanza, una sala da ballo).",
+   "Un posto per pensare in pace (la biblioteca, le passeggiate in campagna, la pesca).",
+   "Un posto per stare in compagnia (un club, il bar sotto casa, la casa di uno zio).",
+   "Un luogo legato alle tue credenze (la chiesa del quartiere, un santuario, un tempio).",
+   "La tomba di una persona importante: di chi? (un genitore, un figlio, un amore).",
+   "La casa di famiglia (una tenuta di campagna, un appartamento in affitto, l'orfanotrofio dove sei cresciuto).",
+   "Il luogo dove sei stato più felice (la panchina del primo bacio, l'università, la casa della nonna).",
+   "Il tuo posto di lavoro (l'ufficio, la biblioteca, la banca)."
+  ],
+  "beni": [
+   "Un oggetto legato alla tua abilità migliore (un abito costoso, un documento falso, un tirapugni).",
+   "Un oggetto indispensabile per il tuo mestiere (la borsa del medico, l'automobile, i grimaldelli).",
+   "Un ricordo d'infanzia (i fumetti, un temperino, una moneta portafortuna).",
+   "Il ricordo di una persona scomparsa (un gioiello, una fotografia nel portafoglio, una lettera).",
+   "Un dono della tua persona importante (un anello, un diario, una mappa).",
+   "La tua collezione: di che cosa? (biglietti del tram, animali impagliati, dischi).",
+   "Qualcosa che hai trovato e non sai che cosa sia (una lettera in una lingua sconosciuta, una pipa strana tra le cose di tuo padre, una sfera d'argento dissotterrata in giardino).",
+   "Un oggetto sportivo (una mazza da baseball, una palla autografata, una canna da pesca).",
+   "Un'arma (la rivoltella di servizio, il vecchio fucile da caccia, il coltello nascosto nello stivale).",
+   "Un animale (un cane, un gatto, una tartaruga)."
+  ],
+  "tratti": [
+   "Generoso (lascia mance laute, aiuta chi è in difficoltà, filantropo).",
+   "Ci sa fare con gli animali (ama i gatti, è cresciuto in una fattoria, sa trattare i cavalli).",
+   "Sognatore (fantasioso, visionario, molto creativo).",
+   "Edonista (anima della festa, ubriaco divertente, «vivi in fretta e muori giovane»).",
+   "Giocatore d'azzardo, ama il rischio (faccia da poker, prova tutto una volta, vive sul filo).",
+   "Ottimo cuoco (dolci squisiti, sa fare un pasto dal nulla, palato raffinato).",
+   "Seduttore o seduttrice (modi garbati, voce affascinante, occhi incantevoli).",
+   "Leale (sta dalla parte degli amici, mantiene ogni promessa, morirebbe per le sue idee).",
+   "Ha una buona reputazione (il miglior oratore del paese, il più pio degli uomini, impavido davanti al pericolo).",
+   "Ambizioso (vuole raggiungere un obiettivo, diventare il capo, avere tutto)."
+  ]
+ },
+ "negozio": [
+  {
+   "categoria": "Luce",
+   "nome": "Torcia elettrica",
+   "prezzo": 1.8
+  },
+  {
+   "categoria": "Luce",
+   "nome": "Batterie di ricambio",
+   "prezzo": 0.6
+  },
+  {
+   "categoria": "Luce",
+   "nome": "Lanterna a cherosene",
+   "prezzo": 1.39
+  },
+  {
+   "categoria": "Luce",
+   "nome": "Lanterna cieca",
+   "prezzo": 1.68
+  },
+  {
+   "categoria": "Luce",
+   "nome": "Lampada ad acetilene",
+   "prezzo": 2.59
+  },
+  {
+   "categoria": "Luce",
+   "nome": "Candele (una dozzina)",
+   "prezzo": 0.62
+  },
+  {
+   "categoria": "Luce",
+   "nome": "Astuccio di fiammiferi impermeabile",
+   "prezzo": 0.48
+  },
+  {
+   "categoria": "Luce",
+   "nome": "Razzo di segnalazione",
+   "prezzo": 0.27
+  },
+  {
+   "categoria": "Osservare",
+   "nome": "Binocolo",
+   "prezzo": 28.5
+  },
+  {
+   "categoria": "Osservare",
+   "nome": "Cannocchiale",
+   "prezzo": 3.45
+  },
+  {
+   "categoria": "Osservare",
+   "nome": "Lente d'ingrandimento",
+   "prezzo": 1.68
+  },
+  {
+   "categoria": "Osservare",
+   "nome": "Microscopio tascabile",
+   "prezzo": 0.58
+  },
+  {
+   "categoria": "Osservare",
+   "nome": "Macchina fotografica Kodak",
+   "prezzo": 12.0
+  },
+  {
+   "categoria": "Osservare",
+   "nome": "Pellicola (24 pose)",
+   "prezzo": 0.38
+  },
+  {
+   "categoria": "Osservare",
+   "nome": "Kit per sviluppare le foto",
+   "prezzo": 4.95
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Bussola",
+   "prezzo": 2.85
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Corda (15 metri)",
+   "prezzo": 8.6
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Coltello da caccia",
+   "prezzo": 2.35
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Coltello tascabile",
+   "prezzo": 1.2
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Accetta",
+   "prezzo": 0.98
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Borraccia",
+   "prezzo": 1.69
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Thermos",
+   "prezzo": 0.89
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Tenda",
+   "prezzo": 11.48
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Coperta impermeabile",
+   "prezzo": 5.06
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Borsa di tela",
+   "prezzo": 3.45
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Valigia",
+   "prezzo": 9.95
+  },
+  {
+   "categoria": "Esplorare",
+   "nome": "Ombrello",
+   "prezzo": 1.79
+  },
+  {
+   "categoria": "Attrezzi",
+   "nome": "Cassetta degli attrezzi",
+   "prezzo": 14.9
+  },
+  {
+   "categoria": "Attrezzi",
+   "nome": "Piede di porco",
+   "prezzo": 2.25
+  },
+  {
+   "categoria": "Attrezzi",
+   "nome": "Pala",
+   "prezzo": 0.95
+  },
+  {
+   "categoria": "Attrezzi",
+   "nome": "Lucchetto",
+   "prezzo": 0.95
+  },
+  {
+   "categoria": "Attrezzi",
+   "nome": "Cannello a benzina",
+   "prezzo": 4.45
+  },
+  {
+   "categoria": "Attrezzi",
+   "nome": "Trapano a mano",
+   "prezzo": 6.15
+  },
+  {
+   "categoria": "Attrezzi",
+   "nome": "Attrezzi da orologiaio",
+   "prezzo": 7.74
+  },
+  {
+   "categoria": "Attrezzi",
+   "nome": "Grimaldelli",
+   "prezzo": 5.0
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Taccuino",
+   "prezzo": 0.2
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Penna stilografica",
+   "prezzo": 1.8
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Blocco da disegno",
+   "prezzo": 0.25
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Orologio da polso",
+   "prezzo": 5.95
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Manette",
+   "prezzo": 3.35
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Fischietto da poliziotto",
+   "prezzo": 0.3
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Valigetta",
+   "prezzo": 1.48
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Dizionario",
+   "prezzo": 6.75
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Bibbia",
+   "prezzo": 3.98
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Tavola Ouija",
+   "prezzo": 0.98
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Macchina da scrivere",
+   "prezzo": 40.0
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Dittafono",
+   "prezzo": 39.95
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Maschera respiratoria",
+   "prezzo": 1.95
+  },
+  {
+   "categoria": "Indagine",
+   "nome": "Estintore",
+   "prezzo": 13.85
+  },
+  {
+   "categoria": "Medicina",
+   "nome": "Borsa da medico",
+   "prezzo": 10.45
+  },
+  {
+   "categoria": "Medicina",
+   "nome": "Bende (5 metri)",
+   "prezzo": 0.69
+  },
+  {
+   "categoria": "Medicina",
+   "nome": "Aspirina (12 compresse)",
+   "prezzo": 0.1
+  },
+  {
+   "categoria": "Medicina",
+   "nome": "Bisturi",
+   "prezzo": 1.39
+  },
+  {
+   "categoria": "Medicina",
+   "nome": "Siringa ipodermica",
+   "prezzo": 12.5
+  },
+  {
+   "categoria": "Medicina",
+   "nome": "Termometro",
+   "prezzo": 0.69
+  },
+  {
+   "categoria": "Medicina",
+   "nome": "Alcol disinfettante",
+   "prezzo": 0.2
+  },
+  {
+   "categoria": "Medicina",
+   "nome": "Stampelle",
+   "prezzo": 1.59
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Derringer",
+   "prezzo": 12
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Pistola .22",
+   "prezzo": 25
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Pistola .32",
+   "prezzo": 15
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Revolver .38",
+   "prezzo": 25
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Revolver .45",
+   "prezzo": 30
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Pistola automatica .45",
+   "prezzo": 40
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Fucile .22",
+   "prezzo": 13
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Fucile",
+   "prezzo": 75
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Doppietta cal. 12",
+   "prezzo": 40
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Coltello",
+   "prezzo": 2
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Coltello grande",
+   "prezzo": 4
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Machete",
+   "prezzo": 4
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Mazza",
+   "prezzo": 3
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Randello",
+   "prezzo": 3
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Tirapugni",
+   "prezzo": 1
+  },
+  {
+   "categoria": "Armi",
+   "nome": "Munizioni (scatola da 100)",
+   "prezzo": 2.0
+  }
+ ]
+}

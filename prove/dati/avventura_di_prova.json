@@ -1,0 +1,334 @@
+{
+ "id": "prova",
+ "titolo": "La cantina (avventura di prova, originale)",
+ "inizio": {
+  "luogo": "cortile",
+  "ora": "21:00",
+  "testo": "Il cortile è buio e silenzioso."
+ },
+ "luoghi": {
+  "cortile": {
+   "nome": "Cortile",
+   "uscite": [
+    {
+     "verso": "cucina",
+     "minuti": 2
+    }
+   ]
+  },
+  "cucina": {
+   "nome": "Cucina",
+   "descrizione": "Una cucina fredda, con una botola nel pavimento.",
+   "uscite": [
+    {
+     "verso": "cortile",
+     "minuti": 2
+    },
+    {
+     "verso": "cantina",
+     "minuti": 1,
+     "condizione": {
+      "fatto": "botola_aperta"
+     }
+    }
+   ]
+  },
+  "cantina": {
+   "nome": "Cantina",
+   "descrizione": "Scale umide scendono nel buio.",
+   "uscite": [
+    {
+     "verso": "cucina",
+     "minuti": 1
+    }
+   ]
+  }
+ },
+ "indizi": {
+  "graffi": {
+   "titolo": "Graffi sulla botola",
+   "testo": "Qualcosa ha graffiato il legno dall'interno."
+  },
+  "recenti": {
+   "titolo": "Graffi recenti",
+   "testo": "Le schegge sono ancora chiare: è successo oggi."
+  },
+  "peli": {
+   "titolo": "Peli grigi",
+   "testo": "Tra le schegge ci sono peli ispidi."
+  },
+  "diario": {
+   "titolo": "Diario del custode",
+   "testo": "L'ultima pagina parla di rumori sotto il pavimento."
+  }
+ },
+ "azioni": [
+  {
+   "id": "esamina_botola",
+   "luogo": "cucina",
+   "etichetta": "Esamina la botola",
+   "minuti": 5,
+   "prova": {
+    "abilita": [
+     "Individuare",
+     "Seguire Tracce"
+    ]
+   },
+   "esiti": {
+    "successo": [
+     {
+      "indizio": "graffi"
+     }
+    ],
+    "arduo": [
+     {
+      "indizio": "recenti"
+     }
+    ],
+    "estremo": [
+     {
+      "indizio": "peli"
+     }
+    ],
+    "fallimento": [
+     {
+      "testo": "Non noti nulla di strano."
+     }
+    ]
+   }
+  },
+  {
+   "id": "apri_botola",
+   "luogo": "cucina",
+   "etichetta": "Forza la botola",
+   "minuti": 3,
+   "ritentabile": true,
+   "prova": {
+    "abilita": [
+     "FOR"
+    ],
+    "difficolta": "arduo"
+   },
+   "esiti": {
+    "successo": [
+     {
+      "fatto": "botola_aperta"
+     },
+     {
+      "testo": "La botola cede."
+     }
+    ],
+    "fallimento": [
+     {
+      "testo": "La botola non si muove."
+     }
+    ],
+    "disastro": [
+     {
+      "orologio": [
+       "cosa",
+       2
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "leggi_diario",
+   "luogo": "cucina",
+   "etichetta": "Leggi il diario sul tavolo",
+   "minuti": 10,
+   "esiti": {
+    "sempre": [
+     {
+      "indizio": "diario"
+     },
+     {
+      "oggetto": "Diario"
+     }
+    ]
+   }
+  },
+  {
+   "id": "guarda_buio",
+   "luogo": "cantina",
+   "etichetta": "Illumina il fondo",
+   "condizione": {
+    "oggetto": "Torcia"
+   },
+   "esiti": {
+    "sempre": [
+     {
+      "sanita": "1/1D6",
+      "sanita_per": {
+       "Medico": "0/1D3"
+      }
+     },
+     {
+      "fatto": "vista"
+     }
+    ]
+   }
+  }
+ ],
+ "orologi": {
+  "cosa": {
+   "nome": "La cosa si sveglia",
+   "massimo": 4,
+   "ogni_minuti": 10,
+   "passi": {
+    "2": [
+     {
+      "testo": "Un tonfo sordo sotto il pavimento."
+     }
+    ],
+    "4": [
+     {
+      "fatto": "cosa_sveglia"
+     }
+    ]
+   }
+  }
+ },
+ "eventi": [
+  {
+   "id": "assalto",
+   "quando": {
+    "tutti": [
+     {
+      "fatto": "cosa_sveglia"
+     },
+     {
+      "non": {
+       "fatto": "vista"
+      }
+     }
+    ]
+   },
+   "effetti": [
+    {
+     "testo": "La botola esplode verso l'alto."
+    },
+    {
+     "scontro": "cosa"
+    }
+   ]
+  }
+ ],
+ "scontri": {
+  "cosa": {
+   "nome": "La cosa della cantina",
+   "creatura": "cosa",
+   "ritirata": {
+    "verso": "cortile"
+   },
+   "vittoria": [
+    {
+     "fatto": "cosa_morta"
+    }
+   ],
+   "sconfitta": [
+    {
+     "finale": "divorati"
+    }
+   ],
+   "fuga": [
+    {
+     "fatto": "fuggiti"
+    }
+   ],
+   "esca": {
+    "oggetto": "Carne",
+    "testo": "La cosa addenta la carne e se ne va."
+   },
+   "esca_esito": [
+    {
+     "fatto": "cosa_sazia"
+    }
+   ]
+  }
+ },
+ "finali": [
+  {
+   "id": "fuga",
+   "condizione": {
+    "tutti": [
+     {
+      "fatto": "vista"
+     },
+     {
+      "luogo": "cortile"
+     }
+    ]
+   },
+   "testo": "Fuori, all'aria, giurate di non tornare."
+  },
+  {
+   "id": "divorati",
+   "testo": "Nessuno esce dalla cantina."
+  }
+ ],
+ "creature": {
+  "cosa": {
+   "nome": "Cosa",
+   "caratteristiche": {
+    "FOR": 50,
+    "COS": 50,
+    "TAG": 50,
+    "DES": 40,
+    "INT": 10,
+    "POT": 40
+   },
+   "pf_max": 6,
+   "armatura": 2,
+   "bonus_danno": "0",
+   "abilita": {
+    "Combattere (Rissa)": 40,
+    "Schivare": 20,
+    "Spina Proiettile": 30
+   },
+   "danno": "1D3",
+   "risposta": "contrattacco",
+   "speciali": {
+    "tiro_mirato": {
+     "penalita": 1,
+     "ignora_armatura": true,
+     "richiede_indizio": "peli"
+    },
+    "spina": {
+     "penalita_difesa_se_ignari": 1,
+     "effetto": {
+      "round": "1D6+1"
+     },
+     "conosciuta_con": [
+      "graffi"
+     ]
+    },
+    "avvinghiare": {
+     "danno_round": "1D3",
+     "liberarsi": {
+      "abilita": "FOR"
+     }
+    }
+   }
+  }
+ },
+ "armi": {
+  "Randello": {
+   "nome": "Randello",
+   "danno": "1D6",
+   "abilita": "Combattere (Rissa)",
+   "mischia": true,
+   "trafigge": false
+  },
+  "Pistola": {
+   "nome": "Pistola",
+   "danno": "1D10",
+   "abilita": "Armi da Fuoco (Pistola)",
+   "mischia": false,
+   "trafigge": true,
+   "colpi_round": 3,
+   "munizioni": 2
+  }
+ }
+}
