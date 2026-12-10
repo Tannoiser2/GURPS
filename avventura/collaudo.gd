@@ -75,7 +75,9 @@ func gioca(seme: int) -> void:
 			while not s.finito and scelte < 300:
 				scelte += 1
 				var possibili: Array = s.opzioni()
-				s.scegli(possibili[dadi.d(possibili.size()) - 1])
+				# Quasi sempre come un giocatore sensato (attacca con l'arma
+				# migliore, schiva); ogni tanto a caso, per provare il resto.
+				s.scegli(Collaudo.scelta_sensata(s, possibili) if dadi.d(4) > 1 else possibili[dadi.d(possibili.size()) - 1])
 			continue
 		var vivi: Array = gruppo.filter(func(m): return m.puo_agire())
 		if vivi.is_empty() and p.in_sospeso.is_empty():
@@ -251,3 +253,33 @@ func rapporto() -> Dictionary:
 
 func _percento_su(n: int, totale: int) -> int:
 	return roundi(100.0 * n / maxi(totale, 1))
+
+
+## In uno scontro: schivare quando si deve rispondere, altrimenti colpire
+## con l'arma che fa piu' danno (o sparare un colpo solo, mirato se si puo').
+static func scelta_sensata(s: Scontro, opzioni: Array) -> Dictionary:
+	if opzioni.is_empty():
+		return {}
+	var migliore: Dictionary = opzioni[0]
+	var punti: float = -1.0
+	for o in opzioni:
+		var valore: float = -1.0
+		if o.has("risposta"):
+			valore = 5.0 if o["risposta"] == Combattimento.SCHIVATA else 1.0
+		elif o.get("azione", "") == "spara" and int(o.get("colpi", 1)) == 1:
+			valore = 10.0 + (5.0 if o.get("mirato", false) else 0.0)
+		elif o.get("azione", "") == "attacca":
+			var inv: Investigatore = s._investigatore(s.attesa.get("chi", ""))
+			var arma: Dictionary = s._arma(inv, o["arma"]) if inv != null else {}
+			var danno: String = str(arma.get("danno", "1D3"))
+			if Prove.gurps() and inv != null:
+				var pg := GurpsPersonaggio.new()
+				pg.ST = inv.car("ST")
+				danno = pg.risolvi_danno(danno)
+			valore = 3.0 + float(Dadi.massimo(danno)) + (5.0 if o.get("mirato", false) else 0.0)
+		elif o.get("azione", "") == "libera":
+			valore = 50.0
+		if valore > punti:
+			punti = valore
+			migliore = o
+	return migliore

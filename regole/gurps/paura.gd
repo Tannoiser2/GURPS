@@ -9,6 +9,9 @@ extends RefCounted
 ## La penalita' per una perdita di Sanita' massima: 1-3 nulla, 4-6 -1,
 ## 7-10 -2, 11-20 -4, 21-50 -6, oltre -8.
 static func penalita(formula: String) -> int:
+	# Un modulo GURPS puo' scrivere direttamente il modificatore ("-3").
+	if formula.strip_edges().is_valid_int():
+		return int(formula)
 	var parti: PackedStringArray = formula.split("/")
 	var massimo: int = Dadi.massimo(parti[parti.size() - 1])
 	if massimo <= 3:
