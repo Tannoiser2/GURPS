@@ -80,6 +80,8 @@ var punti_abilita: Dictionary = {}
 var shock: int = 0
 var stordito: bool = false
 var a_terra: bool = false
+## GURPS: punti personaggio guadagnati e non ancora spesi.
+var punti_liberi: int = 0
 
 
 ## Crea una scheda. "dati" contiene nome, caratteristiche, abilita' e,
@@ -155,6 +157,7 @@ static func _crea_gurps(inv: Investigatore, dati: Dictionary) -> void:
 	inv.san = inv.san_iniziale
 	inv.armatura = int(dati.get("rd", dati.get("armatura", 0)))
 	inv.punti_abilita = dati.get("punti_abilita", {}).duplicate()
+	inv.punti_liberi = int(dati.get("punti_liberi", 0))
 	inv.oggetti = dati.get("oggetti", []).duplicate()
 	inv.trascorsi = dati.get("trascorsi", {}).duplicate(true)
 	inv.denaro = dati.get("denaro", {}).duplicate(true)
@@ -314,7 +317,7 @@ func in_dizionario() -> Dictionary:
 		"follia_fino": follia_fino, "episodi_miti": episodi_miti, "calma_fino": calma_fino, "cure": cure,
 		"incantesimi": incantesimi, "incantesimi_provati": incantesimi_provati, "credente": credente, "letture": letture,
 		"creato": creato, "id": id, "archivio": archivio, "campagne": campagne, "foto": foto, "ritratto": ritratto, "pedina": pedina,
-		"pa": pm, "pa_max": pm_max, "punti_abilita": punti_abilita, "shock": shock, "stordito": stordito, "a_terra": a_terra,
+		"pa": pm, "pa_max": pm_max, "punti_abilita": punti_abilita, "punti_liberi": punti_liberi, "shock": shock, "stordito": stordito, "a_terra": a_terra,
 	}
 
 

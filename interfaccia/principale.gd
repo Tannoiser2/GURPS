@@ -3308,7 +3308,7 @@ func _salva_foto(inv: Investigatore, foto: String) -> void:
 
 func _mostra_creazione(poi: Callable) -> void:
 	_chiudi_velo()
-	var vista := CreazioneVista.new(amb)
+	var vista: Control = CreazioneGurpsVista.new(amb) if amb.gurps() else CreazioneVista.new(amb)
 	add_child(vista)
 	vista.annulla.connect(func(): vista.queue_free(); poi.call())
 	vista.finito.connect(func(scheda):
@@ -3341,6 +3341,20 @@ func _mostra_investigatori(pagina: int) -> void:
 		var vedi: Button = Stile.bottone("Scheda", "normale", Vector2(100, 44))
 		vedi.pressed.connect(func(): _mostra_scheda(Investigatore.da_dizionario(dati, amb)))
 		riga.add_child(vedi)
+		if amb.gurps() and int(dati.get("punti_liberi", 0)) > 0 and not dati.get("morto", false):
+			# GURPS: si spendono i punti guadagnati riaprendo la scheda.
+			var migliora: Button = Stile.bottone("Spendi %d punti" % int(dati["punti_liberi"]), "primario", Vector2(160, 44))
+			migliora.pressed.connect(func():
+				_chiudi_velo()
+				var vista := CreazioneGurpsVista.new(amb, null, dati)
+				add_child(vista)
+				vista.annulla.connect(func(): vista.queue_free(); _mostra_investigatori(pagina))
+				vista.finito.connect(func(scheda):
+					vista.queue_free()
+					if rete.configurata() and not _archivio.is_empty():
+						rete.salva_investigatore_archivio(scheda)
+					_mostra_investigatori(pagina)))
+			riga.add_child(migliora)
 		var via: Button = Stile.bottone("Elimina", "piatto", Vector2(100, 44))
 		var id: String = dati.get("id", "")
 		via.pressed.connect(func():
@@ -4714,6 +4728,22 @@ func _schermate_volti(cartella: String, percorso_zip: String) -> void:
 ##   godot --path . -- --creazione --schermate=/cartella
 func _schermate_creazione(cartella: String) -> void:
 	DirAccess.make_dir_recursive_absolute(cartella)
+	if amb.gurps():
+		var g := CreazioneGurpsVista.new(amb)
+		add_child(g)
+		for i in range(5):
+			g._vai(i)
+			await _scatta(cartella, "4%d_gurps_%s" % [i, g.PASSI[i][0]])
+		g._tipo_tratti = "svantaggio"
+		g._vai(2)
+		g._tipo_tratti = "svantaggio"
+		g._disegna()
+		await _scatta(cartella, "45_gurps_svantaggi")
+		g.c.nome = "Livia Serra"
+		g._vai(4)
+		await _scatta(cartella, "46_gurps_pronto")
+		get_tree().quit()
+		return
 	var vista := CreazioneVista.new(amb, Dadi.new(11))
 	add_child(vista)
 	await _scatta(cartella, "40_caratteristiche")

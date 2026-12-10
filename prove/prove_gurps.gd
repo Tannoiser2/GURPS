@@ -16,6 +16,7 @@ func esegui() -> void:
 	_combattimento()
 	_motore()
 	_scontro()
+	_creazione()
 	# Le altre prove sono del Richiamo (d100).
 	Prove.sistema = "d100"
 
@@ -172,3 +173,27 @@ func _scontro() -> void:
 			for v in p.diario.slice(maxi(0, p.diario.size() - 12)):
 				print("    ", v["testo"])
 	uguale([finiti, vinte > 3, vinte < 17], [20, true, true], "uno scontro GURPS si gioca fino in fondo, ed e' combattuto (Ada vince %d volte su 20)" % vinte)
+
+
+func _creazione() -> void:
+	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/gurps_4e.json")
+	var c := GurpsCreazione.new(amb)
+	c.applica_modello("Soldato")
+	c.nome = "Rocco"
+	uguale([c.costo_attributi(), c.mancanze()], [20 + 40 + 0 + 20, []], "modello Soldato: attributi a punti, nessuna mancanza")
+	c.budget = 50
+	uguale(c.mancanze().size(), 1, "oltre il budget non si salva")
+	c.budget = 150
+	c.cambia_abilita("Coltello", 1)
+	uguale([c.abilita_punti["Coltello"], c.livello("Coltello")], [4, 14], "da 2 a 4 punti: Coltello DX+2")
+	var s: Dictionary = c.scheda()
+	var inv: Investigatore = Investigatore.crea(s, amb)
+	uguale([inv.valore("Coltello"), inv.pf_max, inv.punti_abilita["Coltello"]], [14, 13, 4], "la scheda creata funziona nel motore")
+	s["punti_liberi"] = 10
+	s["pf"] = 5
+	var d := GurpsCreazione.new(amb)
+	d.carica(s)
+	uguale([d.budget, d.restano(), d.abilita_punti["Coltello"]], [c.spesi() + 10, 10 + 150 - c.spesi() - (150 - c.spesi()), 4], "riaperta: il budget comprende i punti guadagnati")
+	d.cambia("DX", 1)
+	var s2: Dictionary = d.scheda()
+	uguale([s2["caratteristiche"]["DX"], s2["pf"]], [13, 5], "dopo la spesa le ferite restano")

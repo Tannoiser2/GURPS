@@ -1636,6 +1636,9 @@ func _fase_di_sviluppo() -> void:
 		if inv.morto:
 			_scrivi("sviluppo", "%s non ce l'ha fatta." % inv.nome, {"chi": inv.nome})
 			continue
+		if Prove.gurps():
+			_sviluppo_gurps(inv, libero)
+			continue
 		var righe: Array = []
 		for r in avventura.get("ricompense", []):
 			if typeof(r.get("se")) == TYPE_DICTIONARY and valuta(r["se"]) and r.has("san"):
@@ -1651,6 +1654,29 @@ func _fase_di_sviluppo() -> void:
 			Sviluppo.riposa(inv)
 		_scrivi("sviluppo", "Fase di sviluppo di %s: %s." % [inv.nome, "; ".join(righe)], {"chi": inv.nome})
 		sviluppo[inv.nome] = {"sostegno": false}
+
+
+## GURPS (B498): alla fine dell'avventura si guadagnano punti personaggio,
+## due per esserne usciti piu' uno per ogni ricompensa meritata; si
+## spendono poi sulla scheda. Col tempo libero si guarisce del tutto.
+func _sviluppo_gurps(inv: Investigatore, libero: bool) -> void:
+	var punti: int = 2
+	var righe: Array = []
+	for r in avventura.get("ricompense", []):
+		if typeof(r.get("se")) == TYPE_DICTIONARY and valuta(r["se"]) and (r.has("san") or r.has("punti")):
+			var p: int = int(r.get("punti", 1))
+			punti += p
+			righe.append("%s: +%d" % [str(r.get("nota", "ricompensa")), p])
+	inv.punti_liberi += punti
+	if libero:
+		inv.pf = inv.pf_max
+		inv.pm = inv.pm_max
+		inv.svenuto = false
+		inv.stordito = false
+		inv.a_terra = false
+		inv.shock = 0
+	_scrivi("sviluppo", "Fase di sviluppo di %s: %d punti personaggio guadagnati%s (ora %d da spendere)." % [inv.nome, punti, "" if righe.is_empty() else " (" + "; ".join(righe) + ")", inv.punti_liberi], {"chi": inv.nome})
+	sviluppo[inv.nome] = {"sostegno": true}
 
 
 ## Dopo il finale ognuno puo' passare del tempo con un suo trascorso.
