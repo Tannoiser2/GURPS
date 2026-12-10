@@ -45,7 +45,7 @@ func _ready() -> void:
 	var testa := HBoxContainer.new()
 	testa.add_theme_constant_override("separation", 10)
 	colonna.add_child(testa)
-	_titolo = Stile.titolo("Biblioteca del Custode", 30, Stile.ACCENTO, 300)
+	_titolo = Stile.titolo("Biblioteca del Master", 30, Stile.ACCENTO, 300)
 	_titolo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_titolo.clip_text = true
 	_titolo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -74,7 +74,7 @@ func _ready() -> void:
 	var mie: Button = Stile.bottone("Le tue stanze", "normale", Vector2(180, 48))
 	mie.pressed.connect(func(): stanze.emit())
 	piede.add_child(mie)
-	var ia: Button = Stile.bottone("Custode IA", "normale", Vector2(160, 48))
+	var ia: Button = Stile.bottone("Master IA", "normale", Vector2(160, 48))
 	ia.pressed.connect(func(): impostazioni_ia.emit())
 	piede.add_child(ia)
 	var altri: Button = Stile.bottone("Il tuo account", "normale", Vector2(190, 48))
@@ -199,14 +199,14 @@ func apri_campagna(id: String) -> void:
 	_pagina = 0
 	_torna.text = "Indietro" if id.is_empty() else "Biblioteca"
 	if id.is_empty():
-		_titolo.text = "Biblioteca del Custode"
+		_titolo.text = "Biblioteca del Master"
 		_messaggio.text = _testo_biblioteca
 	else:
 		var v: Array = BibliotecaVista.voci(_schede).filter(func(x): return x.get("id", "") == id and x.has("capitoli"))
 		var tot: int = int(v[0]["totale"]) if not v.is_empty() else 0
 		var n: int = v[0]["capitoli"].size() if not v.is_empty() else 0
 		_titolo.text = str(v[0]["titolo"]) if not v.is_empty() else id
-		_messaggio.text = "%d %s su %d. Ogni capitolo si gioca come un modulo; gli investigatori che lo finiscono passano al successivo con ferite, Sanità, oggetti e taccuino." % [n, "capitolo" if n == 1 else "capitoli", tot]
+		_messaggio.text = "%d %s su %d. Ogni capitolo si gioca come un modulo; i personaggi che lo finiscono passano al successivo con ferite, Sanità, oggetti e taccuino." % [n, "capitolo" if n == 1 else "capitoli", tot]
 	_disegna()
 
 

@@ -36,12 +36,12 @@ func _init(investigatore: Investigatore, ambientazione: Ambientazione, faccia: T
 
 
 ## La carta del fascicolo: inchiostro, rosso timbro, righe a matita.
-const CARTA := Color("e9dfc6")
-const CARTA_SCURA := Color("ddd0b0")
-const INCHIOSTRO := Color("2b2118")
-const SBIADITO := Color("7a6a55")
-const TIMBRO := Color("8a2c1c")
-const RIGA := Color(0.17, 0.13, 0.09, 0.22)
+const CARTA := Color("eef1ec")
+const CARTA_SCURA := Color("dbe3e6")
+const INCHIOSTRO := Color("1b2733")
+const SBIADITO := Color("66788a")
+const TIMBRO := Color("b3261e")
+const RIGA := Color(0.24, 0.42, 0.62, 0.25)
 
 
 func _ready() -> void:
@@ -73,7 +73,7 @@ func _ready() -> void:
 	nomi.add_theme_constant_override("separation", -4)
 	nomi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titolo.add_child(nomi)
-	nomi.add_child(_dattilo("FASCICOLO DELL'INVESTIGATORE", 12, SBIADITO, 200))
+	nomi.add_child(_dattilo("SCHEDA DEL PERSONAGGIO", 12, SBIADITO, 200))
 	var chi: Label = Stile.titolo(inv.nome, 26, INCHIOSTRO, 200)
 	chi.clip_text = true
 	nomi.add_child(chi)
@@ -148,7 +148,7 @@ func _draw() -> void:
 	draw_rect(foglio.grow(-10), Color(INCHIOSTRO, 0.35), false, 1.0)
 	# Il timbro, storto, dietro l'intestazione.
 	var font: Font = Stile.DATTILO
-	var testo: String = "RISERVATO"
+	var testo: String = "GURPS 4E"
 	var corpo: int = 30
 	var largo: float = font.get_string_size(testo, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
 	var centro := Vector2(size.x * 0.5, 22)
@@ -227,10 +227,10 @@ class Spunta extends Control:
 		custom_minimum_size = Vector2(11, 11)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, Vector2(11, 11)), Color(0.17, 0.13, 0.09, 0.6), false, 1.0)
+		draw_rect(Rect2(Vector2.ZERO, Vector2(11, 11)), Color(0.11, 0.15, 0.2, 0.6), false, 1.0)
 		if piena:
-			draw_line(Vector2(2, 6), Vector2(5, 9), Color("8a2c1c"), 2.0, true)
-			draw_line(Vector2(5, 9), Vector2(10, 1), Color("8a2c1c"), 2.0, true)
+			draw_line(Vector2(2, 6), Vector2(5, 9), TIMBRO, 2.0, true)
+			draw_line(Vector2(5, 9), Vector2(10, 1), TIMBRO, 2.0, true)
 
 
 ## Tutte le abilita' insieme, in colonna come sul modulo di carta: le studiate
@@ -250,7 +250,7 @@ func _abilita() -> void:
 	# Le specializzazioni studiate prendono il posto del generico.
 	nomi = nomi.filter(func(a): return not (amb.dati.get("specializzazioni", {}).has(a) and inv.abilita.keys().any(func(x): return str(x).begins_with(a + " ("))))
 	nomi.sort()
-	add_child(_intestazione("ABILITÀ DELL'INVESTIGATORE"))
+	add_child(_intestazione("ABILITÀ"))
 	var griglia := GridContainer.new()
 	griglia.columns = 4
 	griglia.add_theme_constant_override("h_separation", 18)
@@ -301,7 +301,7 @@ func _foglietto() -> PanelContainer:
 	return p
 
 
-## Trascorsi, armi, equipaggiamento: tre foglietti in fondo al fascicolo.
+## Storia, armi, equipaggiamento: tre foglietti in fondo alla scheda.
 func _piede() -> void:
 	var nota: Label = Stile.etichetta("Livello e probabilità di riuscita con 3d6. Danno: spinta / fendente." if inv.gurps else "Valore, metà e quinto. La spunta segna le abilità usate con successo.", 11, SBIADITO, 200)
 	add_child(nota)
@@ -314,7 +314,7 @@ func _piede() -> void:
 	var tc := VBoxContainer.new()
 	tc.add_theme_constant_override("separation", 2)
 	trascorsi.add_child(tc)
-	tc.add_child(_intestazione("TRASCORSI"))
+	tc.add_child(_intestazione("STORIA DEL PERSONAGGIO"))
 	var t := GridContainer.new()
 	t.columns = 2
 	t.add_theme_constant_override("h_separation", 14)
@@ -339,7 +339,7 @@ func _piede() -> void:
 		l.tooltip_text = testo
 		t.add_child(l)
 	if scritti == 0:
-		t.add_child(Stile.etichetta("Nessun trascorso scritto.", 13, SBIADITO, 200))
+		t.add_child(Stile.etichetta("Nessuna storia scritta.", 13, SBIADITO, 200))
 	# Le armi: abilita' con meta' e quinto, danno (con il bonus in mischia).
 	var armi: PanelContainer = _foglietto()
 	armi.size_flags_stretch_ratio = 1.2

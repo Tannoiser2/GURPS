@@ -17,7 +17,7 @@ const SEZIONI := [
 	{"id": "eventi", "nome": "Eventi", "chiave": "eventi", "tipo": "elenco", "campi": []},
 	{"id": "orologi", "nome": "Orologi", "chiave": "orologi", "tipo": "dizionario", "campi": [["nome", "riga"], ["ogni_minuti", "numero"], ["massimo", "numero"]]},
 	{"id": "creature", "nome": "Creature", "chiave": "creature", "tipo": "dizionario", "campi": [["nome", "riga"]]},
-	{"id": "investigatori", "nome": "Investigatori", "chiave": "investigatori", "tipo": "elenco", "campi": [["nome", "riga"], ["professione", "riga"]]},
+	{"id": "investigatori", "nome": "Personaggi", "chiave": "investigatori", "tipo": "elenco", "campi": [["nome", "riga"], ["professione", "riga"]]},
 	{"id": "scontri", "nome": "Scontri", "chiave": "scontri", "tipo": "dizionario", "campi": [["nome", "riga"], ["creatura", "riga"]]},
 	{"id": "finali", "nome": "Finali", "chiave": "finali", "tipo": "elenco", "campi": [["testo", "testo"]]},
 	{"id": "collegamenti", "nome": "Collegamenti"},

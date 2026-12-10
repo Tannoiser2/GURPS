@@ -21,7 +21,7 @@ static func applica(partita: Partita, inv: Investigatore, richiesta: String, ris
 					partita.scoperte[id] = true
 					if not _pulito(risposta.get("testo", "")).is_empty():
 						partita._scrivi("narrazione", _pulito(risposta["testo"]), {"ia": true})
-					partita._scrivi("narrazione", "Il Custode: %s. Serve un tiro di %s%s: l'azione è tra le tue scelte." % [str(a.get("etichetta", id)), partita.migliore_abilita(inv, a["prova"].get("abilita", [])), {"arduo": " (successo Arduo)", "estremo": " (successo Estremo)"}.get(str(a["prova"].get("difficolta", "normale")), "")], {"chi": inv.nome, "ia": true})
+					partita._scrivi("narrazione", "Il Master: %s. Serve un tiro di %s%s: l'azione è tra le tue scelte." % [str(a.get("etichetta", id)), partita.migliore_abilita(inv, a["prova"].get("abilita", [])), {"arduo": " (successo Arduo)", "estremo": " (successo Estremo)"}.get(str(a["prova"].get("difficolta", "normale")), "")], {"chi": inv.nome, "ia": true})
 					return {"ok": true, "tipo": "scoperta"}
 				if a["id"] == id:
 					var esito: Dictionary = partita.esegui(id, inv)
@@ -60,7 +60,7 @@ static func applica(partita: Partita, inv: Investigatore, richiesta: String, ris
 	if not _pulito(risposta.get("testo", "")).is_empty():
 		partita._scrivi("narrazione", _pulito(risposta["testo"]), {"ia": true})
 		return {"ok": true, "tipo": "solo_testo"}
-	partita._scrivi("narrazione", "Il Custode non ha capito che cosa vuoi fare. Prova a dirlo in un altro modo.", {"ia": true})
+	partita._scrivi("narrazione", "Il Master non ha capito che cosa vuoi fare. Prova a dirlo in un altro modo.", {"ia": true})
 	return {"ok": false, "tipo": "non_capito"}
 
 

@@ -30,7 +30,7 @@ func _init(elenco: Array, da: int = 0) -> void:
 
 func _ready() -> void:
 	var scuro := ColorRect.new()
-	scuro.color = Color(0.04, 0.03, 0.02, 0.96)
+	scuro.color = Color(0.02, 0.03, 0.05, 0.96)
 	scuro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(scuro)
 	var colonna := VBoxContainer.new()

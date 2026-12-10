@@ -104,6 +104,7 @@ var _inizi_pagina: Array = [0]
 var _dado: PanelContainer
 var _dado_decine: Label
 var _dado_unita: Label
+var _dado_terzo: Label
 var _dado_esito: Label
 var _dado_testo: Label
 var _campo: VBoxContainer
@@ -253,7 +254,6 @@ func _pulisci() -> void:
 
 const COPERTINA: Texture2D = preload("res://interfaccia/immagini/copertina.png")
 const LARGO_MENU := 400.0
-const SFONDO_MENU: Texture2D = preload("res://interfaccia/immagini/menu_sfondo.jpg")
 
 
 func _mostra_menu() -> void:
@@ -275,19 +275,14 @@ func _mostra_menu() -> void:
 	scontro = null
 	# Il cancello nel bosco a tutto schermo, appena scurito; il menu a destra,
 	# cosi' il cancello resta in vista (su schermi stretti il menu va al centro).
-	var sfondo := TextureRect.new()
-	sfondo.texture = SFONDO_MENU
-	sfondo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sfondo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	sfondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	sfondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sfondo := SfondoMenu.new()
 	add_child(sfondo)
 	var vista: Vector2 = get_viewport_rect().size
 	var largo: bool = vista.x > vista.y * 1.15
 	if largo:
 		# Il rettangolo dell'immagine sporge a sinistra: il cancello si sposta
 		# verso il centro dello spazio libero accanto al menu.
-		sfondo.offset_left = -(LARGO_MENU + 40.0)
+		sfondo.spazio_menu = LARGO_MENU + 80.0
 	var velatura := ColorRect.new()
 	velatura.color = Color(0, 0, 0, 0.18 if largo else 0.4)
 	velatura.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -314,10 +309,10 @@ func _mostra_menu() -> void:
 	colonna.alignment = BoxContainer.ALIGNMENT_CENTER
 	colonna.add_theme_constant_override("separation", 12)
 	fianco.add_child(colonna)
-	var testa: Label = Stile.titolo("Il Richiamo di Cthulhu", 40, Stile.ACCENTO, 300)
+	var testa: Label = Stile.titolo("GURPS", 56, Stile.ACCENTO, 300)
 	testa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	colonna.add_child(testa)
-	var sotto: Label = Stile.intestazione("Il Custode digitale - Il Richiamo di Cthulhu", 16, Stile.TENUE, 300)
+	var sotto: Label = Stile.intestazione("Il Master digitale - gioco di ruolo universale", 16, Stile.TENUE, 300)
 	sotto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	colonna.add_child(sotto)
 	var spazio := Control.new()
@@ -330,7 +325,7 @@ func _mostra_menu() -> void:
 	var online: Button = Stile.bottone("Entra in una stanza online", "normale", Vector2(LARGO_MENU, 52))
 	online.pressed.connect(func(): _apri_ingresso(""))
 	colonna.add_child(online)
-	var custode: Button = Stile.bottone("Biblioteca (Custode)", "normale", Vector2(LARGO_MENU, 52))
+	var custode: Button = Stile.bottone("Biblioteca (Master)", "normale", Vector2(LARGO_MENU, 52))
 	custode.pressed.connect(_apri_custode)
 	colonna.add_child(custode)
 	for percorso in _avventure_disponibili():
@@ -343,7 +338,7 @@ func _mostra_menu() -> void:
 		var da_avviare: String = percorso
 		scelta.pressed.connect(func(): _scegli_gruppo(_leggi_json(da_avviare), func(d): _nuova_partita(da_avviare, -1, d)))
 		colonna.add_child(scelta)
-	var squadra: Button = Stile.bottone("Investigatori", "normale", Vector2(LARGO_MENU, 52))
+	var squadra: Button = Stile.bottone("Personaggi", "normale", Vector2(LARGO_MENU, 52))
 	squadra.pressed.connect(func(): _mostra_investigatori(0))
 	colonna.add_child(squadra)
 	if rete.configurata():
@@ -595,7 +590,7 @@ func _mostra_coda(elenco: Array) -> void:
 			_aggiorna()
 		return
 	_guida.set_meta("coda", true)
-	_avviso("Il Custode sta ascoltando %s%s" % [altri[0]["nome"], ": aspetta il tuo turno" if altri.size() == 1 else " (altri %d in coda)" % (altri.size() - 1)])
+	_avviso("Il Master sta ascoltando %s%s" % [altri[0]["nome"], ": aspetta il tuo turno" if altri.size() == 1 else " (altri %d in coda)" % (altri.size() - 1)])
 
 
 ## Prende lo stato piu' recente della stanza e lo mostra.
@@ -660,7 +655,7 @@ func _ricarica_modulo() -> void:
 	_mostra_gioco()
 	_senza_salvare = false
 	var colonna: VBoxContainer = _apri_velo("Modulo aggiornato")
-	colonna.add_child(Stile.a_capo(Stile.etichetta("Il Custode ha messo nella stanza una versione nuova dell'avventura. La partita continua da dove era.", 16, Stile.TESTO, 560)))
+	colonna.add_child(Stile.a_capo(Stile.etichetta("Il Master ha messo nella stanza una versione nuova dell'avventura. La partita continua da dove era.", 16, Stile.TESTO, 560)))
 	var continua: Button = Stile.bottone("Continua", "primario", Vector2(200, 52))
 	continua.pressed.connect(_chiudi_velo)
 	colonna.add_child(continua)
@@ -681,7 +676,7 @@ func _scrivi_mie_stanze(elenco: Array) -> void:
 
 
 func _apri_custode() -> void:
-	var colonna: VBoxContainer = _apri_velo("Biblioteca del Custode")
+	var colonna: VBoxContainer = _apri_velo("Biblioteca del Master")
 	if not rete.configurata():
 		colonna.add_child(Stile.a_capo(Stile.etichetta("Il collegamento online non è configurato in questa versione.", 16, Stile.TENUE, 600)))
 		_tasto_chiudi(colonna)
@@ -691,12 +686,12 @@ func _apri_custode() -> void:
 	var ruolo: String = await rete.ruolo_custode()
 	if _velo != questo:
 		return
-	colonna = _apri_velo("Biblioteca del Custode")
+	colonna = _apri_velo("Biblioteca del Master")
 	match ruolo:
 		"errore":
 			colonna.add_child(Stile.a_capo(Stile.etichetta(rete.ultimo_errore if not rete.ultimo_errore.is_empty() else "Collegamento non riuscito.", 16, Stile.ACCENTO, 600)))
 		"altro":
-			colonna.add_child(Stile.a_capo(Stile.etichetta("Questo dispositivo non è il Custode. Se il Custode sei tu, entra nel tuo account: su ogni dispositivo con lo stesso account la Biblioteca si apre.", 16, Stile.TESTO, 620)))
+			colonna.add_child(Stile.a_capo(Stile.etichetta("Questo dispositivo non è il Master. Se il Master sei tu, entra nel tuo account: su ogni dispositivo con lo stesso account la Biblioteca si apre.", 16, Stile.TESTO, 620)))
 			var collega: Button = Stile.bottone("Il tuo account", "primario", Vector2(420, 56))
 			collega.pressed.connect(func(): _pannello_collegamento(_apri_custode))
 			colonna.add_child(collega)
@@ -704,8 +699,8 @@ func _apri_custode() -> void:
 			perso.pressed.connect(_recupera_custode)
 			colonna.add_child(perso)
 		"nessuno":
-			colonna.add_child(Stile.a_capo(Stile.etichetta("Nessuno è ancora il Custode. Il Custode apre le stanze e carica le avventure. Non è un dispositivo solo: diventano Custode tutti i tuoi dispositivi collegati, il Mac, l'iPad, il telefono.", 16, Stile.TESTO, 600)))
-			var divento: Button = Stile.bottone("I miei dispositivi diventano il Custode", "primario", Vector2(520, 56))
+			colonna.add_child(Stile.a_capo(Stile.etichetta("Nessuno è ancora il Master. Il Master apre le stanze e carica le avventure. Non è un dispositivo solo: diventano Master tutti i tuoi dispositivi collegati, il Mac, l'iPad, il telefono.", 16, Stile.TESTO, 600)))
+			var divento: Button = Stile.bottone("I miei dispositivi diventano il Master", "primario", Vector2(520, 56))
 			divento.pressed.connect(func():
 				divento.disabled = true
 				await rete.diventa_custode()
@@ -721,10 +716,10 @@ func _apri_custode() -> void:
 ## Se nessun dispositivo e' piu' Custode (browser cancellato, dispositivo
 ## perso), lo si rinomina dalla console di Firebase, che solo tu puoi aprire.
 func _recupera_custode() -> void:
-	var colonna: VBoxContainer = _apri_velo("Recupera il Custode")
+	var colonna: VBoxContainer = _apri_velo("Recupera il Master")
 	var mio: String = await rete.archivio()
 	await rete.chiedi_custode(_nome_dispositivo())
-	colonna = _apri_velo("Recupera il Custode")
+	colonna = _apri_velo("Recupera il Master")
 	colonna.add_child(Stile.a_capo(Stile.etichetta("Solo tu puoi farlo, dalla console di Firebase sul Mac: apri Realtime Database, trova richieste_custode e, dentro, la richiesta di %s. Copia il valore di archivio e incollalo al posto del valore di custode_principale. Poi qui tocca Riprova." % _nome_dispositivo(), 16, Stile.TESTO, 640)))
 	colonna.add_child(Stile.etichetta("Il codice da copiare è:", 15, Stile.TENUE, 300))
 	var codice := LineEdit.new()
@@ -774,7 +769,7 @@ func _pannello_stanze() -> void:
 		riga.add_child(nome)
 		var codice: String = mie[i]["codice"]
 		var entra: Button = Stile.bottone("Entra", "normale", Vector2(110, 44))
-		entra.pressed.connect(func(): _entra_in_stanza(codice, "Custode"))
+		entra.pressed.connect(func(): _entra_in_stanza(codice, "Master"))
 		riga.add_child(entra)
 		var elimina: Button = Stile.bottone("Elimina", "piatto", Vector2(110, 44))
 		elimina.pressed.connect(func():
@@ -875,7 +870,7 @@ func _esito_stanza(codice: String, avviso: String) -> void:
 		_mostra_codice(colonna, codice, "%s?stanza=%s" % [_indirizzo_gioco(), codice],
 			"I giocatori inquadrano il QR con la fotocamera, oppure aprono il gioco, toccano Entra in una stanza e scrivono il codice.")
 		var entra: Button = Stile.bottone("Entra nella stanza", "primario", Vector2(400, 56))
-		entra.pressed.connect(func(): _entra_in_stanza(codice, "Custode"))
+		entra.pressed.connect(func(): _entra_in_stanza(codice, "Master"))
 		colonna.add_child(entra)
 	if not avviso.is_empty():
 		colonna.add_child(Stile.a_capo(Stile.etichetta(avviso, 15, Stile.ACCENTO, 600)))
@@ -895,7 +890,7 @@ func _ingresso_telefono(codice: String) -> void:
 	if codice.is_empty() or not rete.configurata():
 		_apri_ingresso("")
 		return
-	var colonna: VBoxContainer = _apri_velo("Il Richiamo di Cthulhu")
+	var colonna: VBoxContainer = _apri_velo("GURPS")
 	colonna.add_child(Stile.a_capo(Stile.etichetta("Entro nella stanza %s..." % codice, 16, Stile.TENUE, 300)))
 	await _entra_in_stanza(codice, _nome_telefono())
 
@@ -914,7 +909,7 @@ func _apri_ingresso(messaggio: String, codice_dato: String = "") -> void:
 	if not rete.configurata():
 		colonna.add_child(Stile.a_capo(Stile.etichetta("Il collegamento online non è ancora configurato in questa versione.", 16, Stile.TENUE, largo)))
 	else:
-		colonna.add_child(Stile.a_capo(Stile.etichetta("Scrivi il codice della stanza che ti ha dato il Custode, oppure inquadra il suo QR con la fotocamera.", 15, Stile.TENUE, largo)))
+		colonna.add_child(Stile.a_capo(Stile.etichetta("Scrivi il codice della stanza che ti ha dato il Master, oppure inquadra il suo QR con la fotocamera.", 15, Stile.TENUE, largo)))
 	var codice := LineEdit.new()
 	codice.placeholder_text = "Codice della stanza"
 	codice.max_length = 8
@@ -1052,7 +1047,7 @@ func _scegli_ruolo() -> void:
 	if _solo_telefono:
 		_pulisci()
 	var colonna: VBoxContainer = _apri_velo("Chi sei?")
-	colonna.add_child(Stile.a_capo(Stile.etichetta("Scegli il tuo investigatore: su questo telefono vedrai la sua scheda, quello che il gruppo ha scoperto e le sue azioni. Il racconto e la mappa restano sulla TV.", 15, Stile.TENUE, 300)))
+	colonna.add_child(Stile.a_capo(Stile.etichetta("Scegli il tuo personaggio: su questo telefono vedrai la sua scheda, quello che il gruppo ha scoperto e le sue azioni. Il racconto e la mappa restano sulla TV.", 15, Stile.TENUE, 300)))
 	for inv in partita.gruppo:
 		var b: Button = Stile.bottone_azione(inv.nome, inv.professione, "normale")
 		b.custom_minimum_size = Vector2(300, 56)
@@ -1104,7 +1099,7 @@ func _mostra_gioco() -> void:
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 24)
 	barra.add_child(riga)
-	riga.add_child(Stile.titolo(partita.avventura.get("titolo", "Cthulhu"), 22, Stile.ACCENTO, 240))
+	riga.add_child(Stile.titolo(partita.avventura.get("titolo", "GURPS"), 22, Stile.ACCENTO, 240))
 	_luogo = Stile.etichetta("", 14, Stile.TENUE, 260)
 	riga.add_child(_luogo)
 	_ora = Stile.etichetta("", 14, Stile.TENUE, 120)
@@ -1279,7 +1274,7 @@ func _colonna_centro() -> Control:
 	_finestra.resized.connect(func(): _impagina.call_deferred())
 	# Il dado: decine e unita' disegnate come due dadi a dieci facce.
 	_dado = PanelContainer.new()
-	_dado.add_theme_stylebox_override("panel", Stile.riquadro(Color("2b2118", 0.07), Stile.PERGAMENA_BORDO, 6, 1))
+	_dado.add_theme_stylebox_override("panel", Stile.riquadro(Color("1b2733", 0.07), Stile.PERGAMENA_BORDO, 6, 1))
 	dentro.add_child(_dado)
 	var riga_dado := HBoxContainer.new()
 	riga_dado.add_theme_constant_override("separation", 8)
@@ -1288,6 +1283,8 @@ func _colonna_centro() -> Control:
 	riga_dado.add_child(_dado_decine)
 	_dado_unita = _faccia_dado()
 	riga_dado.add_child(_dado_unita)
+	_dado_terzo = _faccia_dado()
+	riga_dado.add_child(_dado_terzo)
 	var parole := VBoxContainer.new()
 	parole.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parole.add_theme_constant_override("separation", 0)
@@ -1343,7 +1340,7 @@ func _faccia_dado() -> Label:
 	l.custom_minimum_size = Vector2(50, 50)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var faccia: StyleBoxFlat = Stile.riquadro(Color("3b2a1c"), Color("1e140c"), 9, 2)
+	var faccia: StyleBoxFlat = Stile.riquadro(Color("b3261e"), Color("5e130e"), 9, 2)
 	faccia.set_content_margin_all(0)
 	l.add_theme_stylebox_override("normal", faccia)
 	return l
@@ -1358,8 +1355,8 @@ func _bottone_carta(testo: String) -> Button:
 	b.add_theme_font_size_override("font_size", 16)
 	var vuoto: StyleBoxFlat = Stile.riquadro(Color(0, 0, 0, 0), Stile.PERGAMENA_BORDO, 6, 1)
 	b.add_theme_stylebox_override("normal", vuoto)
-	b.add_theme_stylebox_override("hover", Stile.riquadro(Color("2b2118", 0.08), Stile.INCHIOSTRO_TENUE, 6, 1))
-	b.add_theme_stylebox_override("pressed", Stile.riquadro(Color("2b2118", 0.15), Stile.INCHIOSTRO_TENUE, 6, 1))
+	b.add_theme_stylebox_override("hover", Stile.riquadro(Color("1b2733", 0.08), Stile.INCHIOSTRO_TENUE, 6, 1))
+	b.add_theme_stylebox_override("pressed", Stile.riquadro(Color("1b2733", 0.15), Stile.INCHIOSTRO_TENUE, 6, 1))
 	b.add_theme_stylebox_override("disabled", Stile.riquadro(Color(0, 0, 0, 0), Color(Stile.PERGAMENA_BORDO, 0.4), 6, 1))
 	for stato in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(stato, Stile.INCHIOSTRO)
@@ -1598,13 +1595,13 @@ func _aggiorna_azioni() -> void:
 	var inv: Investigatore = _inv()
 	if not partita.finale.is_empty():
 		# Fase di sviluppo: il tempo libero si puo' passare con un trascorso.
-		var conforti: Array = partita.azioni_sviluppo(inv)
-		_guida.text = "Fase di sviluppo: %s può cercare conforto in un trascorso." % inv.nome if not conforti.is_empty() else "La partita è finita."
+		var conforti: Array = [] if inv.gurps else partita.azioni_sviluppo(inv)
+		_guida.text = ("La partita è finita. %s ha %d punti personaggio da spendere: dal menu, Personaggi, Spendi." % [inv.nome, inv.punti_liberi]) if inv.gurps and inv.punti_liberi > 0 else ("Fase di sviluppo: %s può cercare conforto in un trascorso." % inv.nome if not conforti.is_empty() else "La partita è finita.")
 		for c in conforti:
 			var voce: String = c["voce"]
 			var chi: Investigatore = inv
 			voci.append({"titolo": c["titolo"], "sotto": "Tiro Sanità: +1D6 o -1. " + c["sotto"], "tipo": "normale", "fai": func(): _gioca(func(): partita.sostieni(chi, voce))})
-		voci.append({"titolo": "Torna al menu", "sotto": "Gli investigatori creati da te tornano nello schedario", "tipo": "primario", "fai": _fine_partita})
+		voci.append({"titolo": "Torna al menu", "sotto": "I personaggi creati da te tornano nello schedario", "tipo": "primario", "fai": _fine_partita})
 	elif scontro != null:
 		voci = _voci_scontro()
 	elif inseguimento != null:
@@ -1618,7 +1615,7 @@ func _aggiorna_azioni() -> void:
 			voci.append({"titolo": "Spendi %d %s Fortuna" % [sospeso["prova"]["fortuna_necessaria"], "punto" if sospeso["prova"]["fortuna_necessaria"] == 1 else "punti"], "sotto": "Ne hai %d" % partita._trova(sospeso["chi"]).fortuna, "tipo": "normale", "fai": func(): _gioca(func(): partita.fortuna_sospeso())})
 		voci.append({"titolo": "Accetta il fallimento", "sotto": "", "tipo": "normale", "fai": func(): _gioca(func(): partita.accetta_sospeso())})
 	elif not inv.puo_agire():
-		_guida.text = "%s non può agire. Scegli un altro investigatore." % inv.nome
+		_guida.text = "%s non può agire. Scegli un altro personaggio." % inv.nome
 		if partita.ferma() and scontro == null and inseguimento == null:
 			_guida.text = "%s non può agire, e nessun altro può farlo per lui." % inv.nome
 			(func(): if partita != null and partita.ferma(): _gioca(func(): partita.sblocca())).call_deferred()
@@ -2476,9 +2473,9 @@ func _aggiorna_libero() -> void:
 	_libero.editable = libero_ora and _ia_disponibile()
 	_invia.disabled = not _libero.editable
 	if _in_attesa_ia:
-		_libero.placeholder_text = "Il Custode sta pensando"
+		_libero.placeholder_text = "Il Master sta pensando"
 	elif not _ia_disponibile():
-		_libero.placeholder_text = "Testo libero: serve il Custode IA (Biblioteca, Custode IA)"
+		_libero.placeholder_text = "Testo libero: serve il Master IA (Biblioteca, Master IA)"
 	else:
 		var con_chi: String = partita.dialogo_con(_inv())
 		_libero.placeholder_text = "Che cosa chiede %s a %s?" % [_inv().nome, str(partita.avventura.get("png", {}).get(con_chi, {}).get("nome", ""))] if not con_chi.is_empty() else "Scrivi che cosa fa %s" % _inv().nome
@@ -2507,19 +2504,19 @@ func _testo_libero() -> void:
 	var messaggi: Array = CustodeIA.messaggi(partita, inv, testo)
 	var risposta: Dictionary = {}
 	var errore: String = ""
-	_avviso("Il Custode sta pensando, attendi qualche secondo")
+	_avviso("Il Master sta pensando, attendi qualche secondo")
 	if ia.pronta():
 		# Questo dispositivo ha il modello: risponde da solo, anche in stanza.
 		risposta = await ia.chiedi(messaggi)
 		errore = ia.ultimo_errore
 	elif not stanza.is_empty():
-		_avviso("Domanda inviata alla postazione del Custode, attendi la risposta")
+		_avviso("Domanda inviata alla postazione del Master, attendi la risposta")
 		var id: String = await rete.invia_richiesta_ia(stanza, messaggi)
 		if id.is_empty():
-			errore = "Non riesco a mandare la domanda al Custode (%s)." % rete.ultimo_errore
+			errore = "Non riesco a mandare la domanda al Master (%s)." % rete.ultimo_errore
 		else:
 			risposta = await rete.attendi_risposta_ia(stanza, id, 90.0)
-			errore = "Il Custode IA non ha risposto. Configura un servizio in Biblioteca, Custode IA (anche online, senza Mac), oppure accendi la postazione sul Mac."
+			errore = "Il Master IA non ha risposto. Configura un servizio in Biblioteca, Master IA (anche online, senza Mac), oppure accendi la postazione sul Mac."
 	_in_attesa_ia = false
 	if partita == null:
 		return
@@ -2568,10 +2565,10 @@ func _aspetta_il_turno(testo: String) -> String:
 				prima.append(voce)
 		if prima.is_empty():
 			return mia
-		_avviso("In coda: il Custode sta ascoltando %s. Poi tocca a te%s." % [prima[0]["nome"], "" if prima.size() == 1 else " (prima di te altri %d)" % (prima.size() - 1)])
+		_avviso("In coda: il Master sta ascoltando %s. Poi tocca a te%s." % [prima[0]["nome"], "" if prima.size() == 1 else " (prima di te altri %d)" % (prima.size() - 1)])
 		if (Time.get_ticks_msec() - inizio) / 1000.0 > ATTESA_MASSIMA_CODA:
 			await rete.esci_dalla_coda(codice, mia)
-			_avviso("Il Custode è rimasto occupato troppo a lungo: riprova tra poco.", true)
+			_avviso("Il Master è rimasto occupato troppo a lungo: riprova tra poco.", true)
 			return ""
 		await get_tree().create_timer(1.5).timeout
 	return ""
@@ -2598,8 +2595,8 @@ func _avvia_postazione() -> void:
 
 
 func _pannello_ia(messaggio: String = "") -> void:
-	var colonna: VBoxContainer = _apri_velo("Custode IA")
-	colonna.add_child(Stile.a_capo(Stile.etichetta("Il Custode IA interpreta il testo libero dei giocatori; dadi, indizi ed esiti restano al gioco. Può girare con Ollama su questo computer oppure con un servizio online e la tua chiave API, salvata solo su questo dispositivo.", 15, Stile.TENUE, 700)))
+	var colonna: VBoxContainer = _apri_velo("Master IA")
+	colonna.add_child(Stile.a_capo(Stile.etichetta("Il Master IA interpreta il testo libero dei giocatori; dadi, indizi ed esiti restano al gioco. Può girare con Ollama su questo computer oppure con un servizio online e la tua chiave API, salvata solo su questo dispositivo.", 15, Stile.TENUE, 700)))
 	var servizio := OptionButton.new()
 	servizio.custom_minimum_size = Vector2(400, 44)
 	var chiavi: Array = CustodeIA.SERVIZI.keys()
@@ -2742,7 +2739,7 @@ func _riga_consumo() -> String:
 
 ## Il conto dell'IA nei dettagli: richieste, token, spesa, credito e prezzi.
 func _pannello_consumo() -> void:
-	var colonna: VBoxContainer = _apri_velo("Consumo del Custode IA")
+	var colonna: VBoxContainer = _apri_velo("Consumo del Master IA")
 	var consumo: Label = Stile.a_capo(Stile.etichetta(_testo_consumo(), 16, Stile.TESTO, 680))
 	colonna.add_child(consumo)
 	var credito: Label = Stile.a_capo(Stile.etichetta("", 16, Stile.ACCENTO, 680))
@@ -2925,7 +2922,7 @@ func _gioca(mossa: Callable) -> void:
 ## Il giocatore lancia i dadi sul telefono: al tocco il motore fa il tiro,
 ## i dadi rotolano fino al risultato, poi si torna al racconto.
 func _lancia_a_mano(titolo: String, sotto: String, mossa: Callable) -> void:
-	var lancio := LancioDadi.new(titolo, sotto, 1)
+	var lancio := LancioDadi.new(titolo, sotto, 1, 3 if Prove.gurps() else 0)
 	add_child(lancio)
 	lancio.tira.connect(func():
 		var prima: int = partita.diario.size()
@@ -2939,6 +2936,9 @@ func _lancia_a_mano(titolo: String, sotto: String, mossa: Callable) -> void:
 			lancio.queue_free()
 			return
 		var esito: String = Prove.nome_livello(int(tiro.get("livello", Prove.FALLIMENTO)))
+		if tiro["lancio"].has("dadi"):
+			lancio.lancia_d6(tiro["lancio"]["dadi"], "%s (%d su %d)" % [esito, int(tiro["tiro"]), int(tiro.get("soglia", tiro.get("valore", 0)))], bool(tiro.get("riuscito", false)))
+			return
 		lancio.lancia(int(tiro["lancio"].get("unita", 0)), tiro["lancio"].get("decine", [0]), "%s (%d su %d)" % [esito, int(tiro["tiro"]), int(tiro.get("soglia", tiro.get("valore", 0)))], bool(tiro.get("riuscito", false))))
 	lancio.chiuso.connect(func(): lancio.queue_free())
 
@@ -3000,16 +3000,16 @@ func _testo_voci(da: int) -> String:
 			"narrazione", "finale":
 				righe.append(testo)
 			"spostamento":
-				righe.append("[font_size=15][color=#6e5b45]%s[/color][/font_size]" % testo.to_upper())
+				righe.append("[font_size=15][color=#5a6b7c]%s[/color][/font_size]" % testo.to_upper())
 			"scena":
 				righe.append("[font_size=15][color=#8a2c1c]%s[/color][/font_size]" % testo.to_upper())
 			"azione":
-				righe.append("[i][color=#6e5b45]%s: %s[/color][/i]" % [_sicuro(v.get("chi", "")), testo])
+				righe.append("[i][color=#5a6b7c]%s: %s[/color][/i]" % [_sicuro(v.get("chi", "")), testo])
 			"indizio":
 				var spiegazione: String = _sicuro(partita.avventura.get("indizi", {}).get(v.get("indizio", ""), {}).get("testo", ""))
 				trovati.append("[b]%s.[/b] %s" % [testo, spiegazione])
 			"oggetto":
-				trovati.append("[i][color=#6e5b45]%s prende: %s[/color][/i]" % [_sicuro(v.get("chi", "")), testo])
+				trovati.append("[i][color=#5a6b7c]%s prende: %s[/color][/i]" % [_sicuro(v.get("chi", "")), testo])
 			"tiro":
 				if v.get("nascosto", false):
 					# Il tiro nascosto: solo il gesto, niente numeri ne' dadi.
@@ -3027,7 +3027,7 @@ func _testo_voci(da: int) -> String:
 			"inseguimento_fine":
 				righe.append(_riga_tecnica("L'inseguimento finisce: %s." % testo))
 			"documento":
-				trovati.append("[b]Documento: %s.[/b] [i][color=#6e5b45]Leggilo a fine pagina; lo ritrovi in Indizi.[/color][/i]" % testo)
+				trovati.append("[b]Documento: %s.[/b] [i][color=#5a6b7c]Leggilo a fine pagina; lo ritrovi in Indizi.[/color][/i]" % testo)
 			"follia":
 				righe.append("[color=#8a2c1c][b]%s[/b][/color]" % testo)
 			"cura", "danno":
@@ -3052,7 +3052,7 @@ func _testo_voci(da: int) -> String:
 			for j in range(trovati_prima, trovati.size()):
 				trovati[j] = PRIVATO_APRI + per + PRIVATO_SEP + trovati[j] + PRIVATO_CHIUDI
 	if not trovati.is_empty():
-		righe.append("[font_size=15][color=#6e5b45]TROVATO[/color][/font_size]")
+		righe.append("[font_size=15][color=#5a6b7c]TROVATO[/color][/font_size]")
 		righe.append_array(trovati)
 	return "\n".join(righe)
 
@@ -3084,7 +3084,7 @@ func _filtra_privati(pagina: String) -> String:
 				fuori += "[i][color=#8a2c1c]%s[/color] %s[/i]" % ["Solo per te:" if _telefono else "Solo per %s:" % _sicuro(per), testo]
 		elif per.begins_with("S:"):
 			# Una scena privata: gli altri sanno solo che non sanno.
-			var segnaposto: String = "[i][color=#6e5b45]Intanto, %s: quello che succede lo sa solo chi c'è.[/color][/i]" % _sicuro(" e ".join(Partita.destinatari(per)))
+			var segnaposto: String = "[i][color=#5a6b7c]Intanto, %s: quello che succede lo sa solo chi c'è.[/color][/i]" % _sicuro(" e ".join(Partita.destinatari(per)))
 			if not fuori.ends_with(segnaposto + "\n") and not fuori.ends_with(segnaposto):
 				fuori += segnaposto
 			else:
@@ -3140,7 +3140,7 @@ func _sicuro(testo: String) -> String:
 
 
 func _riga_tecnica(testo: String) -> String:
-	return "[font_size=15][color=#6e5b45]%s[/color][/font_size]" % testo
+	return "[font_size=15][color=#5a6b7c]%s[/color][/font_size]" % testo
 
 
 func _mostra_pagina() -> void:
@@ -3154,8 +3154,16 @@ func _mostra_pagina() -> void:
 	if _dado.visible:
 		var prova: Dictionary = _ultimo_tiro["prova"]
 		var numero: int = int(prova["tiro"])
-		_dado_decine.text = "%02d" % ((numero / 10) * 10 % 100)
-		_dado_unita.text = str(numero % 10)
+		var tre: Array = prova.get("lancio", {}).get("dadi", []) if Prove.gurps() else []
+		_dado_terzo.visible = tre.size() == 3
+		if tre.size() == 3:
+			# GURPS: i tre dadi da sei, uno per faccia.
+			_dado_decine.text = str(int(tre[0]))
+			_dado_unita.text = str(int(tre[1]))
+			_dado_terzo.text = str(int(tre[2]))
+		else:
+			_dado_decine.text = "%02d" % ((numero / 10) * 10 % 100)
+			_dado_unita.text = str(numero % 10)
 		var livello: int = int(prova.get("livello", Prove.NORMALE if prova.get("riuscito", false) else Prove.FALLIMENTO))
 		_dado_esito.text = Prove.nome_livello(livello) if prova.has("livello") else ("Riuscito" if prova.get("riuscito", false) else "Fallito")
 		_dado_esito.add_theme_color_override("font_color", Color("4b7a43") if prova.get("riuscito", false) else Color("a63d2a"))
@@ -3329,11 +3337,11 @@ func _mostra_creazione(poi: Callable) -> void:
 ## Gli investigatori del giocatore, a pagine. Con il collegamento sono gli
 ## stessi su tutti i suoi dispositivi.
 func _mostra_investigatori(pagina: int) -> void:
-	var colonna: VBoxContainer = _apri_velo("Investigatori")
+	var colonna: VBoxContainer = _apri_velo("Personaggi")
 	_velo.set_meta("investigatori", pagina)
 	var tutti: Array = Schedario.elenco()
 	if tutti.is_empty():
-		colonna.add_child(Stile.a_capo(Stile.etichetta("Non hai ancora creato investigatori. Crea il primo: caratteristiche, età, professione, abilità e trascorsi, come sul manuale.", 15, Stile.TENUE, 600)))
+		colonna.add_child(Stile.a_capo(Stile.etichetta("Non hai ancora creato personaggi. Crea il primo: attributi, vantaggi, svantaggi e abilità, a punti come sul manuale.", 15, Stile.TENUE, 600)))
 	var per_pagina: int = 6
 	var pagine: int = maxi(1, ceili(float(tutti.size()) / per_pagina))
 	pagina = clampi(pagina, 0, pagine - 1)
@@ -3376,12 +3384,12 @@ func _mostra_investigatori(pagina: int) -> void:
 		riga.add_child(via)
 	var stato: Label = Stile.a_capo(Stile.etichetta("", 14, Stile.TENUE, 600))
 	if rete.configurata():
-		stato.text = "Gli stessi investigatori su tutti i tuoi dispositivi collegati." if _sincronizzato else "Allineamento con gli altri dispositivi in corso."
+		stato.text = "Gli stessi personaggi su tutti i tuoi dispositivi collegati." if _sincronizzato else "Allineamento con gli altri dispositivi in corso."
 	colonna.add_child(stato)
 	var tasti := HBoxContainer.new()
 	tasti.add_theme_constant_override("separation", 8)
 	colonna.add_child(tasti)
-	var nuovo: Button = Stile.bottone("Nuovo investigatore", "primario", Vector2(200, 48))
+	var nuovo: Button = Stile.bottone("Nuovo personaggio", "primario", Vector2(200, 48))
 	nuovo.pressed.connect(func(): _mostra_creazione(func(): _mostra_investigatori(0)))
 	tasti.add_child(nuovo)
 	if pagine > 1:
@@ -3512,11 +3520,11 @@ func _pannello_codici(ritorno: Callable, codice_dato: String = "") -> void:
 	if _velo != questo:
 		return
 	colonna = _apri_velo("Collegare con un codice")
-	var stato: String = {"io": "Il Custode sei tu: tutti questi dispositivi aprono stanze e usano la biblioteca.",
-		"altro": "Il Custode è un'altra persona: qui giochi da investigatore.",
-		"nessuno": "Nessuno è ancora il Custode: puoi diventarlo da Biblioteca (Custode)."}.get(ruolo, "Non riesco a sapere chi è il Custode.")
+	var stato: String = {"io": "Il Master sei tu: tutti questi dispositivi aprono stanze e usano la biblioteca.",
+		"altro": "Il Master è un'altra persona: qui giochi il tuo personaggio.",
+		"nessuno": "Nessuno è ancora il Master: puoi diventarlo da Biblioteca (Master)."}.get(ruolo, "Non riesco a sapere chi è il Master.")
 	colonna.add_child(Stile.a_capo(Stile.etichetta(stato, 16, Stile.ACCENTO, 640)))
-	colonna.add_child(Stile.a_capo(Stile.etichetta("Tutti i dispositivi collegati hanno gli stessi investigatori, la stessa partita in solitaria e lo stesso ruolo.", 15, Stile.TENUE, 640)))
+	colonna.add_child(Stile.a_capo(Stile.etichetta("Tutti i dispositivi collegati hanno gli stessi personaggi, la stessa partita in solitaria e lo stesso ruolo.", 15, Stile.TENUE, 640)))
 	for i in range(mini(4, elenco.size())):
 		var d: Dictionary = elenco[i]
 		var riga := HBoxContainer.new()
@@ -3607,7 +3615,7 @@ func _pannello_collegamento(ritorno: Callable) -> void:
 	var errore: Label = Stile.a_capo(Stile.etichetta("", 15, Stile.ACCENTO, 600))
 	if not rete.email.is_empty():
 		colonna.add_child(Stile.a_capo(Stile.etichetta("Sei entrato come %s." % rete.email, 18, Stile.ACCENTO, 620)))
-		colonna.add_child(Stile.a_capo(Stile.etichetta("Su qualsiasi dispositivo, Mac, iPad, telefono o un altro browser, entra con la stessa email e la stessa password: ritrovi gli stessi investigatori, la stessa partita in solitaria, le tue stanze e il tuo ruolo.", 15, Stile.TESTO, 620)))
+		colonna.add_child(Stile.a_capo(Stile.etichetta("Su qualsiasi dispositivo, Mac, iPad, telefono o un altro browser, entra con la stessa email e la stessa password: ritrovi gli stessi personaggi, la stessa partita in solitaria, le tue stanze e il tuo ruolo.", 15, Stile.TESTO, 620)))
 	else:
 		colonna.add_child(Stile.a_capo(Stile.etichetta("Crea un account una volta sola, poi su ogni dispositivo entra con la stessa email e password: niente codici, e tutto quello che hai fatto su questo dispositivo passa nell'account.", 15, Stile.TESTO, 620)))
 		var posta := LineEdit.new()
@@ -3651,15 +3659,15 @@ func _pannello_collegamento(ritorno: Callable) -> void:
 		tasti_conto.add_child(entra)
 		tasti_conto.add_child(crea)
 	colonna.add_child(errore)
-	var stato: String = {"io": "Sei il Custode: la Biblioteca si apre su ogni dispositivo dove entri con questo account.",
-		"altro": "Il Custode è un'altra persona: qui giochi da investigatore.",
-		"nessuno": "Nessuno è ancora il Custode: puoi diventarlo da Biblioteca (Custode)."}.get(ruolo, "")
+	var stato: String = {"io": "Sei il Master: la Biblioteca si apre su ogni dispositivo dove entri con questo account.",
+		"altro": "Il Master è un'altra persona: qui giochi il tuo personaggio.",
+		"nessuno": "Nessuno è ancora il Master: puoi diventarlo da Biblioteca (Master)."}.get(ruolo, "")
 	colonna.add_child(Stile.a_capo(Stile.etichetta(stato, 15, Stile.TENUE, 620)))
 	var tasti := HBoxContainer.new()
 	tasti.add_theme_constant_override("separation", 8)
 	colonna.add_child(tasti)
 	if ruolo == "io":
-		var ritrova: Button = Stile.bottone("Ritrova investigatori", "normale", Vector2(220, 48))
+		var ritrova: Button = Stile.bottone("Ritrova personaggi", "normale", Vector2(220, 48))
 		ritrova.pressed.connect(func(): _pannello_ritrova(0, ritorno))
 		tasti.add_child(ritrova)
 	if rete.email.is_empty():
@@ -3684,7 +3692,7 @@ func _pannello_collegamento(ritorno: Callable) -> void:
 ## Per il Custode: gli investigatori di tutti gli archivi, anche di
 ## dispositivi dimenticati. "Prendi" ne mette una copia nel tuo.
 func _pannello_ritrova(pagina: int, ritorno: Callable) -> void:
-	var colonna: VBoxContainer = _apri_velo("Ritrova investigatori")
+	var colonna: VBoxContainer = _apri_velo("Ritrova personaggi")
 	colonna.add_child(Stile.etichetta("Lettura di tutti gli archivi", 16, Stile.TENUE, 400))
 	var questo: Control = _velo
 	var tutti: Array = await rete.investigatori_di_tutti()
@@ -3693,9 +3701,9 @@ func _pannello_ritrova(pagina: int, ritorno: Callable) -> void:
 		miei[str(s.get("id", ""))] = true
 	if _velo != questo:
 		return
-	colonna = _apri_velo("Ritrova investigatori")
+	colonna = _apri_velo("Ritrova personaggi")
 	if tutti.is_empty():
-		colonna.add_child(Stile.a_capo(Stile.etichetta(rete.ultimo_errore if not rete.ultimo_errore.is_empty() else "Nessun investigatore negli archivi.", 15, Stile.TENUE, 600)))
+		colonna.add_child(Stile.a_capo(Stile.etichetta(rete.ultimo_errore if not rete.ultimo_errore.is_empty() else "Nessun personaggio negli archivi.", 15, Stile.TENUE, 600)))
 	var per_pagina: int = 6
 	var pagine: int = maxi(1, ceili(float(tutti.size()) / per_pagina))
 	pagina = clampi(pagina, 0, pagine - 1)
@@ -3763,7 +3771,7 @@ func _scegli_gruppo(avventura: Dictionary, avvia: Callable, scelti: Array = []) 
 		for k in range(veterani.size() if not veterani.is_empty() else mini(2, candidati.size())):
 			scelti.append(k)
 	var colonna: VBoxContainer = _apri_velo("Chi gioca? %s" % avventura.get("titolo", ""))
-	colonna.add_child(Stile.a_capo(Stile.etichetta("Scegli da uno a sei investigatori: quelli pronti del modulo o quelli che hai creato tu.", 15, Stile.TENUE, 600)))
+	colonna.add_child(Stile.a_capo(Stile.etichetta("Scegli da uno a sei personaggi: quelli pronti del modulo o quelli che hai creato tu.", 15, Stile.TENUE, 600)))
 	var griglia := GridContainer.new()
 	griglia.columns = 2
 	griglia.add_theme_constant_override("h_separation", 8)
@@ -3793,13 +3801,13 @@ func _scegli_gruppo(avventura: Dictionary, avvia: Callable, scelti: Array = []) 
 		libera.toggled.connect(func(v): _indagine_libera = v)
 		colonna.add_child(libera)
 	var voce := CheckButton.new()
-	voce.text = "Tiri a voce: le azioni con un tiro non hanno pulsante. Scrivi che cosa fai, il Custode IA ti dice che tiro serve e l'azione compare"
+	voce.text = "Tiri a voce: le azioni con un tiro non hanno pulsante. Scrivi che cosa fai, il Master IA ti dice che tiro serve e l'azione compare"
 	voce.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	voce.custom_minimum_size = Vector2(520, 0)
 	voce.button_pressed = _tiri_a_voce and ia.pronta()
 	voce.disabled = not ia.pronta()
 	if voce.disabled:
-		voce.text += " (serve il Custode IA: Biblioteca, Custode IA)"
+		voce.text += " (serve il Master IA: Biblioteca, Master IA)"
 	voce.add_theme_font_size_override("font_size", 15)
 	voce.toggled.connect(func(v): _tiri_a_voce = v)
 	colonna.add_child(voce)
@@ -3823,7 +3831,7 @@ func _scegli_gruppo(avventura: Dictionary, avvia: Callable, scelti: Array = []) 
 		_chiudi_velo()
 		avvia.call(dati))
 	tasti.add_child(gioca)
-	var crea: Button = Stile.bottone("Crea un investigatore", "normale", Vector2(220, 52))
+	var crea: Button = Stile.bottone("Crea un personaggio", "normale", Vector2(220, 52))
 	crea.pressed.connect(func(): _mostra_creazione(func(): _scegli_gruppo(avventura, avvia, scelti)))
 	tasti.add_child(crea)
 	var chiudi: Button = Stile.bottone("Annulla", "piatto", Vector2(120, 52))
@@ -3996,7 +4004,7 @@ func _apri_menu() -> void:
 		colonna.add_child(ritmo)
 		colonna.add_child(nota)
 	if _telefono:
-		var cambia: Button = Stile.bottone("Cambia investigatore", "normale", Vector2(300, 52))
+		var cambia: Button = Stile.bottone("Cambia personaggio", "normale", Vector2(300, 52))
 		cambia.pressed.connect(func():
 			var scelte: Dictionary = _scelte_telefono()
 			scelte.erase(stanza)
@@ -4112,7 +4120,7 @@ func _nota_voce() -> String:
 	if _voce and _voce_tipo == "dispositivo":
 		return "Le voci italiane migliorate o premium suonano molto più naturali. Su Mac e iPad si scaricano da Impostazioni, Accessibilità, Contenuti letti ad alta voce, Voci, Italiano; poi ricarica la pagina e sceglile qui sopra."
 	if _voce and _chiave_gemini().is_empty():
-		return "Per la voce di Gemini scegli Google Gemini come Custode IA e scrivi la chiave."
+		return "Per la voce di Gemini scegli Google Gemini come Master IA e scrivi la chiave."
 	return ""
 
 
@@ -4180,7 +4188,7 @@ func _parla_dispositivo(testo: String) -> void:
 ## Solo il racconto: niente tiri, danni, spostamenti, azioni scelte, nuovi
 ## personaggi, indizi e documenti trovati (le righe tecniche della pagina).
 static func _testo_narrato(pagina: String) -> String:
-	var tecniche := RegEx.create_from_string("\\[font_size=15\\].*?\\[/font_size\\]|\\[i\\]\\[color=#6e5b45\\].*?\\[/color\\]\\[/i\\]")
+	var tecniche := RegEx.create_from_string("\\[font_size=15\\].*?\\[/font_size\\]|\\[i\\]\\[color=#5a6b7c\\].*?\\[/color\\]\\[/i\\]")
 	var marcatori := RegEx.create_from_string("\\[[^\\]]*\\]")
 	var righe: PackedStringArray = []
 	for riga in pagina.split("\n"):
@@ -4340,7 +4348,7 @@ func _schermate_biblioteca(cartella: String, percorso_zip: String, base: String)
 	ia.servi(rete)
 	await _crea_stanza(faro.avventura, faro.mappe_base64(), [], faro.documenti_base64())
 	var codice: String = _mie_stanze().back()["codice"]
-	await _entra_in_stanza(codice, "Custode")
+	await _entra_in_stanza(codice, "Master")
 	_libero.text = "telefono alla guardia costiera"
 	await _testo_libero()
 	await _scatta(cartella, "29_testo_libero")
@@ -4549,12 +4557,15 @@ func _schermate_telefono(cartella: String, percorso_zip: String) -> void:
 	_vista_tel.aggiorna()
 	await _scatta(cartella, "63_persone")
 	# Il lancio dei dadi: in attesa, poi fermo sul risultato.
-	var lancio := LancioDadi.new("Biblioteconomia", "Cercare negli schedari", 1)
+	var lancio := LancioDadi.new("Ricerca", "Cercare negli schedari", 1, 3 if Prove.gurps() else 0)
 	add_child(lancio)
 	for i in range(5):
 		await get_tree().process_frame
 	await _scatta(cartella, "64_dadi")
-	lancio.lancia(7, [3], "Riuscita difficile (37 su 50)", true)
+	if Prove.gurps():
+		lancio.lancia_d6([4, 2, 5], "Riuscito (11 su 13)", true)
+	else:
+		lancio.lancia(7, [3], "Riuscita difficile (37 su 50)", true)
 	await get_tree().create_timer(LancioDadi.DURATA + 0.6).timeout
 	await _scatta(cartella, "65_dadi_esito")
 	lancio.queue_free()

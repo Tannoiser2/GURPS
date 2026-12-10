@@ -7,7 +7,7 @@ extends Control
 
 var immagine: Texture2D
 var nome: String = ""
-var colore: Color = Color("5a4a33")
+var colore: Color = Color("34506b")
 var tondo: bool = false
 ## Senza immagine, una creatura mostra un occhio art deco' invece delle iniziali.
 var creatura: bool = false
@@ -15,7 +15,7 @@ var creatura: bool = false
 static var _ritagli: Dictionary = {}
 
 
-func _init(texture: Texture2D = null, chi: String = "", tinta: Color = Color("5a4a33"), cerchio: bool = false) -> void:
+func _init(texture: Texture2D = null, chi: String = "", tinta: Color = Color("34506b"), cerchio: bool = false) -> void:
 	immagine = texture
 	nome = chi
 	colore = tinta
@@ -59,7 +59,7 @@ func _draw() -> void:
 ## La sagoma di riserva per i mostri senza illustrazione: fondo scuro, raggi
 ## d'ottone a ventaglio e un occhio a mandorla con la pupilla verticale.
 func _disegna_occhio(contorno: PackedVector2Array, centro: Vector2, raggi: Vector2) -> void:
-	draw_colored_polygon(contorno, Color("1d1a14"))
+	draw_colored_polygon(contorno, Color("121a23"))
 	var ottone: Color = Color(Stile.OTTONE, 0.55)
 	for i in range(13):
 		var a: float = PI + PI * (i + 0.5) / 13.0

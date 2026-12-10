@@ -390,3 +390,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 Limelight (limelight.woff2): Copyright 2011 Eben Sorkin (eben@eyebytes.com), con Reserved Font Name "Limelight". SIL Open Font License 1.1.
 Federo (federo.woff2): Copyright 2011 Tyler Finck (www.sursly.com), con Reserved Font Name "Federo". SIL Open Font License 1.1.
+
+Oswald (Vernon Adams), Bitter (Huerta Tipografica), Courier Prime (Alan Dague-Greene):
+SIL Open Font License 1.1, presi dai pacchetti @fontsource su npm.

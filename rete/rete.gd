@@ -345,7 +345,7 @@ func apri_stanza(avventura: Dictionary, mappe: Dictionary, documenti: Dictionary
 	var r: Dictionary = await scrivi("stanze/%s" % codice, {
 		"aperta": true, "creata": int(Time.get_unix_time_from_system()),
 		"titolo": avventura.get("titolo", ""), "avventura": JSON.stringify(avventura), "mappe": mappe, "documenti": documenti,
-		"membri": {uid: {"nome": "Custode"}},
+		"membri": {uid: {"nome": "Master"}},
 	})
 	if not r["ok"]:
 		ultimo_errore = "La stanza non si è aperta (%d)." % r["codice"]
@@ -500,7 +500,7 @@ func attendi_risposta_ia(codice: String, id: String, secondi: float = 240.0) -> 
 			var oggetto: Variant = JSON.parse_string(str(r["dati"]))
 			return oggetto if typeof(oggetto) == TYPE_DICTIONARY else {}
 		await get_tree().create_timer(1.5).timeout
-	ultimo_errore = "Il Custode sul Mac non ha risposto. La postazione IA è accesa?"
+	ultimo_errore = "Il Master sul Mac non ha risposto. La postazione IA è accesa?"
 	return {}
 
 

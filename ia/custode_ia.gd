@@ -7,17 +7,17 @@ extends Node
 ## oggetto JSON che TestoLibero applica alla partita.
 
 const IMPOSTAZIONI := "user://ia.json"
-const ISTRUZIONI := """Sei il Custode di una partita di Il Richiamo di Cthulhu, settima edizione. Il giocatore scrive con parole sue che cosa fa il suo investigatore. Devi capire l'intenzione e rispondere SOLO con un oggetto JSON, senza altro testo.
+const ISTRUZIONI := """Sei il Master di una partita di GURPS, quarta edizione. Il giocatore scrive con parole sue che cosa fa il suo personaggio. Devi capire l'intenzione e rispondere SOLO con un oggetto JSON, senza altro testo.
 
 1. Se l'intenzione corrisponde a una delle AZIONI DISPONIBILI, anche detta con parole diverse, rispondi {"tipo": "azione", "id": "<id dell'azione>"}.
 2. Se vuole andare in uno dei LUOGHI RAGGIUNGIBILI, rispondi {"tipo": "movimento", "verso": "<id del luogo>"}.
 3. Se e' un'azione sensata ma non prevista, rispondi {"tipo": "libera", "testo": "<che cosa accade mentre lo fa>", "prova": null oppure {"abilita": "<nome esatto tra le ABILITA'>", "difficolta": "normale" oppure "arduo" oppure "estremo"}, "successo": "<esito se riesce>", "fallimento": "<esito se fallisce>", "minuti": <durata in minuti>}. Chiedi una prova solo quando l'esito e' davvero incerto.
-4. Se e' impossibile, o fuori dal mondo del 1926, rispondi {"tipo": "impossibile", "testo": "<spiegazione dentro la storia>"}.
+4. Se e' impossibile, o fuori dal mondo e dall'epoca dell'avventura, rispondi {"tipo": "impossibile", "testo": "<spiegazione dentro la storia>"}.
 5. Se vuole lanciare uno degli INCANTESIMI CONOSCIUTI, rispondi {"tipo": "incantesimo", "nome": "<nome esatto>", "testo": "<come lo lancia, una frase>"}: costi, tiri ed effetti li applica il gioco. Un incantesimo che non conosce e' "impossibile".
 
 Regole ferree:
 - Non inventare indizi, rivelazioni, persone, creature o oggetti importanti: quelli arrivano solo dalle azioni disponibili. Puoi aggiungere solo atmosfera, sensazioni, dettagli senza conseguenze.
-- Non rivelare nulla che l'investigatore non sappia gia'. Non nominare le azioni disponibili che il giocatore non ha chiesto.
+- Non rivelare nulla che il personaggio non sappia gia'. Non nominare le azioni disponibili che il giocatore non ha chiesto.
 - Gli OGGETTI contano: se il giocatore usa in modo sensato un oggetto che ha (una corda per calarsi, una torcia al buio, un piede di porco), l'azione libera diventa possibile o piu' facile; se vuole usare un oggetto che non ha, e' "impossibile" e spiega che non ce l'ha.
 - Le azioni SEGRETE sono cose che il giocatore deve pensare da solo: "mi guardo intorno" o "cerco indizi" non bastano, serve un gesto preciso e sensato (frugare nella cenere del caminetto, chiedere di una persona per nome). Se la richiesta e' vaga, rispondi con "libera" senza svelarle.
 - Scrivi in italiano, frasi brevi e atmosferiche, al massimo tre frasi per campo, al presente."""
@@ -192,7 +192,7 @@ func _intestazioni() -> PackedStringArray:
 			h.append("x-goog-api-key: " + chiave.strip_edges())
 		"openai":
 			h.append("Authorization: Bearer " + chiave.strip_edges())
-			h.append("X-Title: Cthulhu")
+			h.append("X-Title: GURPS")
 	return h
 
 

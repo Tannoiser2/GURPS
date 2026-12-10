@@ -3,35 +3,36 @@ extends RefCounted
 ## Colori e piccoli costruttori di controlli, uguali in tutta l'interfaccia.
 ## Solo testo semplice: nessun simbolo che il font potrebbe non avere.
 
-## Palette anni Venti: legno scuro, ottone, carta ingiallita.
-const FONDO := Color("14110d")
-const BARRA := Color("0d0b08")
-const PANNELLO := Color("1f1a13")
-const SCURO := Color("17130e")
-const BORDO := Color("3b3224")
-const BORDO_CHIARO := Color("7d6a48")
-const TESTO := Color("ede4cf")
-const TENUE := Color("b3a688")
-const ACCENTO := Color("d9a84e")
-const OTTONE := Color("c49a4a")
-const SU_ACCENTO := Color("16100a")
-const PEDINE := [Color("2f6e8a"), Color("7a4e8c"), Color("4f7a4a"), Color("9a5a3a")]
-const PERGAMENA := Color("e9dfc6")
-const PERGAMENA_BORDO := Color("b9a47a")
-const INCHIOSTRO := Color("2b2118")
-const INCHIOSTRO_TENUE := Color("6e5b45")
+## Palette del tavolo del Master: blu notte, acciaio, carta millimetrata.
+const FONDO := Color("0e141b")
+const BARRA := Color("0a0f14")
+const PANNELLO := Color("16202b")
+const SCURO := Color("121a23")
+const BORDO := Color("2a3a4c")
+const BORDO_CHIARO := Color("5d7894")
+const TESTO := Color("e8edf2")
+const TENUE := Color("9fb0c2")
+const ACCENTO := Color("e0533f")
+const OTTONE := Color("7fa6cf")
+const SU_ACCENTO := Color("fff6f2")
+const PEDINE := [Color("3f7fbf"), Color("c0503c"), Color("4f9a5a"), Color("c99a2e")]
+const PERGAMENA := Color("eef1ec")
+const PERGAMENA_BORDO := Color("9fb3c4")
+const INCHIOSTRO := Color("1b2733")
+const INCHIOSTRO_TENUE := Color("5a6b7c")
 const RIUSCITO := Color("8cc084")
 const FALLITO := Color("d0644c")
 
-## Caratteri: Spectral per la narrazione, Limelight (art deco) per i titoli,
-## Federo per le intestazioni, Special Elite (macchina da scrivere) per i
-## documenti, Inter per l'interfaccia. Licenze in interfaccia/caratteri/LICENZE.txt.
-const NARRAZIONE: FontFile = preload("res://interfaccia/caratteri/spectral.woff2")
-const NARRAZIONE_CORSIVO: FontFile = preload("res://interfaccia/caratteri/spectral-corsivo.woff2")
-const NARRAZIONE_GRASSETTO: FontFile = preload("res://interfaccia/caratteri/spectral-grassetto.woff2")
-const TITOLI: FontFile = preload("res://interfaccia/caratteri/limelight.woff2")
-const DATTILO: FontFile = preload("res://interfaccia/caratteri/special-elite.woff2")
-const INTESTAZIONI: FontFile = preload("res://interfaccia/caratteri/federo.woff2")
+## Caratteri: Bitter per la narrazione, Oswald (stretto, da manuale
+## tecnico) per titoli e intestazioni, Courier Prime per i valori della
+## scheda, Inter per l'interfaccia. Colori da tavolo del Master: blu notte,
+## carta millimetrata, rosso dei dadi.
+const NARRAZIONE: FontFile = preload("res://interfaccia/caratteri/bitter.woff2")
+const NARRAZIONE_CORSIVO: FontFile = preload("res://interfaccia/caratteri/bitter-corsivo.woff2")
+const NARRAZIONE_GRASSETTO: FontFile = preload("res://interfaccia/caratteri/bitter-grassetto.woff2")
+const TITOLI: FontFile = preload("res://interfaccia/caratteri/oswald-titoli.woff2")
+const DATTILO: FontFile = preload("res://interfaccia/caratteri/courier-prime.woff2")
+const INTESTAZIONI: FontFile = preload("res://interfaccia/caratteri/oswald.woff2")
 const INTERFACCIA: FontFile = preload("res://interfaccia/caratteri/inter.woff2")
 const INTERFACCIA_GRASSETTO: FontFile = preload("res://interfaccia/caratteri/inter-grassetto.woff2")
 
@@ -132,8 +133,8 @@ static func bottone(testo: String, tipo: String = "normale", minimo: Vector2 = V
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", 14)
 	b.clip_text = true
-	var fondo: Color = Color("241e15")
-	var bordo: Color = Color("5a4b33")
+	var fondo: Color = Color("1c2836")
+	var bordo: Color = Color("3d556e")
 	var colore: Color = TESTO
 	if tipo == "primario":
 		fondo = ACCENTO

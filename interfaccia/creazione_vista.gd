@@ -48,7 +48,7 @@ func _ready() -> void:
 	add_child(bordo)
 	var testa := HBoxContainer.new()
 	tutto.add_child(testa)
-	var t: Label = Stile.titolo("Nuovo investigatore", 26, Stile.ACCENTO, 260)
+	var t: Label = Stile.titolo("Nuovo personaggio", 26, Stile.ACCENTO, 260)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	testa.add_child(t)
 	var esci: Button = Stile.bottone("Annulla", "piatto", Vector2(110, 42))
@@ -106,7 +106,7 @@ func _disegna() -> void:
 	_stato.text = ""
 	_indietro.disabled = _passo == 0
 	_avanti.disabled = false
-	_avanti.text = "Salva investigatore" if _passo == PASSI.size() - 1 else "Avanti"
+	_avanti.text = "Salva personaggio" if _passo == PASSI.size() - 1 else "Avanti"
 	_avanti.custom_minimum_size = Vector2(200 if _passo == PASSI.size() - 1 else 160, 48)
 	match PASSI[_passo][0]:
 		"caratteristiche":
@@ -711,4 +711,4 @@ func _riepilogo() -> void:
 	adatta.call_deferred()
 	var mancano: Array = c.mancanze()
 	_avanti.disabled = not mancano.is_empty()
-	_stato.text = " ".join(mancano) if not mancano.is_empty() else "Tutto pronto: salva l'investigatore."
+	_stato.text = " ".join(mancano) if not mancano.is_empty() else "Tutto pronto: salva il personaggio."

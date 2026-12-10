@@ -4,6 +4,8 @@ config_version=5
 [application]
 
 config/name="GURPS"
+config/icon="res://icon.png"
+boot_splash/bg_color=Color(0.055, 0.078, 0.106, 1)
 config/description="Gioco di ruolo con Custode digitale. Motore delle regole a d100."
 run/main_scene="res://interfaccia/principale.tscn"
 config/features=PackedStringArray("4.7")
