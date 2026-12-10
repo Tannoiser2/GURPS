@@ -419,6 +419,9 @@ func _ascolta_file() -> void:
 			if not p.valido():
 				scartati.append("%s (%s)" % [f["nome"], p.errore])
 				continue
+			if p.sistema() != Rete.SISTEMA:
+				scartati.append("%s (e' un modulo per %s: va caricato nell'altro gioco)" % [f["nome"], "GURPS" if p.sistema() == "gurps_4e" else "Il Richiamo di Cthulhu"])
+				continue
 			var problemi: Array = Partita.controlla(p.avventura)
 			_messaggio.text = "Caricamento di %s" % p.titolo()
 			var id: String = await rete.salva_modulo(f["dati"], p.scheda())

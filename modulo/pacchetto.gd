@@ -185,9 +185,16 @@ func miniatura(larghezza: int = 150) -> String:
 	return Marshalls.raw_to_base64(im.save_jpg_to_buffer(0.8))
 
 
+## Il sistema di regole: dalla scheda o dall'avventura; i moduli vecchi,
+## senza indicazione, sono di Cthulhu.
+func sistema() -> String:
+	return str(manifesto.get("sistema", avventura.get("ambientazione", "cthulhu_7e")))
+
+
 ## Scheda per l'elenco della biblioteca: piccola, senza i file.
 func scheda() -> Dictionary:
 	var s: Dictionary = manifesto.duplicate()
+	s["sistema"] = sistema()
 	s["miniatura"] = miniatura()
 	s["luoghi"] = avventura.get("luoghi", {}).size()
 	s["indizi"] = avventura.get("indizi", {}).size()

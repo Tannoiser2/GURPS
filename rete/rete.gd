@@ -353,6 +353,9 @@ func apri_stanza(avventura: Dictionary, mappe: Dictionary, documenti: Dictionary
 	return codice
 
 
+## Il sistema dei moduli che questo gioco mostra e accetta.
+const SISTEMA := "gurps_4e"
+
 # --- Biblioteca dei moduli: solo il Custode la legge e la scrive ----------
 
 ## Schede dei moduli, per id. Piccole: niente file, solo la miniatura.
@@ -363,7 +366,13 @@ func elenco_biblioteca() -> Dictionary:
 	if r["codice"] != 200:
 		ultimo_errore = "La biblioteca non risponde (%d)." % r["codice"]
 		return {}
-	return r["dati"] if typeof(r["dati"]) == TYPE_DICTIONARY else {}
+	var tutte: Dictionary = r["dati"] if typeof(r["dati"]) == TYPE_DICTIONARY else {}
+	# La biblioteca e' condivisa fra Cthulhu e GURPS: qui solo i moduli di questo gioco.
+	var mie: Dictionary = {}
+	for id in tutte:
+		if typeof(tutte[id]) == TYPE_DICTIONARY and str(tutte[id].get("sistema", "cthulhu_7e")) == SISTEMA:
+			mie[id] = tutte[id]
+	return mie
 
 
 func carica_modulo(id: String) -> PackedByteArray:
