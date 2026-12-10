@@ -22,11 +22,16 @@ Le regole del Richiamo di Cthulhu (d100) vanno sostituite con quelle di GURPS
 5. [~] Personaggio (`regole/gurps/personaggio.gd`): attributi, secondarie,
        abilita' a punti con predefiniti, danno base, costo in punti.
        Da fare: schermata di creazione, crescita
-5b. [ ] Collegare le regole GURPS a partita, scontro e interfaccia
-       (oggi il motore usa ancora quelle del Richiamo)
+5b. [~] Motore collegato a GURPS: l'ambientazione sceglie il sistema delle
+       prove (3d6), la scheda (ST/DX/IQ/HT, PF, PA, Vol, Per, abilita' a
+       livelli con predefiniti), i Tiri di Paura al posto della Sanita', i
+       danni con ferite gravi, svenimento e morte. Da fare: scontri e
+       inseguimenti, creazione del personaggio, crescita a punti, schermate
 6. [ ] Interfaccia: abilita' e probabilita' in 3d6 al posto delle percentuali
-7. [~] Ambientazione `gurps_4e` (103 abilita' con attributo, difficolta' e
-       predefinito); `cthulhu_7e` resta finche' il motore non e' collegato
+7. [x] Ambientazione `gurps_4e`: 116 abilita' (attributo, difficolta',
+       predefinito), 102 vantaggi e svantaggi da GURPS-legacy con i loro
+       effetti; e' quella che il gioco carica. `cthulhu_7e` resta per le
+       prove del motore
 8. [ ] Pubblicazione su Pages (il flusso e' sospeso:
        `.github/workflows/pages.yml.sospeso`)
 

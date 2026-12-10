@@ -12,7 +12,13 @@ static func carica(percorso: String) -> Ambientazione:
 	var letto: Variant = JSON.parse_string(testo)
 	if typeof(letto) == TYPE_DICTIONARY:
 		a.dati = letto
+	# Il sistema di regole vale per tutte le prove della partita.
+	Prove.sistema = str(a.dati.get("sistema", "d100"))
 	return a
+
+
+func gurps() -> bool:
+	return str(dati.get("sistema", "d100")) == "gurps"
 
 
 func regola(nome: String, predefinito: Variant = false) -> Variant:

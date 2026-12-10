@@ -196,6 +196,42 @@ func stanze_svelate(id_mappa: String) -> Array:
 	return avventura.get("mappe", {}).get(id_mappa, {}).get("stanze", []).filter(func(n): return svelata(n))
 
 
+## GURPS: il Tiro di Paura al posto della Sanita'. Chi ha gia' visto
+## la stessa cosa oggi non tira di nuovo.
+func _paura_gurps(bersaglio: Investigatore, formula: String, fonte: String) -> void:
+	if not fonte.is_empty():
+		var visti: Dictionary = abituati.get(bersaglio.nome, {})
+		if visti.has(fonte):
+			_scrivi("narrazione", "%s l'ha già visto: non lo scuote più come la prima volta." % bersaglio.nome, {"chi": bersaglio.nome})
+			return
+		visti[fonte] = 1
+		abituati[bersaglio.nome] = visti
+	var p: Dictionary = GurpsPaura.tiro(dadi, bersaglio, formula)
+	_scrivi("sanita", "Tiro di Paura di %s: %d su %d%s, %s" % [bersaglio.nome, p["tiro"], p["volonta"] + p["modificatore"],
+		"" if p["modificatore"] == 0 else " (Volontà %d, %d)" % [p["volonta"], p["modificatore"]], p["esito"]], {"chi": bersaglio.nome, "esito": p})
+	if int(p["pa"]) > 0:
+		bersaglio.pm = maxi(bersaglio.pm - int(p["pa"]), 0)
+	if p["svenuto"]:
+		# Svenuto di paura: perde i minuti, poi rinviene da solo.
+		impegna([bersaglio], int(p["minuti"]))
+	if p["tic"]:
+		bersaglio.manie.append("Tic nervoso dopo un grande spavento")
+
+
+## Gli effetti di una ferita GURPS, in parole.
+func _eventi_ferita(eventi: Array) -> String:
+	var parole: Array = []
+	for e in eventi:
+		match e:
+			"ferita_grave": parole.append("ferita grave")
+			"stordito": parole.append("stordito")
+			"a_terra": parole.append("a terra")
+			"svenuto": parole.append("sviene")
+			"tiro_morte_superato": parole.append("sopravvive per un soffio")
+			"morto": parole.append("muore")
+	return "" if parole.is_empty() else ": " + ", ".join(parole)
+
+
 ## Un luogo mai visitato che sta su una mappa di interni con le uscite
 ## anonime: chi gioca non deve sapere che cosa c'e', solo dove porta.
 func anonimo(id_luogo: String) -> bool:
@@ -1318,30 +1354,39 @@ func applica(effetti: Array, inv: Investigatore = null) -> void:
 						var tipi: Array = avventura.get("scontri", {}).get(str(altro["scontro"]), {}).get("creature", []).map(func(c): return str(c.get("tipo", "")))
 						tipi.sort()
 						fonte = "scontro:" + ",".join(tipi)
-			for bersaglio in _bersagli(e.get("chi", "presenti"), inv):
-				var formula: String = e["sanita"]
-				# Perdita diversa per un investigatore specifico (per professione).
-				var speciali: Dictionary = e.get("sanita_per", {})
-				if speciali.has(bersaglio.professione):
-					formula = speciali[bersaglio.professione]
-				var gia_pazzo: bool = bersaglio.pazzo()
-				# Abituarsi all'orrore: per la stessa fonte, in un giorno, non si
-				# perde piu' del massimo che quella vista puo' togliere.
-				var tetto: int = -1
-				if not fonte.is_empty():
-					var gia: int = int(abituati.get(bersaglio.nome, {}).get(fonte, 0))
-					var parti: PackedStringArray = formula.split("/")
-					tetto = maxi(Dadi.massimo(parti[parti.size() - 1]) - gia, 0)
-				var s: Dictionary = Sanita.tiro(dadi, bersaglio, formula, ambientazione, tetto)
-				if not fonte.is_empty():
-					var conto: Dictionary = abituati.get(bersaglio.nome, {})
-					conto[fonte] = int(conto.get(fonte, 0)) + int(s["perdita"])
-					abituati[bersaglio.nome] = conto
-					if tetto == 0:
-						_scrivi("narrazione", "%s l'ha già visto: non lo scuote più come la prima volta." % bersaglio.nome, {"chi": bersaglio.nome})
-				_scrivi("sanita", "Tiro Sanità di %s: %d su %d, perde %d" % [bersaglio.nome, s["tiro"], s["san_prima"], s["perdita"]], {"chi": bersaglio.nome, "esito": s})
-				_dopo_sanita(bersaglio, s, gia_pazzo, bool(e.get("miti", false)))
-		if e.has("danno"):
+			if Prove.gurps():
+				for bersaglio in _bersagli(e.get("chi", "presenti"), inv):
+					_paura_gurps(bersaglio, str(e.get("sanita_per", {}).get(bersaglio.professione, e["sanita"])), fonte)
+			else:
+				for bersaglio in _bersagli(e.get("chi", "presenti"), inv):
+					var formula: String = e["sanita"]
+					# Perdita diversa per un investigatore specifico (per professione).
+					var speciali: Dictionary = e.get("sanita_per", {})
+					if speciali.has(bersaglio.professione):
+						formula = speciali[bersaglio.professione]
+					var gia_pazzo: bool = bersaglio.pazzo()
+					# Abituarsi all'orrore: per la stessa fonte, in un giorno, non si
+					# perde piu' del massimo che quella vista puo' togliere.
+					var tetto: int = -1
+					if not fonte.is_empty():
+						var gia: int = int(abituati.get(bersaglio.nome, {}).get(fonte, 0))
+						var parti: PackedStringArray = formula.split("/")
+						tetto = maxi(Dadi.massimo(parti[parti.size() - 1]) - gia, 0)
+					var s: Dictionary = Sanita.tiro(dadi, bersaglio, formula, ambientazione, tetto)
+					if not fonte.is_empty():
+						var conto: Dictionary = abituati.get(bersaglio.nome, {})
+						conto[fonte] = int(conto.get(fonte, 0)) + int(s["perdita"])
+						abituati[bersaglio.nome] = conto
+						if tetto == 0:
+							_scrivi("narrazione", "%s l'ha già visto: non lo scuote più come la prima volta." % bersaglio.nome, {"chi": bersaglio.nome})
+					_scrivi("sanita", "Tiro Sanità di %s: %d su %d, perde %d" % [bersaglio.nome, s["tiro"], s["san_prima"], s["perdita"]], {"chi": bersaglio.nome, "esito": s})
+					_dopo_sanita(bersaglio, s, gia_pazzo, bool(e.get("miti", false)))
+		if e.has("danno") and Prove.gurps():
+			for bersaglio in _bersagli(e.get("chi", "attivo"), inv):
+				var punti: int = dadi.tira(e["danno"])["totale"]
+				var eventi: Array = GurpsCombattimento.ferisci(dadi, bersaglio, punti)
+				_scrivi("danno", "%s subisce %d danni%s" % [bersaglio.nome, punti, _eventi_ferita(eventi)], {"chi": bersaglio.nome, "esito": {"danno": punti, "eventi": eventi}})
+		elif e.has("danno"):
 			for bersaglio in _bersagli(e.get("chi", "attivo"), inv):
 				var punti: int = dadi.tira(e["danno"])["totale"]
 				var ferite: Dictionary = Combattimento.applica_danno(dadi, bersaglio, punti)

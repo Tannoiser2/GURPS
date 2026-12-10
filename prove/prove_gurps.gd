@@ -14,6 +14,49 @@ func esegui() -> void:
 	_tiri()
 	_personaggio()
 	_combattimento()
+	_motore()
+	# Le altre prove sono del Richiamo (d100).
+	Prove.sistema = "d100"
+
+
+## Il motore con l'ambientazione GURPS: prove, schede, paura, danni.
+func _motore() -> void:
+	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/gurps_4e.json")
+	uguale(Prove.sistema, "gurps", "l'ambientazione GURPS cambia il sistema delle prove")
+	var inv: Investigatore = Investigatore.crea({"nome": "Ada", "caratteristiche": {"ST": 11, "DX": 12, "IQ": 13, "HT": 10},
+		"abilita": {"Ricerca": 15}}, amb)
+	uguale([inv.pf_max, inv.pm_max, inv.movimento, inv.schivata(), inv.car("Vol")], [11, 10, 5, 8, 13], "scheda GURPS: PF, PA, Movimento, Schivata, Volonta'")
+	uguale([inv.valore("Ricerca"), inv.valore("Furtività"), inv.valore("Medicina"), inv.valore("DX")], [15, 7, 0, 12], "livelli: segnato, predefinito, senza predefinito, attributo")
+	var d := Dadi.new(4)
+	d.prepara([4, 4, 4])
+	var r: Dictionary = Prove.tiro_abilita(d, 15)
+	uguale([r["tiro"], r["soglia"], r["riuscito"], r["livello"]], [12, 15, true, Prove.NORMALE], "prova 3d6: 12 su 15")
+	d.prepara([2, 2, 3])
+	r = Prove.tiro_abilita(d, 15, Prove.ARDUO)
+	uguale([r["soglia"], r["riuscito"], r["livello"]], [11, true, Prove.NORMALE], "Arduo in GURPS e' -4")
+	d.prepara([3, 2, 2])
+	uguale(Prove.tiro_abilita(d, 15)["livello"], Prove.ARDUO, "margine 5 o piu': successo netto")
+	d.prepara([6, 6, 5])
+	r = Prove.tiro_abilita(d, 15)
+	uguale([r["livello"], Prove.forzabile(r), r["fortuna_necessaria"]], [Prove.DISASTRO, false, 0], "17 con 15: fallimento critico, niente tiro forzato ne' Fortuna")
+	uguale(snappedf(Prove.probabilita(10), 0.01), 0.5, "probabilita' GURPS")
+	d.prepara([3, 3, 3, 6, 6, 6])
+	var c: Dictionary = Prove.contrastato(d, 12, 12)
+	uguale(c["vincitore"], "a", "confronto rapido")
+	# Paura e danni nel motore.
+	var av: Dictionary = prove._avventura()
+	var p: Partita = Partita.nuova(av, amb, [inv], Dadi.new(9))
+	p.scontro_richiesto = ""
+	p.dadi.prepara([6, 6, 6, 6, 6, 6])
+	p.applica([{"sanita": "1D6/1D20", "chi": "tutti"}], inv)
+	var ultimo: Dictionary = p.diario.filter(func(v): return v["tipo"] == "sanita").back()
+	uguale([ultimo["testo"].begins_with("Tiro di Paura di Ada: 18 su 9"), int(inv.san)], [true, 0], "il Tiro di Paura al posto della Sanita' (Volonta' 13 al massimo, -4)")
+	p.dadi.prepara([5])
+	p.applica([{"danno": "1D6", "chi": "tutti"}], inv)
+	uguale(inv.pf, 6, "i danni dell'avventura con le regole GURPS")
+	p.dadi.prepara([6, 5, 4, 3, 3, 3, 3])
+	p.applica([{"danno": "1D6+4", "chi": "tutti"}], inv)
+	uguale([inv.pf, inv.stordito, inv.a_terra], [-4, true, true], "ferita grave fallita: stordito e a terra")
 
 
 func _tiri() -> void:

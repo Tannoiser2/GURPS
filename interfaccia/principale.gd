@@ -128,7 +128,7 @@ var _da_inviare: Dictionary = {}
 
 
 func _ready() -> void:
-	amb = Ambientazione.carica("res://ambientazioni/cthulhu_7e.json")
+	amb = Ambientazione.carica("res://ambientazioni/gurps_4e.json")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	theme = Stile.tema()
 	# Fondo: legno scuro e un ventaglio art deco appena accennato.

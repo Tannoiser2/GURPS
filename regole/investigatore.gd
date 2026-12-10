@@ -68,6 +68,14 @@ var risposte_round: int = 0
 var in_copertura: bool = false
 var salta_prossimo_attacco: bool = false
 var _base: Dictionary = {}
+## GURPS: le abilita' sono livelli (11, 14...), le caratteristiche ST, DX,
+## IQ, HT (piu' Vol e Per). PF = ST, PA (fatica) nei campi pm, Fortuna 10.
+var gurps: bool = false
+## GURPS: punti spesi nelle abilita' (per la crescita), e shock del turno.
+var punti_abilita: Dictionary = {}
+var shock: int = 0
+var stordito: bool = false
+var a_terra: bool = false
 
 
 ## Crea una scheda. "dati" contiene nome, caratteristiche, abilita' e,
@@ -79,7 +87,11 @@ static func crea(dati: Dictionary, ambientazione: Ambientazione = null) -> Inves
 	inv.caratteristiche = dati.get("caratteristiche", {}).duplicate()
 	if ambientazione != null:
 		inv._base = ambientazione.abilita_base()
+		inv.gurps = ambientazione.gurps()
 	inv.abilita = dati.get("abilita", {}).duplicate()
+	if inv.gurps:
+		_crea_gurps(inv, dati)
+		return inv
 	var cos: int = inv.car("COS")
 	var tag: int = inv.car("TAG")
 	var pot: int = inv.car("POT")
@@ -117,6 +129,46 @@ static func crea(dati: Dictionary, ambientazione: Ambientazione = null) -> Inves
 	inv.ritratto = str(dati.get("ritratto", ""))
 	inv.pedina = str(dati.get("pedina", ""))
 	return inv
+
+
+## La scheda GURPS: attributi, secondarie (B15-B17), abilita' a livelli.
+static func _crea_gurps(inv: Investigatore, dati: Dictionary) -> void:
+	for a in ["ST", "DX", "IQ", "HT"]:
+		inv.caratteristiche[a] = int(inv.caratteristiche.get(a, 10))
+	var extra: Dictionary = dati.get("extra", {})
+	inv.caratteristiche["Vol"] = int(inv.caratteristiche.get("Vol", inv.car("IQ") + int(extra.get("Vol", 0))))
+	inv.caratteristiche["Per"] = int(inv.caratteristiche.get("Per", inv.car("IQ") + int(extra.get("Per", 0))))
+	inv.pf_max = int(dati.get("pf_max", inv.car("ST") + int(extra.get("PF", 0))))
+	inv.pf = int(dati.get("pf", inv.pf_max))
+	inv.pm_max = int(dati.get("pa_max", inv.car("HT") + int(extra.get("PA", 0))))
+	inv.pm = int(dati.get("pa", inv.pm_max))
+	inv.movimento = int(dati.get("movimento", int(floor((inv.car("HT") + inv.car("DX")) / 4.0)) + int(extra.get("Movimento", 0))))
+	inv.fortuna = int(dati.get("fortuna", 10))
+	# Senza Sanita': la Volonta' regge i Tiri di Paura.
+	inv.san_iniziale = int(dati.get("san", 0))
+	inv.san = inv.san_iniziale
+	inv.armatura = int(dati.get("rd", dati.get("armatura", 0)))
+	inv.punti_abilita = dati.get("punti_abilita", {}).duplicate()
+	inv.oggetti = dati.get("oggetti", []).duplicate()
+	inv.trascorsi = dati.get("trascorsi", {}).duplicate(true)
+	inv.denaro = dati.get("denaro", {}).duplicate(true)
+	inv.incantesimi = dati.get("incantesimi", []).duplicate()
+	inv.creato = bool(dati.get("creato", false))
+	inv.id = str(dati.get("id", ""))
+	inv.archivio = str(dati.get("archivio", ""))
+	inv.campagne = dati.get("campagne", {}).duplicate(true)
+	inv.foto = str(dati.get("foto", ""))
+	inv.ritratto = str(dati.get("ritratto", ""))
+	inv.pedina = str(dati.get("pedina", ""))
+	inv.eta = int(dati.get("eta", 0))
+	var tratti: Dictionary = dati.get("speciali", {})
+	if tratti.get("non_sviene", false):
+		inv.set_meta("non_sviene", true)
+
+
+## GURPS: schivata = Velocita' di base (arrotondata in basso) + 3.
+func schivata() -> int:
+	return int(floor((car("HT") + car("DX")) / 4.0)) + 3
 
 
 ## Tabella Bonus al Danno e Struttura, da FOR + TAG.
@@ -170,6 +222,12 @@ func valore(nome_abilita: String) -> int:
 func _valore_base(nome_abilita: String) -> int:
 	if _base.has(nome_abilita):
 		var b: Variant = _base[nome_abilita]
+		if typeof(b) == TYPE_DICTIONARY:
+			# GURPS: predefinito, attributo -4 (Facile), -5 (Media), -6 (Difficile).
+			var diff: String = str(b.get("difficolta", "M"))
+			if not b.get("predefinito", true) or not GurpsPersonaggio.PREDEFINITO.has(diff):
+				return 0
+			return car(str(b.get("attributo", "IQ"))) - int(GurpsPersonaggio.PREDEFINITO[diff])
 		if typeof(b) == TYPE_STRING:
 			if b == "DES/2":
 				return car("DES") / 2
@@ -193,7 +251,7 @@ func spunta(nome_abilita: String) -> void:
 
 
 func puo_agire() -> bool:
-	return not (svenuto or morente or morto or bloccato_da_episodio())
+	return not (svenuto or morente or morto or stordito or bloccato_da_episodio())
 
 
 ## Svenimento e isteria tolgono il controllo per tutto l'episodio.
@@ -237,6 +295,7 @@ func in_dizionario() -> Dictionary:
 		"follia_fino": follia_fino, "episodi_miti": episodi_miti, "calma_fino": calma_fino, "cure": cure,
 		"incantesimi": incantesimi, "incantesimi_provati": incantesimi_provati, "credente": credente, "letture": letture,
 		"creato": creato, "id": id, "archivio": archivio, "campagne": campagne, "foto": foto, "ritratto": ritratto, "pedina": pedina,
+		"pa": pm, "pa_max": pm_max, "punti_abilita": punti_abilita, "shock": shock, "stordito": stordito, "a_terra": a_terra,
 	}
 
 
@@ -248,6 +307,11 @@ static func da_dizionario(d: Dictionary, ambientazione: Ambientazione = null) ->
 	for chiave in ["ferita_grave", "svenuto", "morente", "morto", "follia_temporanea", "follia_indefinita", "follia_permanente"]:
 		if d.has(chiave):
 			inv.set(chiave, bool(d[chiave]))
+	for chiave in ["stordito", "a_terra"]:
+		if d.has(chiave):
+			inv.set(chiave, bool(d[chiave]))
+	if d.has("shock"):
+		inv.shock = int(d["shock"])
 	for chiave in ["episodio", "fobie", "manie", "spunte", "cure", "incantesimi_provati", "letture"]:
 		if d.has(chiave):
 			inv.set(chiave, d[chiave])

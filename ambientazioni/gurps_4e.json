@@ -528,6 +528,71 @@
    "attributo": "Per",
    "difficolta": "M",
    "predefinito": true
+  },
+  "Criminologia": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Economia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Filosofia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Ingegneria": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Linguistica": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Politica": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Sopravvivenza urbana": {
+   "attributo": "Per",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Esibizione": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Geografia": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Conoscenza dei luoghi": {
+   "attributo": "IQ",
+   "difficolta": "F",
+   "predefinito": true
+  },
+  "Analisi d'intelligence": {
+   "attributo": "IQ",
+   "difficolta": "D",
+   "predefinito": true
+  },
+  "Elettronica (Comunicazioni)": {
+   "attributo": "IQ",
+   "difficolta": "M",
+   "predefinito": true
+  },
+  "Galateo militare": {
+   "attributo": "IQ",
+   "difficolta": "F",
+   "predefinito": true
   }
  },
  "difficolta": {
@@ -547,5 +612,1077 @@
   "eroico": 150,
   "leggendario": 250
  },
- "limite_svantaggi": -50
+ "limite_svantaggi": -50,
+ "vantaggi": {
+  "Carisma": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "+2 ai tiri di reazione NPC, +2 alle skill sociali chiave",
+   "bonus_abilita": {
+    "Diplomazia": 2,
+    "Psicologia": 2,
+    "Leadership": 2,
+    "Esibizione": 1,
+    "Savoir-faire": 1,
+    "Parlare in pubblico": 2
+   },
+   "reazione": 2
+  },
+  "Riflessi da Combattimento": {
+   "tipo": "vantaggio",
+   "punti": 15,
+   "note": "+1 a schivata/parata/blocco, +2 iniziativa, mai colto di sorpresa",
+   "altro": {
+    "initiative_bonus": 2
+   }
+  },
+  "Duro da Uccidere": {
+   "tipo": "vantaggio",
+   "punti": 2,
+   "note": "Soglia morte raddoppiata: muore solo sotto −2×PF",
+   "soglia_morte": 2.0,
+   "altro": {
+    "per_level": true,
+    "death_check_bonus": 1
+   }
+  },
+  "Sensi Acuti": {
+   "tipo": "vantaggio",
+   "punti": 2,
+   "note": "+2 a Percezione, osservare e seguire tracce",
+   "bonus_abilita": {
+    "Osservazione": 2,
+    "Criminologia": 1,
+    "Pedinare": 1,
+    "Seguire tracce": 1
+   }
+  },
+  "Forza Aumentata": {
+   "tipo": "vantaggio",
+   "punti": 10,
+   "note": "+1 FO effettiva per i tiri fisici",
+   "bonus_abilita": {
+    "Rissa": 1,
+    "Lotta": 1,
+    "Scassinare": 2,
+    "Lanciare": 1
+   },
+   "altro": {
+    "stat_bonus": {
+     "forza": 1
+    }
+   }
+  },
+  "Alta Tecnologia": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "+2 a tecnologia e ingegneria con strumenti avanzati",
+   "bonus_abilita": {
+    "Ingegneria": 2,
+    "Elettronica": 1,
+    "Informatica": 1
+   }
+  },
+  "Ambidestrezza": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "Nessuna penalità per la mano non dominante in combattimento",
+   "bonus_abilita": {
+    "Rissa": 1,
+    "Gioco di mano": 1,
+    "Lotta": 1
+   }
+  },
+  "Agilità del Gatto": {
+   "tipo": "vantaggio",
+   "punti": 10,
+   "note": "Sottrae 5 metri dalle cadute; con tiro DE dimezza i danni da caduta.",
+   "bonus_abilita": {
+    "Acrobazia": 2,
+    "Saltare": 1
+   },
+   "altro": {
+    "fall_reduction_m": 5
+   }
+  },
+  "Bilanciamento Perfetto": {
+   "tipo": "vantaggio",
+   "punti": 15,
+   "note": "+6 per restare in piedi su superfici difficili; +1 Acrobazia e Arrampicarsi.",
+   "bonus_abilita": {
+    "Acrobazia": 6,
+    "Arrampicarsi": 1
+   },
+   "altro": {
+    "balance_bonus": 6,
+    "knockdown_bonus": 4
+   }
+  },
+  "Difesa Migliorata (Blocco)": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "+1 ai tentativi di bloccare con Scudo.",
+   "altro": {
+    "block_bonus": 1
+   }
+  },
+  "Difesa Migliorata (Schivata)": {
+   "tipo": "vantaggio",
+   "punti": 15,
+   "note": "+1 al valore di Schivata."
+  },
+  "Difesa Migliorata (Parata)": {
+   "tipo": "vantaggio",
+   "punti": 10,
+   "note": "+1 ai tentativi di parata.",
+   "altro": {
+    "parry_bonus": 1
+   }
+  },
+  "Bellezza": {
+   "tipo": "vantaggio",
+   "punti": 4,
+   "note": "+1 ai tiri di reazione, +1 skill sociali con chi è attratto",
+   "bonus_abilita": {
+    "Diplomazia": 1,
+    "Seduzione": 2,
+    "Esibizione": 1
+   }
+  },
+  "Empatia": {
+   "tipo": "vantaggio",
+   "punti": 15,
+   "note": "+3 a Psicologia, percepisce emozioni e bugie istintivamente",
+   "bonus_abilita": {
+    "Psicologia": 3,
+    "Diplomazia": 1
+   }
+  },
+  "Empatia con gli Animali": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "Capisce lo stato emotivo degli animali e può usare abilità di Influenza su di loro.",
+   "bonus_abilita": {
+    "Psicologia": 2,
+    "Diplomazia": 1,
+    "Cavalcare": 1
+   }
+  },
+  "Flessuoso": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "+3 ad Arrampicarsi e per liberarsi da legacci; ignora fino a -3 in spazi stretti.",
+   "bonus_abilita": {
+    "Arrampicarsi": 3,
+    "Acrobazia": 1,
+    "Meccanica": 1,
+    "Demolizioni": 1
+   },
+   "altro": {
+    "tight_space_penalty_ignore": 3
+   }
+  },
+  "Snodato": {
+   "tipo": "vantaggio",
+   "punti": 15,
+   "note": "+5 ad Arrampicarsi e per liberarsi; ignora fino a -5 in spazi stretti.",
+   "bonus_abilita": {
+    "Arrampicarsi": 5,
+    "Acrobazia": 2,
+    "Meccanica": 2,
+    "Demolizioni": 2
+   },
+   "altro": {
+    "tight_space_penalty_ignore": 5
+   }
+  },
+  "Memoria Fotografica": {
+   "tipo": "vantaggio",
+   "punti": 10,
+   "note": "Ricorda tutto ciò che ha visto con precisione fotografica",
+   "bonus_abilita": {
+    "Criminologia": 2,
+    "Criptografia": 2,
+    "Storia": 2,
+    "Linguistica": 1
+   }
+  },
+  "Coraggio": {
+   "tipo": "vantaggio",
+   "punti": 10,
+   "note": "+2 ai tiri di Volontà contro paura e stress",
+   "altro": {
+    "will_bonus": 2
+   }
+  },
+  "Intrepido": {
+   "tipo": "vantaggio",
+   "punti": 2,
+   "note": "+1/livello a Volontà contro paura, Intimidire e poteri che inducono paura.",
+   "altro": {
+    "per_level": true,
+    "will_bonus": 1,
+    "fear_bonus": 1,
+    "resist_intimidation_bonus": 1
+   }
+  },
+  "Elevata Soglia del Dolore": {
+   "tipo": "vantaggio",
+   "punti": 10,
+   "note": "Non subisce penalità da shock; +3 a SA per evitare stordimento/atterramento e resistere al dolore.",
+   "altro": {
+    "no_shock": true,
+    "knockdown_bonus": 3,
+    "torture_resistance_bonus": 3
+   }
+  },
+  "Sangue Freddo": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "Nessuna penalità da shock nei tiri di mira; +1 a tattica sotto pressione",
+   "bonus_abilita": {
+    "Armi da fuoco (Pistola)": 1,
+    "Tattica": 1,
+    "Analisi d'intelligence": 1
+   }
+  },
+  "Istinto di Sopravvivenza": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "+2 Sopravvivenza, adatto a qualsiasi ambiente",
+   "bonus_abilita": {
+    "Sopravvivenza": 2,
+    "Seguire tracce": 1,
+    "Sopravvivenza urbana": 1
+   }
+  },
+  "Fortuna": {
+   "tipo": "vantaggio",
+   "punti": 15,
+   "note": "Una volta per ora di gioco può ritirare una valutazione negativa due volte e tenere il migliore.",
+   "altro": {
+    "luck_rerolls": 1
+   }
+  },
+  "Fortuna Straordinaria": {
+   "tipo": "vantaggio",
+   "punti": 30,
+   "note": "Come Fortuna, ma utilizzabile ogni 30 minuti di gioco.",
+   "altro": {
+    "luck_rerolls": 1,
+    "luck_cooldown_minutes": 30
+   }
+  },
+  "Fortuna Smodata": {
+   "tipo": "vantaggio",
+   "punti": 60,
+   "note": "Come Fortuna, ma utilizzabile ogni 10 minuti di gioco.",
+   "altro": {
+    "luck_rerolls": 1,
+    "luck_cooldown_minutes": 10
+   }
+  },
+  "Spericolato": {
+   "tipo": "vantaggio",
+   "punti": 15,
+   "note": "+1 alle abilità quando corre rischi non necessari; può ritirare fallimenti critici in tali azioni.",
+   "altro": {
+    "reckless_bonus": 1,
+    "reckless_crit_fail_reroll": true
+   }
+  },
+  "Contatti": {
+   "tipo": "vantaggio",
+   "punti": 3,
+   "note": "Rete di informatori/alleati; +1 ai tiri di reazione con il gruppo di riferimento",
+   "bonus_abilita": {
+    "Criminologia": 1,
+    "Elettronica (Comunicazioni)": 1
+   }
+  },
+  "Status Sociale": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "+5 pt per ogni livello di status; +1 reazione in contesti sociali appropriati",
+   "bonus_abilita": {
+    "Savoir-faire": 2,
+    "Leadership": 1,
+    "Diplomazia": 1,
+    "Economia": 1,
+    "Politica": 1
+   }
+  },
+  "Ricchezza": {
+   "tipo": "vantaggio",
+   "punti": 10,
+   "note": "Risorse finanziarie significative; sblocca opzioni costose",
+   "bonus_abilita": {
+    "Economia": 2
+   }
+  },
+  "Talento": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "+1 a un gruppo di skill tematicamente correlate per livello"
+  },
+  "Talento (Artificiere)": {
+   "tipo": "vantaggio",
+   "punti": 10,
+   "note": "+1/livello alle abilità tecniche e di costruzione/riparazione.",
+   "bonus_abilita": {
+    "Ingegneria": 1,
+    "Meccanica": 1,
+    "Elettronica": 1,
+    "Informatica": 1
+   },
+   "altro": {
+    "per_level": true,
+    "max_level": 4
+   }
+  },
+  "Talento (Sopravvivenza)": {
+   "tipo": "vantaggio",
+   "punti": 10,
+   "note": "+1/livello alle abilità di esplorazione, sopravvivenza e caccia.",
+   "bonus_abilita": {
+    "Mimetismo": 1,
+    "Navigazione": 1,
+    "Sopravvivenza": 1,
+    "Seguire tracce": 1,
+    "Osservazione": 1
+   },
+   "altro": {
+    "per_level": true,
+    "max_level": 4
+   }
+  },
+  "Talento (Parlantina)": {
+   "tipo": "vantaggio",
+   "punti": 15,
+   "note": "+1/livello alle abilità di Influenza, Recitazione, Socializzare, Leadership e Parlare in Pubblico.",
+   "bonus_abilita": {
+    "Diplomazia": 1,
+    "Raggirare": 1,
+    "Intimidire": 1,
+    "Seduzione": 1,
+    "Recitazione": 1,
+    "Esibizione": 1,
+    "Leadership": 1,
+    "Parlare in pubblico": 1
+   },
+   "altro": {
+    "per_level": true,
+    "max_level": 4
+   }
+  },
+  "Talento Linguistico": {
+   "tipo": "vantaggio",
+   "punti": 10,
+   "note": "Apprende le lingue a un livello di comprensione superiore; bonus a Linguistica e comunicazione.",
+   "bonus_abilita": {
+    "Linguistica": 2,
+    "Elettronica (Comunicazioni)": 1
+   }
+  },
+  "Voce Bella": {
+   "tipo": "vantaggio",
+   "punti": 10,
+   "note": "+2 a intrattenere/parlare in pubblico; +1 reazione da chi la sente parlare",
+   "bonus_abilita": {
+    "Esibizione": 2,
+    "Diplomazia": 1,
+    "Parlare in pubblico": 2,
+    "Recitazione": 1
+   }
+  },
+  "Autorità": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "Potere legale o militare; gli NPC di rango inferiore obbediscono",
+   "bonus_abilita": {
+    "Leadership": 2,
+    "Intimidire": 1,
+    "Politica": 1
+   }
+  },
+  "Linguaggio Nativo Extra": {
+   "tipo": "vantaggio",
+   "punti": 3,
+   "note": "Parla fluentemente un'altra lingua come madrelingua",
+   "bonus_abilita": {
+    "Linguistica": 2,
+    "Elettronica (Comunicazioni)": 1
+   }
+  },
+  "Resistente alle Malattie": {
+   "tipo": "vantaggio",
+   "punti": 3,
+   "note": "+3 alle valutazioni di SA per resistere alle malattie.",
+   "altro": {
+    "resistance_bonus": {
+     "malattie": 3
+    }
+   }
+  },
+  "Resistente alle Malattie 8": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "+8 alle valutazioni di SA per resistere alle malattie.",
+   "altro": {
+    "resistance_bonus": {
+     "malattie": 8
+    }
+   }
+  },
+  "Resistente ai Veleni": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "+3 alle valutazioni di SA per resistere ai veleni.",
+   "altro": {
+    "resistance_bonus": {
+     "veleni": 3
+    }
+   }
+  },
+  "Udito Acuto": {
+   "tipo": "vantaggio",
+   "punti": 2,
+   "note": "+1/livello alle valutazioni sui sensi basate sull'udito.",
+   "bonus_abilita": {
+    "Osservazione": 1
+   },
+   "altro": {
+    "per_level": true,
+    "sense_bonus": {
+     "udito": 1
+    }
+   }
+  },
+  "Gusto e Odorato Acuti": {
+   "tipo": "vantaggio",
+   "punti": 2,
+   "note": "+1/livello alle valutazioni sui sensi basate su gusto e odorato.",
+   "bonus_abilita": {
+    "Osservazione": 1,
+    "Seguire tracce": 1
+   },
+   "altro": {
+    "per_level": true,
+    "sense_bonus": {
+     "gusto_odorato": 1
+    }
+   }
+  },
+  "Tatto Acuto": {
+   "tipo": "vantaggio",
+   "punti": 2,
+   "note": "+1/livello alle valutazioni sui sensi basate sul tatto.",
+   "bonus_abilita": {
+    "Osservazione": 1,
+    "Gioco di mano": 1,
+    "Scassinare": 1
+   },
+   "altro": {
+    "per_level": true,
+    "sense_bonus": {
+     "tatto": 1
+    }
+   }
+  },
+  "Vista Acuta": {
+   "tipo": "vantaggio",
+   "punti": 2,
+   "note": "+1/livello alle valutazioni sui sensi basate sulla vista.",
+   "bonus_abilita": {
+    "Osservazione": 1,
+    "Armi da fuoco (Pistola)": 1,
+    "Seguire tracce": 1
+   },
+   "altro": {
+    "per_level": true,
+    "sense_bonus": {
+     "vista": 1
+    }
+   }
+  },
+  "Visione Notturna": {
+   "tipo": "vantaggio",
+   "punti": 1,
+   "note": "Ignora -1/livello di penalità alla vista o al combattimento dovuta all'oscurità.",
+   "altro": {
+    "per_level": true,
+    "max_level": 9,
+    "night_vision": 1
+   }
+  },
+  "Viaggiatore (Tempo)": {
+   "tipo": "vantaggio",
+   "punti": 100,
+   "note": "Può viaggiare nel tempo con concentrazione, tiro IN e costo minimo 1 PFatica.",
+   "altro": {
+    "travel_power": "tempo",
+    "fp_cost": 1
+   }
+  },
+  "Viaggiatore (Dimensioni)": {
+   "tipo": "vantaggio",
+   "punti": 100,
+   "note": "Può viaggiare tra dimensioni/linee temporali con concentrazione, tiro IN e costo minimo 1 PFatica.",
+   "altro": {
+    "travel_power": "dimensioni",
+    "fp_cost": 1
+   }
+  },
+  "Animo Sanguinario": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Continua ad attaccare anche quando sarebbe saggio ritirarsi. Morale check per ogni tentativo di fuga.",
+   "bonus_schivata": -1,
+   "altro": {
+    "self_control": 12,
+    "villainous": true,
+    "morale_check": true
+   }
+  },
+  "Codardo": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "−2 a tutti i tiri quando è in pericolo fisico diretto",
+   "altro": {
+    "penalty_in_combat": -2
+   }
+  },
+  "Sospettoso": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "−2 alle skill sociali. Difficile da convincere.",
+   "bonus_abilita": {
+    "Diplomazia": 0,
+    "Psicologia": 0
+   }
+  },
+  "Avidità": {
+   "tipo": "svantaggio",
+   "punti": -15,
+   "note": "Deve fare un tiro di Volontà (−3) per resistere all'acquisizione di ricchezze",
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -3
+   }
+  },
+  "Senso del Dovere": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Non abbandona mai i compagni; −2 ai tiri contro ordini che contraddicono il gruppo"
+  },
+  "Nemico": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Un nemico attivo interferisce regolarmente con la vita del personaggio"
+  },
+  "Segreto": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Ha qualcosa da nascondere; se scoperto, conseguenze gravi"
+  },
+  "Dipendenza": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Astinenza: −1 a tutti i tiri. Deve trovare e usare la sostanza regolarmente.",
+   "altro": {
+    "penalty_in_combat": -1
+   }
+  },
+  "Fobia": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Paura intensa di un oggetto/situazione specifica; −4 Volontà quando esposto",
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -4
+   }
+  },
+  "Impulsività": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Agisce senza pensare; −2 Volontà per resistere all'impulso immediato",
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -2
+   }
+  },
+  "Arroganza": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "−1 ai tiri di reazione con chi non lo conosce; sfida il comando altrui",
+   "bonus_abilita": {
+    "Diplomazia": 0,
+    "Psicologia": 0
+   },
+   "reazione": -1
+  },
+  "Lealtà": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Non può agire contro i propri alleati anche quando sarebbe razionale farlo"
+  },
+  "Poca Autostima": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "−2 alle skill di leadership; −1 Volontà nei momenti critici",
+   "bonus_abilita": {
+    "Diplomazia": 0,
+    "Leadership": 0,
+    "Parlare in pubblico": 0
+   },
+   "altro": {
+    "will_penalty": -1
+   }
+  },
+  "Amnesia": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Non ricorda parte del proprio passato; penalità alle skill di conoscenza pregressa",
+   "bonus_abilita": {
+    "Storia": 0,
+    "Linguistica": 0
+   }
+  },
+  "Mancanza di Empatia": {
+   "tipo": "svantaggio",
+   "punti": -15,
+   "note": "Non comprende le emozioni altrui; −3 Psicologia, −2 skill sociali empatiche",
+   "bonus_abilita": {
+    "Psicologia": 0,
+    "Diplomazia": 0
+   }
+  },
+  "Curiosità Morbosa": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Deve fare un tiro Volontà (−2) per non indagare luoghi/oggetti pericolosi",
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -2
+   }
+  },
+  "Smemoratezza": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Dimentica dettagli importanti; può fallire il richiamo di informazioni critiche",
+   "bonus_abilita": {
+    "Criminologia": 0,
+    "Criptografia": 0
+   }
+  },
+  "Pessimismo": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Si aspetta sempre il peggio; −2 Leadership, penalizza il morale del gruppo",
+   "bonus_abilita": {
+    "Leadership": 0,
+    "Elettronica (Comunicazioni)": 0
+   },
+   "altro": {
+    "will_penalty": -1
+   }
+  },
+  "Vista Imperfetta": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "-6 alle valutazioni di Vista e -2 per colpire in combattimento se non corretta.",
+   "bonus_abilita": {
+    "Osservazione": 0,
+    "Armi da fuoco (Pistola)": 0,
+    "Seguire tracce": 0,
+    "Criminologia": 0
+   }
+  },
+  "Codice d'Onore (Pirata)": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Vendica gli insulti, sostiene gli amici, non attacca i compagni se non in duello leale."
+  },
+  "Codice d'Onore (Gentiluomo)": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Non infrange la parola, risponde agli insulti con scuse o duello e non cerca vantaggi sleali."
+  },
+  "Codice d'Onore (Formale)": {
+   "tipo": "svantaggio",
+   "punti": -15,
+   "note": "Segue sempre un codice formale rigido; romperlo puo richiedere riparazione estrema o sacrificio."
+  },
+  "Curiosità": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Deve resistere per non esaminare oggetti o situazioni interessanti anche quando sono pericolosi.",
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -2
+   }
+  },
+  "Gelosia": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Reagisce male a rivali piu capaci, attraenti o al centro dell'attenzione.",
+   "bonus_abilita": {
+    "Diplomazia": 0,
+    "Psicologia": 0,
+    "Elettronica (Comunicazioni)": 0
+   },
+   "reazione": -2
+  },
+  "Ghiottoneria": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Deve resistere per non indulgere in cibo o bevande desiderabili anche quando sarebbe imprudente.",
+   "altro": {
+    "self_control": 12
+   }
+  },
+  "Illusione Minore": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Crede in qualcosa di falso che influenza il comportamento; gli altri reagiscono a -1.",
+   "reazione": -1
+  },
+  "Illusione Maggiore": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Falsa convinzione che condiziona notevolmente le scelte; gli altri reagiscono a -2.",
+   "bonus_abilita": {
+    "Criminologia": 0,
+    "Psicologia": 0
+   },
+   "reazione": -2
+  },
+  "Illusione Severa": {
+   "tipo": "svantaggio",
+   "punti": -15,
+   "note": "Falsa convinzione grave che compromette l'efficienza quotidiana; gli altri reagiscono a -3.",
+   "bonus_abilita": {
+    "Criminologia": 0,
+    "Psicologia": 0,
+    "Elettronica (Comunicazioni)": 0
+   },
+   "reazione": -3
+  },
+  "Fobia (Sangue)": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Paura del sangue; quando presente subisce penalita e puo andare in panico.",
+   "bonus_abilita": {
+    "Medicina": 0,
+    "Pronto soccorso": 0,
+    "Rissa": 0
+   },
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -4
+   }
+  },
+  "Fobia (Buio)": {
+   "tipo": "svantaggio",
+   "punti": -15,
+   "note": "Paura del buio; in oscurita deve resistere o agire in panico.",
+   "bonus_abilita": {
+    "Osservazione": 0,
+    "Furtività": 0,
+    "Rissa": 0
+   },
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -4
+   }
+  },
+  "Fobia (Altezza)": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Paura delle altezze; su precipizi o luoghi elevati subisce penalita e puo bloccarsi.",
+   "bonus_abilita": {
+    "Arrampicarsi": 0,
+    "Acrobazia": 0
+   },
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -4
+   }
+  },
+  "Fobia (Ragni)": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Paura dei ragni; quando presenti richiede autocontrollo.",
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -4
+   }
+  },
+  "Intolleranza Totale": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Pregiudizio totale verso chi non appartiene al proprio gruppo; reazioni e socialita peggiorano.",
+   "bonus_abilita": {
+    "Diplomazia": 0,
+    "Psicologia": 0,
+    "Elettronica (Comunicazioni)": 0
+   },
+   "reazione": -3
+  },
+  "Intolleranza Specifica": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Pregiudizio verso un gruppo specifico; applica penalita quando quel gruppo e coinvolto.",
+   "bonus_abilita": {
+    "Diplomazia": 0,
+    "Psicologia": 0,
+    "Elettronica (Comunicazioni)": 0
+   },
+   "reazione": -2
+  },
+  "Irascibile": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "In situazioni stressanti deve resistere per non insultare, attaccare o perdere il controllo.",
+   "bonus_abilita": {
+    "Diplomazia": 0,
+    "Psicologia": 0
+   },
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -2
+   }
+  },
+  "Libidine": {
+   "tipo": "svantaggio",
+   "punti": -15,
+   "note": "Forte desiderio di avventure passionali; deve resistere quando incontra qualcuno da cui e attratto.",
+   "bonus_abilita": {
+    "Seduzione": 1,
+    "Diplomazia": 0
+   },
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -2
+   }
+  },
+  "Onestà": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Obbedisce alla legge e tende a farla rispettare; deve resistere per infrangerla.",
+   "bonus_abilita": {
+    "Raggirare": 0,
+    "Scassinare": 0,
+    "Borseggio": 0
+   },
+   "altro": {
+    "self_control": 12
+   }
+  },
+  "Ossessione Breve": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Obiettivo ossessivo a breve termine; deve resistere per cambiare linea di condotta.",
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -1
+   }
+  },
+  "Ossessione Lunga": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Obiettivo ossessivo di lungo periodo; influenza molte decisioni e priorita.",
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -2
+   }
+  },
+  "Pacifismo (Riluttante a Uccidere)": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "-4 per colpire persone con attacchi mortali; -2 se non vede il volto.",
+   "bonus_abilita": {
+    "Rissa": 0,
+    "Armi da fuoco (Pistola)": 0,
+    "Lanciare": 0
+   }
+  },
+  "Pacifismo (Incapace di Fare del Male a Innocenti)": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Usa forza letale solo contro nemici che stanno per causare danni seri.",
+   "bonus_abilita": {
+    "Rissa": 0,
+    "Armi da fuoco (Pistola)": 0,
+    "Intimidire": 0
+   }
+  },
+  "Presunzione": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Si crede piu capace di quanto sia; deve resistere per agire con cautela ragionevole.",
+   "reazione": -2,
+   "altro": {
+    "self_control": 12,
+    "will_penalty": -1
+   }
+  },
+  "Senso del Dovere (Individuo)": {
+   "tipo": "svantaggio",
+   "punti": -2,
+   "note": "Non tradisce o abbandona mai una persona specifica."
+  },
+  "Senso del Dovere (Squadra)": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Non abbandona i compagni d'avventura o la propria squadra."
+  },
+  "Senso del Dovere (Nazione)": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Si sente obbligato verso una nazione, religione o gruppo ampio."
+  },
+  "Senso del Dovere (Razza)": {
+   "tipo": "svantaggio",
+   "punti": -15,
+   "note": "Si sente obbligato verso un'intera razza o specie."
+  },
+  "Senso del Dovere (Ogni Vivente)": {
+   "tipo": "svantaggio",
+   "punti": -20,
+   "note": "Si sente obbligato verso qualsiasi essere vivente."
+  },
+  "Sfortuna": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Una volta per sessione il GM puo far andare male qualcosa nel momento peggiore, senza morte improvvisa.",
+   "altro": {
+    "unluckiness": true
+   }
+  },
+  "Sincerità": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Detesta mentire; deve resistere per omettere verita scomode o dire falsita.",
+   "bonus_abilita": {
+    "Raggirare": 0,
+    "Recitazione": 0,
+    "Diplomazia": 0
+   },
+   "altro": {
+    "self_control": 12
+   }
+  },
+  "Sordità Parziale": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "-4 alle valutazioni sull'udito e penalita quando comprendere qualcuno e importante.",
+   "bonus_abilita": {
+    "Osservazione": 0,
+    "Elettronica (Comunicazioni)": 0,
+    "Interrogare": 0
+   },
+   "altro": {
+    "hearing_penalty": -4
+   }
+  },
+  "Vista Imperfetta Non Correggibile": {
+   "tipo": "svantaggio",
+   "punti": -25,
+   "note": "-6 alle valutazioni di Vista e -2 per colpire; non correggibile al LT corrente.",
+   "bonus_abilita": {
+    "Osservazione": 0,
+    "Armi da fuoco (Pistola)": 0,
+    "Seguire tracce": 0,
+    "Criminologia": 0
+   }
+  },
+  "Voto Minore": {
+   "tipo": "svantaggio",
+   "punti": -5,
+   "note": "Giuramento con inconvenienti moderati."
+  },
+  "Voto Maggiore": {
+   "tipo": "svantaggio",
+   "punti": -10,
+   "note": "Giuramento con forti limitazioni pratiche."
+  },
+  "Voto Superiore": {
+   "tipo": "svantaggio",
+   "punti": -15,
+   "note": "Giuramento molto gravoso e vincolante."
+  }
+ },
+ "abilita_legacy": {
+  "acrobazia": "Acrobazia",
+  "analizzare": "Analisi d'intelligence",
+  "arrampicarsi": "Arrampicarsi",
+  "astronomia": "Astronomia",
+  "biologia": "Biologia",
+  "borseggiare": "Borseggio",
+  "calmare": "Psicologia",
+  "cavalcare": "Cavalcare",
+  "chimica": "Chimica",
+  "comandare": "Leadership",
+  "combattere": "Rissa",
+  "comunicare": "Elettronica (Comunicazioni)",
+  "cultura": "Storia",
+  "curare": "Pronto soccorso",
+  "decifrare": "Criptografia",
+  "demolire": "Demolizioni",
+  "economia": "Economia",
+  "elettronica": "Elettronica",
+  "equilibrio": "Acrobazia",
+  "etichetta": "Savoir-faire",
+  "filosofia": "Filosofia",
+  "fisica": "Fisica",
+  "forzare": "Scassinare",
+  "furtivita": "Furtività",
+  "guidare": "Guidare (Automobile)",
+  "infiltrarsi": "Furtività",
+  "informatica": "Informatica",
+  "ingannare": "Raggirare",
+  "ingegneria": "Ingegneria",
+  "interrogare": "Interrogare",
+  "intimidire": "Intimidire",
+  "intrattenere": "Esibizione",
+  "intuire": "Psicologia",
+  "investigare": "Criminologia",
+  "ispirare": "Leadership",
+  "lanciare": "Lanciare",
+  "legge": "Legge",
+  "linguistica": "Linguistica",
+  "lottare": "Lotta",
+  "manualita": "Gioco di mano",
+  "meccanica": "Meccanica",
+  "medicina": "Medicina",
+  "mimetizzare": "Mimetismo",
+  "mira": "Armi da fuoco (Pistola)",
+  "navigare": "Navigazione",
+  "nuotare": "Nuotare",
+  "occultismo": "Occultismo",
+  "osservare": "Osservazione",
+  "parlare_in_pubblico": "Parlare in pubblico",
+  "pedinare": "Pedinare",
+  "persuadere": "Diplomazia",
+  "politica": "Politica",
+  "proteggere": "Scudo",
+  "rapidita": "Correre",
+  "recitazione": "Recitazione",
+  "saltare": "Saltare",
+  "scassinare": "Scassinare",
+  "scienze": "Chimica",
+  "seduzione": "Seduzione",
+  "seguire_tracce": "Seguire tracce",
+  "sopravvivenza_urbana": "Sopravvivenza urbana",
+  "sopravvivere": "Sopravvivenza",
+  "storia": "Storia",
+  "strategia": "Tattica",
+  "tecnologia": "Ingegneria",
+  "teologia": "Teologia",
+  "schivare": "_schivata",
+  "resistere": "_HT",
+  "sollevare": "_ST",
+  "trasportare": "_ST"
+ }
 }

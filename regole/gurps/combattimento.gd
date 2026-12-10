@@ -129,12 +129,13 @@ static func attacca(dadi: Dadi, attaccante: GurpsPersonaggio, abilita: int, arma
 ## Applica una ferita: PF, shock, ferita grave, svenimento, morte.
 ## Restituisce gli eventi in ordine ("shock", "ferita_grave", "stordito",
 ## "a_terra", "svenuto", "tiro_morte_superato", "morto").
-static func ferisci(dadi: Dadi, p: GurpsPersonaggio, ferita: int) -> Array:
+## Vale per un GurpsPersonaggio e per un Investigatore in modalita' GURPS.
+static func ferisci(dadi: Dadi, p: Object, ferita: int) -> Array:
 	var eventi: Array = []
 	if ferita <= 0:
 		return eventi
 	var prima: int = p.pf
-	var massimo: int = p.pf_max()
+	var massimo: int = _pf_max(p)
 	p.pf -= ferita
 	# Shock (B419): -1 al prossimo turno per PF perso, massimo -4.
 	p.shock = mini(4, p.shock + ferita)
@@ -143,7 +144,7 @@ static func ferisci(dadi: Dadi, p: GurpsPersonaggio, ferita: int) -> Array:
 	# fallito, stordito e a terra; fallito di 5 o piu' (o critico), svenuto.
 	if ferita > massimo / 2:
 		eventi.append("ferita_grave")
-		var r: Dictionary = GurpsTiri.prova(dadi, p.HT)
+		var r: Dictionary = GurpsTiri.prova(dadi, _ht(p))
 		if not r["riuscito"]:
 			p.stordito = true
 			p.a_terra = true
@@ -162,7 +163,7 @@ static func ferisci(dadi: Dadi, p: GurpsPersonaggio, ferita: int) -> Array:
 	while multiplo <= 4:
 		var soglia: int = -massimo * multiplo
 		if p.pf <= soglia and prima > soglia:
-			var r: Dictionary = GurpsTiri.prova(dadi, p.HT)
+			var r: Dictionary = GurpsTiri.prova(dadi, _ht(p))
 			if r["riuscito"]:
 				eventi.append("tiro_morte_superato")
 			else:
@@ -179,11 +180,13 @@ static func ferisci(dadi: Dadi, p: GurpsPersonaggio, ferita: int) -> Array:
 
 ## A 0 PF o meno, a ogni turno: tiro su HT, -1 per ogni intero multiplo di
 ## PF sotto lo zero; se fallisce, sviene.
-static func resta_cosciente(dadi: Dadi, p: GurpsPersonaggio) -> bool:
+static func resta_cosciente(dadi: Dadi, p: Object) -> bool:
 	if p.pf > 0:
 		return true
-	var malus: int = int(floor(-p.pf / float(maxi(p.pf_max(), 1))))
-	var r: Dictionary = GurpsTiri.prova(dadi, p.HT, -malus)
+	if p.has_meta("non_sviene"):
+		return true
+	var malus: int = int(floor(-p.pf / float(maxi(_pf_max(p), 1))))
+	var r: Dictionary = GurpsTiri.prova(dadi, _ht(p), -malus)
 	if not r["riuscito"]:
 		p.svenuto = true
 		return false
@@ -191,10 +194,18 @@ static func resta_cosciente(dadi: Dadi, p: GurpsPersonaggio) -> bool:
 
 
 ## All'inizio del turno chi e' stordito tira su HT per riprendersi (B420).
-static func riprenditi(dadi: Dadi, p: GurpsPersonaggio) -> bool:
+static func riprenditi(dadi: Dadi, p: Object) -> bool:
 	if not p.stordito:
 		return true
-	if GurpsTiri.prova(dadi, p.HT)["riuscito"]:
+	if GurpsTiri.prova(dadi, _ht(p))["riuscito"]:
 		p.stordito = false
 		return true
 	return false
+
+
+static func _pf_max(p: Object) -> int:
+	return p.pf_max() if p is GurpsPersonaggio else int(p.pf_max)
+
+
+static func _ht(p: Object) -> int:
+	return p.HT if p is GurpsPersonaggio else p.car("HT")

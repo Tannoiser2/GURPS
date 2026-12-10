@@ -13,10 +13,28 @@ const NOMI := {
 	0: "Disastro", 1: "Fallimento", 2: "Successo Normale",
 	3: "Successo Arduo", 4: "Successo Estremo", 5: "Successo Critico",
 }
+const NOMI_GURPS := {
+	0: "Fallimento critico", 1: "Fallimento", 2: "Successo",
+	3: "Successo netto", 4: "Successo pieno", 5: "Successo critico",
+}
+
+## Il sistema di regole: "d100" (Il Richiamo di Cthulhu) o "gurps" (3d6
+## sotto l'abilita'). Lo decide l'ambientazione caricata (Ambientazione.carica).
+static var sistema: String = "d100"
+## GURPS: la difficolta' e' un modificatore all'abilita'; i dadi bonus e
+## penalita' valgono +2 e -2 l'uno.
+const MOD_GURPS := {NORMALE: 0, ARDUO: -4, ESTREMO: -8}
+const DADO_GURPS := 2
+
+
+static func gurps() -> bool:
+	return sistema == "gurps"
 
 
 ## Soglia da non superare per la difficolta' richiesta.
 static func soglia(valore: int, difficolta: int = NORMALE) -> int:
+	if gurps():
+		return valore + int(MOD_GURPS.get(difficolta, 0))
 	match difficolta:
 		ARDUO:
 			return valore / 2
@@ -28,6 +46,15 @@ static func soglia(valore: int, difficolta: int = NORMALE) -> int:
 ## Grado di successo di un tiro. Il disastro e' 100, oppure 96-100 quando
 ## la soglia richiesta e' sotto 50. L'1 e' sempre un successo critico.
 static func livello(tiro: int, valore: int, difficolta: int = NORMALE) -> int:
+	if gurps():
+		# 3d6 sotto l'abilita' effettiva; il margine dice quanto bene:
+		# 5 o piu' vale un successo "netto", 10 o piu' "pieno".
+		var effettiva: int = soglia(valore, difficolta)
+		var g: int = GurpsTiri.livello(tiro, effettiva)
+		if g == GurpsTiri.SUCCESSO:
+			var margine: int = effettiva - tiro
+			return ESTREMO if margine >= 10 else (ARDUO if margine >= 5 else NORMALE)
+		return {GurpsTiri.CRITICO: CRITICO, GurpsTiri.DISASTRO: DISASTRO}.get(g, FALLIMENTO)
 	if tiro == 1:
 		return CRITICO
 	if tiro == 100 or (soglia(valore, difficolta) < 50 and tiro >= 96):
@@ -42,10 +69,14 @@ static func livello(tiro: int, valore: int, difficolta: int = NORMALE) -> int:
 
 
 static func nome_livello(l: int) -> String:
-	return NOMI.get(l, "?")
+	return (NOMI_GURPS if gurps() else NOMI).get(l, "?")
 
 
 static func tiro_abilita(dadi: Dadi, valore: int, difficolta: int = NORMALE, bonus: int = 0, penalita: int = 0) -> Dictionary:
+	if gurps():
+		var tre: Array = [dadi.d(6), dadi.d(6), dadi.d(6)]
+		var effettivo: int = valore + (bonus - penalita) * DADO_GURPS
+		return _componi({"valore": tre[0] + tre[1] + tre[2], "dadi": tre}, effettivo, difficolta, bonus, penalita)
 	var lancio: Dictionary = dadi.d100(bonus, penalita)
 	return _componi(lancio, valore, difficolta, bonus, penalita)
 
@@ -53,10 +84,11 @@ static func tiro_abilita(dadi: Dadi, valore: int, difficolta: int = NORMALE, bon
 static func _componi(lancio: Dictionary, valore: int, difficolta: int, bonus: int, penalita: int) -> Dictionary:
 	var tiro: int = lancio["valore"]
 	var l: int = livello(tiro, valore, difficolta)
-	var riuscito: bool = l >= difficolta
+	# In GURPS la difficolta' e' gia' nel modificatore: basta riuscire.
+	var riuscito: bool = l >= (NORMALE if gurps() else difficolta)
 	var s: int = soglia(valore, difficolta)
 	var fortuna: int = 0
-	if not riuscito and l != DISASTRO and s >= 1:
+	if not riuscito and l != DISASTRO and s >= 1 and not gurps():
 		fortuna = tiro - s
 	return {
 		"tiro": tiro, "valore": valore, "difficolta": difficolta, "soglia": s,
@@ -69,6 +101,8 @@ static func _componi(lancio: Dictionary, valore: int, difficolta: int, bonus: in
 
 ## Un tiro fallito si puo' forzare una volta sola, se non e' stata spesa Fortuna.
 static func forzabile(risultato: Dictionary) -> bool:
+	if gurps():
+		return false
 	return not risultato["riuscito"] and not risultato["forzato"] and risultato["fortuna_spesa"] == 0
 
 
@@ -103,7 +137,9 @@ static func spendi_fortuna(risultato: Dictionary, investigatore: Investigatore) 
 
 ## Tiro Fortuna: non si puo' forzare ne' modificare con la Fortuna.
 static func tiro_fortuna(dadi: Dadi, investigatore: Investigatore) -> Dictionary:
-	var r: Dictionary = tiro_abilita(dadi, investigatore.fortuna)
+	# In GURPS non c'e' la caratteristica Fortuna: e' un tiro su 10 (una
+	# volta su due), meglio col vantaggio Fortuna (valore piu' alto).
+	var r: Dictionary = tiro_abilita(dadi, investigatore.fortuna if not gurps() else maxi(investigatore.fortuna, 10))
 	r["forzato"] = true
 	r["fortuna_necessaria"] = 0
 	return r
@@ -125,6 +161,13 @@ static func tiro_fortuna_gruppo(dadi: Dadi, presenti: Array) -> Dictionary:
 static func contrastato(dadi: Dadi, valore_a: int, valore_b: int, mod_a: Dictionary = {}, mod_b: Dictionary = {}) -> Dictionary:
 	var a: Dictionary = tiro_abilita(dadi, valore_a, NORMALE, mod_a.get("bonus", 0), mod_a.get("penalita", 0))
 	var b: Dictionary = tiro_abilita(dadi, valore_b, NORMALE, mod_b.get("bonus", 0), mod_b.get("penalita", 0))
+	if gurps():
+		# Confronto rapido (B348): vince chi riesce di piu'; se nessuno dei
+		# due riesce, o pari margine, resta com'era (vince chi si difende, b).
+		var ma: int = int(a["soglia"]) - int(a["tiro"])
+		var mb: int = int(b["soglia"]) - int(b["tiro"])
+		var vince_a: bool = a["riuscito"] and (not b["riuscito"] or ma > mb)
+		return {"a": a, "b": b, "vincitore": "a" if vince_a else "b", "spareggio": []}
 	var la: int = _grado_contrasto(a["livello"])
 	var lb: int = _grado_contrasto(b["livello"])
 	var vincitore: String = ""
@@ -157,6 +200,8 @@ static func _grado_contrasto(l: int) -> int:
 ## La probabilita' (da 0 a 1) di un tiro riuscito: d100 sotto la soglia della
 ## difficolta', con dadi bonus (le decine piu' basse) o penalita' (le piu' alte).
 static func probabilita(valore: int, difficolta: int = NORMALE, bonus: int = 0, penalita: int = 0) -> float:
+	if gurps():
+		return GurpsTiri.probabilita(soglia(valore, difficolta) + (bonus - penalita) * DADO_GURPS)
 	var netto: int = clampi(bonus - penalita, -2, 2)
 	var dadi_decine: int = 1 + absi(netto)
 	var riusciti: float = 0.0
