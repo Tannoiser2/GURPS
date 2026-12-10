@@ -1,6 +1,6 @@
 extends SceneTree
 func _init() -> void:
-	var amb := Ambientazione.carica("res://ambientazioni/cthulhu_7e.json")
+	var amb := Ambientazione.carica("res://ambientazioni/gurps_4e.json")
 	for f in OS.get_cmdline_user_args():
 		var p: Pacchetto = Pacchetto.leggi(FileAccess.get_file_as_bytes(f))
 		var gruppo: Array = []

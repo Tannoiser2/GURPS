@@ -6,7 +6,7 @@ extends SceneTree
 func _init() -> void:
 	var arg := OS.get_cmdline_user_args()
 	var avv: Dictionary = Pacchetto.leggi(FileAccess.get_file_as_bytes(arg[0])).avventura
-	var amb := Ambientazione.carica("res://ambientazioni/cthulhu_7e.json")
+	var amb := Ambientazione.carica("res://ambientazioni/gurps_4e.json")
 	var dadi := Dadi.new(int(arg[2]) if arg.size() > 2 else 7)
 	var gruppo: Array = []
 	for s in avv["investigatori"]:

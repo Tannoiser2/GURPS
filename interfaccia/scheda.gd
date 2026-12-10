@@ -92,20 +92,37 @@ func _ready() -> void:
 	griglia.columns = 8
 	griglia.add_theme_constant_override("h_separation", 5)
 	destra.add_child(griglia)
-	for sigla in ["FOR", "COS", "TAG", "DES", "FAS", "INT", "POT", "IST"]:
-		griglia.add_child(_riquadro(NOMI[sigla].to_upper(), str(inv.car(sigla)), [inv.car(sigla) / 2, inv.car(sigla) / 5]))
+	if inv.gurps:
+		# GURPS: attributi e caratteristiche secondarie, senza meta' e quinto.
+		griglia.columns = 6
+		for v in [["ST", "Forza"], ["DX", "Destrezza"], ["IQ", "Intelligenza"], ["HT", "Salute"], ["Vol", "Volontà"], ["Per", "Percezione"]]:
+			griglia.add_child(_riquadro(v[1].to_upper(), str(inv.car(v[0])), []))
+	else:
+		for sigla in ["FOR", "COS", "TAG", "DES", "FAS", "INT", "POT", "IST"]:
+			griglia.add_child(_riquadro(NOMI[sigla].to_upper(), str(inv.car(sigla)), [inv.car(sigla) / 2, inv.car(sigla) / 5]))
 	var derivati := HBoxContainer.new()
 	derivati.add_theme_constant_override("separation", 5)
 	destra.add_child(derivati)
-	for voce in [["Punti Ferita", "%d/%d" % [inv.pf, inv.pf_max]], ["Sanità", "%d/%d" % [inv.san, 99 - inv.valore("Miti di Cthulhu")]],
+	var voci_derivati: Array = [["Punti Ferita", "%d/%d" % [inv.pf, inv.pf_max]], ["Fatica (PA)", "%d/%d" % [inv.pm, inv.pm_max]],
+		["Velocità", str((inv.car("HT") + inv.car("DX")) / 4.0)], ["Movimento", str(inv.movimento)], ["Schivata", str(inv.valore("Schivare"))],
+		["Danno", "%s / %s" % [GurpsPersonaggio.DANNO_BASE[clampi(inv.car("ST"), 1, 30)][0], GurpsPersonaggio.DANNO_BASE[clampi(inv.car("ST"), 1, 30)][1]]],
+		["RD", str(inv.armatura)], ["Punti liberi", str(inv.punti_liberi)]] if inv.gurps else []
+	if inv.gurps:
+		var base: Array = GurpsPersonaggio.DANNO_BASE[clampi(inv.car("ST"), 1, 30)]
+		voci_derivati[5][1] = "%s / %s" % [GurpsPersonaggio._formula(base[0][0], base[0][1]), GurpsPersonaggio._formula(base[1][0], base[1][1])]
+	for voce in voci_derivati:
+		derivati.add_child(_riquadro(voce[0].to_upper(), voce[1], []))
+	for voce in ([] if inv.gurps else [["Punti Ferita", "%d/%d" % [inv.pf, inv.pf_max]], ["Sanità", "%d/%d" % [inv.san, 99 - inv.valore("Miti di Cthulhu")]],
 			["Punti Magia", "%d/%d" % [inv.pm, inv.pm_max]], ["Fortuna", str(inv.fortuna)], ["Movimento", str(inv.movimento)],
-			["Bonus al danno", inv.bonus_danno], ["Struttura", str(inv.struttura)]]:
+			["Bonus al danno", inv.bonus_danno], ["Struttura", str(inv.struttura)]]):
 		derivati.add_child(_riquadro(voce[0].to_upper(), voce[1], []))
 	var stati: Array = []
 	if inv.ferita_grave: stati.append("Ferita grave")
 	if inv.svenuto: stati.append("Svenuto")
 	if inv.morente: stati.append("Morente")
 	if inv.morto: stati.append("Morto")
+	if inv.stordito: stati.append("Stordito")
+	if inv.a_terra: stati.append("A terra")
 	if inv.follia_temporanea: stati.append("Follia temporanea")
 	if inv.follia_indefinita: stati.append("Follia indefinita")
 	if inv.follia_permanente: stati.append("Follia permanente")
@@ -220,6 +237,13 @@ class Spunta extends Control:
 ## in inchiostro pieno, le altre sbiadite al valore base, ogni riga sul suo rigo.
 func _abilita() -> void:
 	var nomi: Array = amb.abilita_base().keys()
+	if inv.gurps:
+		# GURPS: troppe abilita' per mostrarle tutte; le studiate e i
+		# predefiniti piu' utili (almeno 10).
+		var studiate: Array = nomi.filter(func(a): return inv.abilita.has(a))
+		var altre: Array = nomi.filter(func(a): return not inv.abilita.has(a) and inv.valore(a) >= 6)
+		altre.sort_custom(func(x, y): return inv.valore(x) > inv.valore(y) or (inv.valore(x) == inv.valore(y) and x < y))
+		nomi = studiate + altre.slice(0, maxi(0, 56 - studiate.size()))
 	for a in inv.abilita:
 		if not nomi.has(a):
 			nomi.append(a)
@@ -261,7 +285,8 @@ func _abilita() -> void:
 			n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			riga.add_child(n)
 			var v: int = inv.valore(a)
-			var valori: Label = _dattilo("%d %d %d" % [v, v / 2, v / 5], 14, TIMBRO if studiata else SBIADITO, 76)
+			var testo_v: String = ("%d (%d%%)" % [v, roundi(GurpsTiri.probabilita(v) * 100)]) if inv.gurps else "%d %d %d" % [v, v / 2, v / 5]
+			var valori: Label = _dattilo(testo_v, 14, TIMBRO if studiata else SBIADITO, 76)
 			valori.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			riga.add_child(valori)
 			griglia.add_child(cella)
@@ -278,7 +303,7 @@ func _foglietto() -> PanelContainer:
 
 ## Trascorsi, armi, equipaggiamento: tre foglietti in fondo al fascicolo.
 func _piede() -> void:
-	var nota: Label = Stile.etichetta("Valore, metà e quinto. La spunta segna le abilità usate con successo.", 11, SBIADITO, 200)
+	var nota: Label = Stile.etichetta("Livello e probabilità di riuscita con 3d6. Danno: spinta / fendente." if inv.gurps else "Valore, metà e quinto. La spunta segna le abilità usate con successo.", 11, SBIADITO, 200)
 	add_child(nota)
 	var piede := HBoxContainer.new()
 	piede.add_theme_constant_override("separation", 10)
@@ -411,6 +436,14 @@ static func voci_armi(chi: Investigatore, ambientazione: Ambientazione, armi_mod
 				dettagli.append("caricatore da %d" % int(arma["munizioni"]))
 		if arma.get("trafigge", false):
 			dettagli.append("trafigge: con un successo Estremo, danno massimo più un altro tiro")
+		if chi.gurps:
+			var pg := GurpsPersonaggio.new()
+			pg.ST = chi.car("ST")
+			danno = "%s %s" % [pg.risolvi_danno(str(arma.get("danno", "thr-1"))), str(arma.get("tipo", "cr"))]
+			if arma.has("rinculo"):
+				dettagli.append("rinculo %d" % int(arma["rinculo"]))
+			voci.append({"nome": coppia[0], "abilita": "%s %d" % [abilita, v], "percentuali": str(v), "danno": danno, "dettagli": ", ".join(dettagli)})
+			continue
 		voci.append({"nome": coppia[0], "abilita": "%s %d%%" % [abilita, v], "percentuali": "%d %d %d" % [v, v / 2, v / 5],
 			"danno": danno, "dettagli": ", ".join(dettagli)})
 	return voci

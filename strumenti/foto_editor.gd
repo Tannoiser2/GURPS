@@ -8,7 +8,7 @@ func _init() -> void:
 func _vai() -> void:
 	var args := OS.get_cmdline_user_args()
 	var p: Pacchetto = Pacchetto.leggi(FileAccess.get_file_as_bytes(args[0]))
-	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/cthulhu_7e.json")
+	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/gurps_4e.json")
 	var sfondo := ColorRect.new()
 	sfondo.color = Color(0.09, 0.075, 0.06)
 	sfondo.set_anchors_preset(Control.PRESET_FULL_RECT)

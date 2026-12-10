@@ -140,7 +140,7 @@ func aggiorna() -> void:
 	_volto.colore = Stile.PEDINE[m.attivo % Stile.PEDINE.size()]
 	_volto.queue_redraw()
 	_nome.text = inv.nome
-	_numeri.text = "Ferite %d/%d   Sanità %d   Magia %d   Fortuna %d" % [inv.pf, inv.pf_max, inv.san, inv.pm, inv.fortuna]
+	_numeri.text = ("Ferite %d/%d   Fatica %d/%d   Volontà %d" % [inv.pf, inv.pf_max, inv.pm, inv.pm_max, inv.car("Vol")]) if inv.gurps else "Ferite %d/%d   Sanità %d   Magia %d   Fortuna %d" % [inv.pf, inv.pf_max, inv.san, inv.pm, inv.fortuna]
 	var qui: Dictionary = m.partita.luogo(m.partita.luogo_di(inv))
 	_dove.text = "%s, ore %s" % [qui.get("nome", ""), m.partita.ora_di(inv)]
 	var fatica: int = m.partita.stanchezza(inv)
@@ -165,7 +165,10 @@ func _disegna_scheda(inv: Investigatore) -> void:
 	derivati.add_theme_constant_override("separation", 4)
 	_scheda.add_child(derivati)
 	derivati.add_child(m._casella("FERITE", "%d/%d" % [inv.pf, inv.pf_max], inv.pf * 2 <= inv.pf_max))
-	derivati.add_child(m._casella("SANITÀ", str(inv.san), inv.san < inv.san_iniziale))
+	if inv.gurps:
+		derivati.add_child(m._casella("FATICA", "%d/%d" % [inv.pm, inv.pm_max], inv.pm * 3 <= inv.pm_max))
+	else:
+		derivati.add_child(m._casella("SANITÀ", str(inv.san), inv.san < inv.san_iniziale))
 	derivati.add_child(m._casella("MAGIA", str(inv.pm), false))
 	derivati.add_child(m._casella("FORTUNA", str(inv.fortuna), false))
 	var car := GridContainer.new()

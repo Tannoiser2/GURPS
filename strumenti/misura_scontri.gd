@@ -9,7 +9,7 @@ func _init() -> void:
 	var id_scontro: String = a[1]
 	var quanti: int = int(a[2]) if a.size() > 2 else 400
 	var indizi: PackedStringArray = a[3].split(",", false) if a.size() > 3 else PackedStringArray()
-	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/cthulhu_7e.json")
+	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/gurps_4e.json")
 	var esiti: Dictionary = {}
 	var danni_fatti: int = 0
 	var colpi_a_segno: int = 0

@@ -2111,8 +2111,12 @@ func _aggiorna_scheda() -> void:
 	faccia.custom_minimum_size = Vector2(40, 54)
 	numeri.add_child(faccia)
 	numeri.add_child(_casella("FERITE", "%d/%d" % [inv.pf, inv.pf_max], inv.pf * 2 <= inv.pf_max))
-	numeri.add_child(_casella("SANITÀ", "%d/%d" % [inv.san, maxi(inv.san, inv.san_iniziale)], inv.san < inv.san_iniziale))
-	numeri.add_child(_casella("FORTUNA", str(inv.fortuna), false))
+	if inv.gurps:
+		numeri.add_child(_casella("FATICA", "%d/%d" % [inv.pm, inv.pm_max], inv.pm * 3 <= inv.pm_max))
+		numeri.add_child(_casella("VOLONTÀ", str(inv.car("Vol")), false))
+	else:
+		numeri.add_child(_casella("SANITÀ", "%d/%d" % [inv.san, maxi(inv.san, inv.san_iniziale)], inv.san < inv.san_iniziale))
+		numeri.add_child(_casella("FORTUNA", str(inv.fortuna), false))
 	var stati: Array = []
 	if inv.morto:
 		stati.append("Morto")
@@ -2120,6 +2124,10 @@ func _aggiorna_scheda() -> void:
 		stati.append("Morente")
 	elif inv.svenuto:
 		stati.append("Svenuto")
+	if inv.stordito:
+		stati.append("Stordito")
+	if inv.a_terra:
+		stati.append("A terra")
 	if inv.ferita_grave and not inv.morto:
 		stati.append("Ferita Grave")
 	if inv.follia_permanente:
@@ -2207,7 +2215,7 @@ func _striscia_ritratti() -> void:
 		faccia.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		faccia.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dentro.add_child(faccia)
-		var numeri: Label = Stile.etichetta("PF %d  SAN %d" % [membro.pf, membro.san], 12, Stile.ACCENTO if membro.pf * 2 <= membro.pf_max or membro.morente else Stile.TESTO, 90)
+		var numeri: Label = Stile.etichetta(("PF %d  PA %d" % [membro.pf, membro.pm]) if membro.gurps else ("PF %d  SAN %d" % [membro.pf, membro.san]), 12, Stile.ACCENTO if membro.pf * 2 <= membro.pf_max or membro.morente else Stile.TESTO, 90)
 		numeri.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		numeri.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dentro.add_child(numeri)

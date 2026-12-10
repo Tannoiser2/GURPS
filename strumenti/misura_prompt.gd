@@ -5,7 +5,7 @@ extends SceneTree
 
 func _init() -> void:
 	var avventura: Dictionary = Pacchetto.leggi(FileAccess.get_file_as_bytes(OS.get_cmdline_user_args()[0])).avventura
-	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/cthulhu_7e.json")
+	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/gurps_4e.json")
 	var gruppo: Array = []
 	for scheda in avventura.get("investigatori", []):
 		gruppo.append(Investigatore.da_dizionario(scheda.duplicate(true), amb))

@@ -19,7 +19,7 @@ func _init() -> void:
 		print("Avventura non leggibile: %s" % argomenti[0])
 		quit(2)
 		return
-	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/cthulhu_7e.json")
+	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/%s.json" % str(avventura.get("ambientazione", "gurps_4e")))
 	var problemi: Array = Partita.controlla(avventura)
 	for riga in problemi:
 		print("PROBLEMA  " + riga)

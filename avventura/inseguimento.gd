@@ -97,7 +97,11 @@ func _tiro_velocita() -> void:
 		var c: Investigatore = v["chi"]
 		# A piedi conta la COS; al volante, Guidare Auto e il MOV della macchina.
 		var veicolo: Dictionary = v.get("veicolo", {})
-		var r: Dictionary = Prove.tiro_abilita(partita.dadi, c.car("COS") if veicolo.is_empty() else maxi(c.valore("Guidare Auto"), 20))
+		var abilita_vel: int = c.car("COS") if veicolo.is_empty() else maxi(c.valore("Guidare Auto"), 20)
+		if Prove.gurps():
+			# GURPS: a piedi la migliore fra Salute e Correre, al volante Guidare (almeno 10).
+			abilita_vel = maxi(c.car("HT"), c.valore("Correre")) if veicolo.is_empty() else maxi(c.valore("Guidare Auto"), 10)
+		var r: Dictionary = Prove.tiro_abilita(partita.dadi, abilita_vel)
 		var base: int = c.movimento if veicolo.is_empty() else int(veicolo.get("mov", 13))
 		var mov: int = base + (1 if r["riuscito"] and r["livello"] >= Prove.ESTREMO else 0) - (0 if r["riuscito"] else 1)
 		if not veicolo.is_empty():
@@ -327,7 +331,7 @@ func _muovi(v: Dictionary, prudente: bool) -> void:
 				v["azioni"] -= 1
 				bonus = 1
 			var abilita: String = _migliore(c, pericolo.get("abilita", ["DES"]))
-			var valore: int = c.valore(abilita) if not v["creatura"] else maxi(c.valore(abilita), c.car("DES") / 2)
+			var valore: int = c.valore(abilita) if not v["creatura"] else maxi(c.valore(abilita), (c.car("DES") - 4) if Prove.gurps() else c.car("DES") / 2)
 			var livelli := {"normale": Prove.NORMALE, "arduo": Prove.ARDUO, "estremo": Prove.ESTREMO}
 			var r: Dictionary = Prove.tiro_abilita(partita.dadi, valore, livelli.get(str(pericolo.get("difficolta", "normale")), Prove.NORMALE), bonus)
 			if not r["riuscito"] and v.has("veicolo"):
