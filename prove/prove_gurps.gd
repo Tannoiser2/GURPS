@@ -15,6 +15,7 @@ func esegui() -> void:
 	_personaggio()
 	_combattimento()
 	_motore()
+	_scontro()
 	# Le altre prove sono del Richiamo (d100).
 	Prove.sistema = "d100"
 
@@ -135,3 +136,39 @@ func _combattimento() -> void:
 	var e: GurpsPersonaggio = GurpsPersonaggio.crea({"attributi": {"DX": 12}})
 	uguale(GurpsCombattimento.livello_attacco(14, e, {"manovra": "attacco_totale"}), 18, "attacco totale +4 in mischia")
 	uguale(GurpsCombattimento.livello_attacco(14, e, {"manovra": "muovi_e_attacca"}), 9, "muovi e attacca: al massimo 9")
+
+
+## Uno scontro intero con le regole GURPS.
+func _scontro() -> void:
+	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/gurps_4e.json")
+	var av: Dictionary = prove._avventura()
+	av["creature"] = {"bruto": {"nome": "Bruto", "caratteristiche": {"ST": 12, "DX": 10, "IQ": 8, "HT": 11},
+		"abilita": {"Rissa": 12}, "danno": "thr+1", "tipo_danno": "cr", "abilita_attacco": "Rissa", "rd": 1}}
+	av["scontri"] = {"rissa": {"creature": [{"tipo": "bruto", "numero": 1}], "vittoria": [{"fatto": "vinto"}], "sconfitta": [{"fatto": "perso"}]}}
+	av["armi"] = {"Coltello": {"nome": "Coltello", "danno": "sw-2", "tipo": "cut", "abilita": "Coltello", "mischia": true}}
+	var ada: Investigatore = Investigatore.crea({"nome": "Ada", "caratteristiche": {"ST": 11, "DX": 13, "IQ": 12, "HT": 12},
+		"abilita": {"Coltello": 15, "Rissa": 13}, "oggetti": ["Coltello"]}, amb)
+	var vinte: int = 0
+	var finiti: int = 0
+	for seme in range(20):
+		var a: Investigatore = Investigatore.crea(ada.in_dizionario(), amb)
+		var p: Partita = Partita.nuova(av, amb, [a], Dadi.new(seme))
+		p.scontro_richiesto = ""
+		var s: Scontro = Scontro.avvia(p, "rissa")
+		var mosse: int = 0
+		while not s.finito and mosse < 200:
+			mosse += 1
+			var o: Array = s.opzioni()
+			var scelta: Dictionary = o[0]
+			for x in o:
+				if x.get("arma", "") == "Coltello":
+					scelta = x
+			s.scegli(scelta)
+		if s.esito == "vittoria":
+			vinte += 1
+		if s.finito:
+			finiti += 1
+		if seme == 0:
+			for v in p.diario.slice(maxi(0, p.diario.size() - 12)):
+				print("    ", v["testo"])
+	uguale([finiti, vinte > 3, vinte < 17], [20, true, true], "uno scontro GURPS si gioca fino in fondo, ed e' combattuto (Ada vince %d volte su 20)" % vinte)

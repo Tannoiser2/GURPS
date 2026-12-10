@@ -1684,5 +1684,56 @@
   "resistere": "_HT",
   "sollevare": "_ST",
   "trasportare": "_ST"
+ },
+ "alias_caratteristiche": {
+  "FOR": "ST",
+  "COS": "HT",
+  "TAG": "ST",
+  "DES": "DX",
+  "INT": "IQ",
+  "POT": "Vol",
+  "FAS": "IQ",
+  "IST": "IQ"
+ },
+ "alias_abilita": {
+  "Combattere (Rissa)": "Rissa",
+  "Primo Soccorso": "Pronto soccorso",
+  "Armi da Fuoco (Pistola)": "Armi da fuoco (Pistola)",
+  "Armi da Fuoco (Fucile/Shotgun)": "Armi da fuoco (Fucile)",
+  "Armi da Fuoco (Mitra)": "Armi da fuoco (Mitra)",
+  "Ascoltare": "Percezione",
+  "Individuare": "Osservazione",
+  "Biblioteconomia": "Ricerca",
+  "Psicologia": "Psicologia",
+  "Furtività": "Furtività",
+  "Persuadere": "Diplomazia",
+  "Raggirare": "Raggirare",
+  "Lanciare": "Lanciare",
+  "Saltare": "Saltare",
+  "Nuotare": "Nuotare",
+  "Arrampicarsi": "Arrampicarsi",
+  "Guidare Auto": "Guidare (Automobile)",
+  "Scassinare": "Scassinare",
+  "Medicina": "Medicina",
+  "Occultismo": "Occultismo",
+  "Storia": "Storia",
+  "Legge": "Legge",
+  "Seguire Tracce": "Seguire tracce",
+  "Intimidire": "Intimidire",
+  "Ammaliare": "Seduzione",
+  "Valore di Credito": "Savoir-faire",
+  "Combattere (Spada)": "Spada larga",
+  "Combattere (Ascia)": "Ascia/Mazza",
+  "Combattere (Frusta)": "Frusta",
+  "Combattere (Lancia)": "Lancia"
+ },
+ "armi": {
+  "disarmato": {
+   "nome": "Pugni",
+   "danno": "thr-1",
+   "tipo": "cr",
+   "abilita": "Rissa",
+   "mischia": true
+  }
  }
 }

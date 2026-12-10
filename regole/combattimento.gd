@@ -10,6 +10,8 @@ const NESSUNA := "nessuna"
 ## Ordine di azione: DES decrescente; un'arma da fuoco pronta da' +50.
 ## Ogni voce e' {"chi": Investigatore, "arma_pronta": bool}.
 static func ordine(partecipanti: Array) -> Array:
+	if Prove.gurps():
+		return _ordine_gurps(partecipanti)
 	var elenco: Array = []
 	for i in range(partecipanti.size()):
 		var p: Dictionary = partecipanti[i]
@@ -38,6 +40,8 @@ static func danno(dadi: Dadi, formula: String, bonus_danno: String, estremo: boo
 ## Schivata: l'attaccante deve superare il grado del difensore (pari = evitato).
 ## Contrattacco: il difensore deve superare l'attaccante (pari = colpito).
 static func attacco_mischia(dadi: Dadi, attaccante: Investigatore, difensore: Investigatore, arma: Dictionary, risposta: String = SCHIVATA, opzioni: Dictionary = {}) -> Dictionary:
+	if Prove.gurps():
+		return _mischia_gurps(dadi, attaccante, difensore, arma, risposta, opzioni)
 	var bonus: int = opzioni.get("bonus", 0)
 	var penalita: int = opzioni.get("penalita", 0)
 	# Svantaggio numerico: chi ha gia' risposto in questo round e' piu' esposto.
@@ -95,6 +99,14 @@ static func attacco_mischia(dadi: Dadi, attaccante: Investigatore, difensore: In
 ## Struttura minore prende un dado penalita' per punto di differenza, fino
 ## a due; con tre o piu' punti di differenza la manovra e' inefficace.
 static func manovra(dadi: Dadi, attaccante: Investigatore, difensore: Investigatore, risposta: String = SCHIVATA, opzioni: Dictionary = {}) -> Dictionary:
+	if Prove.gurps():
+		# Afferrare, atterrare, disarmare: confronto rapido di Lotta (o Rissa)
+		# contro la difesa (B370).
+		var lotta: int = maxi(attaccante.valore("Lotta"), attaccante.valore("Rissa"))
+		var difesa: int = difensore.valore("Schivare") if risposta == SCHIVATA else maxi(difensore.valore("Lotta"), difensore.car("DX"))
+		var c: Dictionary = Prove.contrastato(dadi, lotta, difesa if risposta != NESSUNA and difensore.puo_agire() else 0)
+		var ok: bool = c["vincitore"] == "a" and c["a"]["riuscito"]
+		return {"esito": "riuscita" if ok else "fallita", "riuscita": ok, "attacco": c["a"], "difesa": c["b"], "differenza_struttura": 0, "penalita": 0}
 	var differenza: int = difensore.struttura - attaccante.struttura
 	if differenza >= 3:
 		return {"esito": "inefficace", "riuscita": false, "differenza_struttura": differenza}
@@ -121,6 +133,7 @@ static func manovra(dadi: Dadi, attaccante: Investigatore, difensore: Investigat
 ## Schivare: se riesce, i colpi contro di lui hanno un dado penalita'.
 ## In ogni caso rinuncia al suo prossimo attacco.
 static func cerca_copertura(dadi: Dadi, bersaglio: Investigatore) -> Dictionary:
+	# GURPS: buttarsi a terra o dietro un riparo e' una schivata (B377).
 	var r: Dictionary = Prove.tiro_abilita(dadi, bersaglio.valore("Schivare"))
 	bersaglio.in_copertura = r["riuscito"]
 	bersaglio.salta_prossimo_attacco = true
@@ -130,6 +143,8 @@ static func cerca_copertura(dadi: Dadi, bersaglio: Investigatore) -> Dictionary:
 ## Colpi di arma da fuoco. Due o tre colpi nello stesso round: un dado
 ## penalita' ciascuno. Gittata ravvicinata: un dado bonus.
 static func spara(dadi: Dadi, tiratore: Investigatore, bersaglio: Investigatore, arma: Dictionary, opzioni: Dictionary = {}) -> Dictionary:
+	if Prove.gurps():
+		return _spara_gurps(dadi, tiratore, bersaglio, arma, opzioni)
 	var colpi: int = clampi(opzioni.get("colpi", 1), 1, int(arma.get("colpi_round", 1)))
 	var ravvicinata: bool = opzioni.get("ravvicinata", false)
 	var bonus: int = opzioni.get("bonus", 0) + (1 if ravvicinata else 0)
@@ -162,7 +177,9 @@ static func gittata_ravvicinata(tiratore: Investigatore) -> float:
 
 
 ## Toglie i Punti Ferita e applica Ferita Grave, svenimento, Morente e morte.
-static func applica_danno(dadi: Dadi, inv: Investigatore, punti: int, ignora_armatura: bool = false) -> Dictionary:
+static func applica_danno(dadi: Dadi, inv: Investigatore, punti: int, ignora_armatura: bool = false, tipo: String = "cr") -> Dictionary:
+	if Prove.gurps():
+		return _ferita_gurps(dadi, inv, punti, ignora_armatura, tipo)
 	# L'armatura toglie i suoi punti da ogni colpo, salvo colpi mirati ai punti deboli.
 	var lordo: int = punti
 	if not ignora_armatura:
@@ -209,6 +226,11 @@ static func applica_danno(dadi: Dadi, inv: Investigatore, punti: int, ignora_arm
 
 ## Chi e' Morente tira COS alla fine di ogni round: se fallisce, muore.
 static func tiro_morente(dadi: Dadi, inv: Investigatore) -> Dictionary:
+	if Prove.gurps():
+		# GURPS: non si "muore dissanguati" a ogni round; sotto zero si tira
+		# per restare coscienti (B419).
+		var cosciente: bool = GurpsCombattimento.resta_cosciente(dadi, inv)
+		return {"riuscito": cosciente}
 	var r: Dictionary = Prove.tiro_abilita(dadi, inv.car("COS"))
 	if inv.morente and not r["riuscito"]:
 		inv.morto = true
@@ -218,6 +240,17 @@ static func tiro_morente(dadi: Dadi, inv: Investigatore) -> Dictionary:
 
 ## Primo Soccorso: guarisce 1 Punto Ferita, fa rinvenire, stabilizza un Morente.
 static func primo_soccorso(dadi: Dadi, soccorritore: Investigatore, paziente: Investigatore) -> Dictionary:
+	if Prove.gurps():
+		# Pronto soccorso (B424): ferma l'emorragia e rende 1d-3 PF (almeno 1),
+		# una volta per ferita.
+		var r: Dictionary = Prove.tiro_abilita(dadi, soccorritore.valore("Pronto soccorso"))
+		if r["riuscito"] and not paziente.morto and not paziente.cure.has("primo_soccorso"):
+			paziente.pf = mini(paziente.pf + maxi(dadi.d(6) - 3, 1), paziente.pf_max)
+			paziente.cure["primo_soccorso"] = true
+			if paziente.pf > 0:
+				paziente.svenuto = false
+				paziente.stordito = false
+		return r
 	var r: Dictionary = Prove.tiro_abilita(dadi, soccorritore.valore("Primo Soccorso"))
 	if r["riuscito"] and not paziente.morto:
 		if paziente.morente:
@@ -226,3 +259,154 @@ static func primo_soccorso(dadi: Dadi, soccorritore: Investigatore, paziente: In
 		paziente.svenuto = false
 		soccorritore.spunta("Primo Soccorso")
 	return r
+
+
+# --- GURPS 4a ed. -----------------------------------------------------------
+
+## Ordine d'azione GURPS (B363): Velocita' di base, poi DX.
+static func _ordine_gurps(partecipanti: Array) -> Array:
+	var elenco: Array = []
+	for i in range(partecipanti.size()):
+		var chi: Investigatore = partecipanti[i]["chi"]
+		var velocita: float = (chi.car("HT") + chi.car("DX")) / 4.0
+		elenco.append({"chi": chi, "des": velocita * 100 + chi.car("DX"), "posto": i})
+	elenco.sort_custom(func(a, b): return a["des"] > b["des"] or (a["des"] == b["des"] and a["posto"] < b["posto"]))
+	return elenco
+
+
+## Il livello di attacco: l'abilita' dell'arma; se non c'e' sulla scheda e
+## non ha predefinito, la migliore tra Rissa e DX-4 (per le creature).
+static func _livello_arma(chi: Investigatore, arma: Dictionary, predefinita: String) -> int:
+	var v: int = chi.valore(str(arma.get("abilita", predefinita)))
+	if v <= 0:
+		v = maxi(chi.valore("Rissa"), chi.car("DX") - 4)
+	return v
+
+
+## Il danno di un'arma GURPS: "sw+2", "thr", "2d+1"; la ST di chi colpisce.
+static func _danno_gurps(dadi: Dadi, chi: Investigatore, arma: Dictionary) -> int:
+	var formula: String = str(arma.get("danno", "thr-1"))
+	var st: int = chi.car("ST")
+	var riga: Array = GurpsPersonaggio.DANNO_BASE[clampi(st, 1, 30)]
+	var f: String = formula.strip_edges().to_lower().replace(" ", "")
+	for codice in [["thr", 0], ["sw", 1]]:
+		if f.begins_with(codice[0]):
+			var base: Array = riga[codice[1]]
+			var resto: String = f.substr(codice[0].length())
+			f = "%dd%+d" % [base[0], base[1] + (int(resto) if not resto.is_empty() else 0)]
+			break
+	return maxi(dadi.tira(f)["totale"], 0)
+
+
+## La difesa attiva: schivata, oppure parata con l'arma in mano.
+static func _difesa_gurps(difensore: Investigatore, risposta: String, opzioni: Dictionary, a_distanza: bool) -> Dictionary:
+	if risposta == NESSUNA or not difensore.puo_agire():
+		return {"tipo": "nessuna", "valore": 0}
+	var tipo: String = "schivata"
+	var valore: int = difensore.valore("Schivare")
+	if risposta == CONTRATTACCO and not a_distanza:
+		var arma_dif: Dictionary = opzioni.get("arma_difensore", {})
+		var abilita: int = _livello_arma(difensore, arma_dif, "Rissa")
+		var parata: int = 3 + abilita / 2 - 4 * difensore.risposte_round
+		if parata > valore:
+			tipo = "parata"
+			valore = parata
+	valore -= 4 if difensore.stordito else 0
+	valore -= 3 if difensore.a_terra else 0
+	valore -= int(opzioni.get("penalita_difensore", 0)) * Prove.DADO_GURPS
+	if difensore.pf < difensore.pf_max / 3.0 and tipo == "schivata":
+		valore = int(ceil(valore / 2.0))
+	return {"tipo": tipo, "valore": maxi(valore, 0)}
+
+
+## Attacco in mischia GURPS: tiro sull'abilita'; se riesce, il difensore
+## tenta la difesa attiva (un colpo critico non si difende); il danno passa
+## la RD, si moltiplica per il tipo e diventa ferita.
+static func _mischia_gurps(dadi: Dadi, attaccante: Investigatore, difensore: Investigatore, arma: Dictionary, risposta: String, opzioni: Dictionary) -> Dictionary:
+	var mod: int = (int(opzioni.get("bonus", 0)) - int(opzioni.get("penalita", 0))) * Prove.DADO_GURPS - attaccante.shock
+	if attaccante.a_terra:
+		mod -= 4
+	var livello: int = _livello_arma(attaccante, arma, "Rissa")
+	var att: Dictionary = GurpsTiri.prova(dadi, livello, mod)
+	attaccante.shock = 0
+	var esito := {"attacco": _come_prova(att), "difesa": {}, "risposta": risposta, "svantaggio_numerico": false, "esito": "mancato",
+		"danno": 0, "danno_al_attaccante": 0, "estremo": att["livello"] == GurpsTiri.CRITICO, "ferite": {}, "ferite_attaccante": {}}
+	if not att["riuscito"]:
+		return esito
+	if att["livello"] != GurpsTiri.CRITICO:
+		var d: Dictionary = _difesa_gurps(difensore, risposta, opzioni, false)
+		if d["tipo"] != "nessuna":
+			difensore.risposte_round += 1
+			var r: Dictionary = GurpsTiri.prova(dadi, d["valore"])
+			esito["difesa"] = _come_prova(r).merged({"tipo": d["tipo"]})
+			if r["riuscito"]:
+				esito["esito"] = "evitato"
+				return esito
+	var punti: int = _danno_gurps(dadi, attaccante, arma)
+	esito["esito"] = "colpito"
+	esito["ferite"] = _ferita_gurps(dadi, difensore, punti, opzioni.get("ignora_armatura", false), str(arma.get("tipo", "cr")))
+	esito["danno"] = esito["ferite"]["danno"]
+	return esito
+
+
+## Armi da fuoco GURPS: un tiro per la raffica (bonus per il numero di
+## colpi), colpi in piu' per ogni multiplo del rinculo nel margine (B373);
+## il bersaglio puo' solo schivare, e ogni punto di margine della schivata
+## toglie un colpo.
+static func _spara_gurps(dadi: Dadi, tiratore: Investigatore, bersaglio: Investigatore, arma: Dictionary, opzioni: Dictionary) -> Dictionary:
+	var colpi: int = clampi(int(opzioni.get("colpi", 1)), 1, maxi(int(arma.get("colpi_round", 1)), 1))
+	var mod: int = (int(opzioni.get("bonus", 0)) - int(opzioni.get("penalita", 0))) * Prove.DADO_GURPS - tiratore.shock
+	mod += 1 if colpi >= 5 else 0
+	mod -= 2 if bersaglio.in_copertura else 0
+	var livello: int = _livello_arma(tiratore, arma, "Armi da fuoco (Pistola)")
+	var att: Dictionary = GurpsTiri.prova(dadi, livello, mod)
+	tiratore.shock = 0
+	var esiti: Array = []
+	var totale: int = 0
+	var a_segno: int = 0
+	if att["riuscito"]:
+		var rinculo: int = maxi(int(arma.get("rinculo", 2)), 1)
+		a_segno = mini(1 + maxi(int(att["margine"]), 0) / rinculo, colpi)
+		if att["livello"] != GurpsTiri.CRITICO and bersaglio.puo_agire() and not opzioni.get("senza_difesa", false):
+			var d: Dictionary = _difesa_gurps(bersaglio, SCHIVATA, {}, true)
+			var r: Dictionary = GurpsTiri.prova(dadi, d["valore"])
+			if r["riuscito"]:
+				a_segno = maxi(a_segno - 1 - int(r["margine"]), 0)
+	for i in range(colpi):
+		var colpo := {"tiro": _come_prova(att), "colpito": i < a_segno, "danno": 0, "estremo": att["livello"] == GurpsTiri.CRITICO, "ferite": {}}
+		if i < a_segno and not bersaglio.morto:
+			var punti: int = _danno_gurps(dadi, tiratore, arma)
+			colpo["ferite"] = _ferita_gurps(dadi, bersaglio, punti, opzioni.get("ignora_armatura", false), str(arma.get("tipo", "pi")))
+			colpo["danno"] = colpo["ferite"]["danno"]
+			totale += colpo["danno"]
+		esiti.append(colpo)
+	return {"colpi": esiti, "danno_totale": totale}
+
+
+## Danno GURPS: la RD toglie i suoi punti, il resto si moltiplica per il
+## tipo (taglio x1,5, impalante x2...) e diventa ferita.
+static func _ferita_gurps(dadi: Dadi, inv: Investigatore, punti: int, ignora_armatura: bool, tipo: String) -> Dictionary:
+	var rd: int = 0 if ignora_armatura else inv.armatura
+	var passa: int = maxi(punti - rd, 0)
+	var ferita: int = 0
+	if passa > 0:
+		ferita = maxi(1, int(floor(passa * float(GurpsCombattimento.MOLTIPLICATORE.get(tipo, 1.0)))))
+	var esito := {"lordo": punti, "danno": ferita, "ferita_grave": false, "tiro_cos": {}, "svenuto": false, "morente": false, "morto": false, "eventi": []}
+	if ferita <= 0 or inv.morto:
+		return esito
+	inv.cure.erase("primo_soccorso")
+	var eventi: Array = GurpsCombattimento.ferisci(dadi, inv, ferita)
+	esito["eventi"] = eventi
+	esito["ferita_grave"] = eventi.has("ferita_grave")
+	if esito["ferita_grave"]:
+		inv.ferita_grave = true
+	esito["svenuto"] = inv.svenuto
+	esito["morto"] = inv.morto
+	return esito
+
+
+## Una prova GURPS nella forma che il resto del gioco si aspetta.
+static func _come_prova(r: Dictionary) -> Dictionary:
+	return {"tiro": r["tiro"], "valore": r["effettiva"], "soglia": r["effettiva"], "riuscito": r["riuscito"],
+		"livello": Prove.CRITICO if r["livello"] == GurpsTiri.CRITICO else (Prove.DISASTRO if r["livello"] == GurpsTiri.DISASTRO else (Prove.NORMALE if r["riuscito"] else Prove.FALLIMENTO)),
+		"margine": r["margine"]}

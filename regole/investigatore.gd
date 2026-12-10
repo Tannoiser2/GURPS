@@ -68,6 +68,10 @@ var risposte_round: int = 0
 var in_copertura: bool = false
 var salta_prossimo_attacco: bool = false
 var _base: Dictionary = {}
+## GURPS: nomi del Richiamo che i moduli e il motore usano ancora ("DES",
+## "Schivare", "Combattere (Rissa)") tradotti in quelli di GURPS.
+var _alias_car: Dictionary = {}
+var _alias_ab: Dictionary = {}
 ## GURPS: le abilita' sono livelli (11, 14...), le caratteristiche ST, DX,
 ## IQ, HT (piu' Vol e Per). PF = ST, PA (fatica) nei campi pm, Fortuna 10.
 var gurps: bool = false
@@ -88,6 +92,8 @@ static func crea(dati: Dictionary, ambientazione: Ambientazione = null) -> Inves
 	if ambientazione != null:
 		inv._base = ambientazione.abilita_base()
 		inv.gurps = ambientazione.gurps()
+		inv._alias_car = ambientazione.dati.get("alias_caratteristiche", {})
+		inv._alias_ab = ambientazione.dati.get("alias_abilita", {})
 	inv.abilita = dati.get("abilita", {}).duplicate()
 	if inv.gurps:
 		_crea_gurps(inv, dati)
@@ -164,6 +170,8 @@ static func _crea_gurps(inv: Investigatore, dati: Dictionary) -> void:
 	var tratti: Dictionary = dati.get("speciali", {})
 	if tratti.get("non_sviene", false):
 		inv.set_meta("non_sviene", true)
+	if dati.has("schivata"):
+		inv.set_meta("schivata", int(dati["schivata"]))
 
 
 ## GURPS: schivata = Velocita' di base (arrotondata in basso) + 3.
@@ -189,12 +197,23 @@ static func bonus_danno_e_struttura(somma: int) -> Dictionary:
 
 
 func car(sigla: String) -> int:
+	if gurps and not caratteristiche.has(sigla) and _alias_car.has(sigla):
+		return int(caratteristiche.get(_alias_car[sigla], 0))
 	return int(caratteristiche.get(sigla, 0))
 
 
 ## Valore di un'abilita' o di una caratteristica. Un'abilita' non segnata
 ## sulla scheda vale il suo valore base dell'ambientazione.
 func valore(nome_abilita: String) -> int:
+	if gurps and not abilita.has(nome_abilita):
+		if nome_abilita in ["Schivare", "Schivata"]:
+			return int(get_meta("schivata", schivata()))
+		if nome_abilita == "Percezione":
+			return car("Per")
+		if _alias_ab.has(nome_abilita):
+			nome_abilita = str(_alias_ab[nome_abilita])
+		elif _alias_car.has(nome_abilita) and not caratteristiche.has(nome_abilita):
+			return car(nome_abilita)
 	if abilita.has(nome_abilita):
 		return int(abilita[nome_abilita])
 	if caratteristiche.has(nome_abilita):
@@ -251,7 +270,7 @@ func spunta(nome_abilita: String) -> void:
 
 
 func puo_agire() -> bool:
-	return not (svenuto or morente or morto or stordito or bloccato_da_episodio())
+	return not (svenuto or morente or morto or bloccato_da_episodio())
 
 
 ## Svenimento e isteria tolgono il controllo per tutto l'episodio.

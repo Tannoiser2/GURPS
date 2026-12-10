@@ -98,7 +98,8 @@ static func _termini(formula: String) -> Array:
 		if corpo.contains("D"):
 			var parti: PackedStringArray = corpo.split("D")
 			var numero: int = 1 if parti[0].is_empty() else int(parti[0])
-			risultato.append({"segno": segno, "numero": numero, "facce": int(parti[1])})
+			# "2d" senza facce (come in GURPS) vuol dire dadi a sei facce.
+			risultato.append({"segno": segno, "numero": numero, "facce": int(parti[1]) if not parti[1].is_empty() else 6})
 		else:
 			risultato.append({"segno": segno, "numero": int(corpo), "facce": 0})
 	return risultato

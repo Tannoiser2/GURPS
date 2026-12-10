@@ -44,6 +44,8 @@ const FRASI := {
 	"colpisce": ["{c} colpisce {i}.", "{c} raggiunge {i} con violenza."],
 	"manca": ["{c} attacca {i}, ma manca il bersaglio."],
 	"schivato": ["{i} schiva l'attacco di {c}."],
+	"parato": ["{i} para l'attacco di {c}.", "{i} devia il colpo di {c}."],
+	"difeso": ["{c} evita il colpo di {i}.", "{c} si sottrae all'attacco di {i}."],
 	"ferito": ["{i} ferisce {c}.", "Il colpo di {i} va a segno su {c}."],
 	"assorbito": ["Il colpo di {i} non riesce a ferire {c}."],
 	"abbattuto": ["{c} crolla a terra."],
@@ -252,6 +254,13 @@ func avanza() -> void:
 		_indice += 1
 		if not attore.puo_agire() or fuggiti.has(attore.nome):
 			continue
+		# GURPS: chi e' stordito tira su HT per riprendersi, e perde il turno (B420).
+		if Prove.gurps() and attore.stordito:
+			if GurpsCombattimento.riprenditi(partita.dadi, attore):
+				_nota("%s si riprende dallo stordimento." % attore.nome)
+			else:
+				_nota("%s è ancora stordito." % attore.nome)
+			continue
 		if tormenti.has(attore.nome) and _subisci_tormento(attore):
 			continue
 		if int(immobili.get(attore.nome, 0)) > 0:
@@ -339,6 +348,12 @@ func _nuovo_round() -> void:
 
 
 func _fine_round() -> void:
+	if Prove.gurps():
+		# Sotto zero PF, a ogni round, un tiro su HT per restare in piedi.
+		for chi in investigatori + creature:
+			if chi.pf <= 0 and not chi.svenuto and not chi.morto:
+				if not GurpsCombattimento.resta_cosciente(partita.dadi, chi):
+					_nota("%s crolla privo di sensi." % chi.nome)
 	for inv in investigatori:
 		if inv.morente:
 			Combattimento.tiro_morente(partita.dadi, inv)
@@ -442,7 +457,7 @@ func _spina(c: Investigatore, bersaglio: Investigatore, regola: Dictionary) -> v
 
 func _morso(c: Investigatore, bersaglio: Investigatore, scelta: Dictionary) -> void:
 	var tipo: Dictionary = _tipo_di(c)
-	var arma := {"nome": "Morso", "danno": tipo.get("danno", "1D3"), "abilita": "Combattere (Rissa)", "trafigge": false}
+	var arma := {"nome": "Morso", "danno": tipo.get("danno", "1D3"), "abilita": tipo.get("abilita_attacco", "Combattere (Rissa)"), "trafigge": false, "tipo": tipo.get("tipo_danno", "cr")}
 	var arma_difesa: Dictionary = _arma(bersaglio, scelta.get("arma", "disarmato"))
 	var r: Dictionary = Combattimento.attacco_mischia(partita.dadi, c, bersaglio, arma, scelta.get("risposta", Combattimento.SCHIVATA), {
 		"penalita": _limita(penalita_di(c, true)), "bonus": 1 if sorpresi.has(bersaglio.nome) else 0, "penalita_difensore": _limita(penalita_di(bersaglio, false)),
@@ -471,7 +486,7 @@ func _morso(c: Investigatore, bersaglio: Investigatore, scelta: Dictionary) -> v
 				_racconta("assorbito", c, bersaglio, "contrattacco: %d contro corazza %d" % [ferite.get("lordo", 0), c.armatura], r)
 			_caduta(c)
 		"evitato":
-			_racconta("schivato", c, bersaglio, "", r)
+			_racconta("parato" if str(r.get("difesa", {}).get("tipo", "")) == "parata" else "schivato", c, bersaglio, "", r)
 		_:
 			_racconta("manca", c, bersaglio, "", r)
 
@@ -487,7 +502,7 @@ func _attacca(inv: Investigatore, o: Dictionary) -> void:
 		"bonus": 1 if sorpresi.has(c.nome) else 0,
 		"penalita": _limita(penalita_di(inv, false) + (1 if mirato else 0)),
 		"penalita_difensore": _limita(penalita_di(c, true)), "ignora_armatura": mirato,
-		"arma_difensore": {"danno": _tipo_di(c).get("danno", "1D3"), "abilita": "Combattere (Rissa)"},
+		"arma_difensore": {"danno": _tipo_di(c).get("danno", "1D3"), "abilita": _tipo_di(c).get("abilita_attacco", "Combattere (Rissa)")},
 	})
 	# Debolezza: un'arma precisa (per esempio il pugnale dello stregone)
 	# lo distrugge al primo colpo, qualunque sia la sua protezione.
@@ -506,6 +521,8 @@ func _attacca(inv: Investigatore, o: Dictionary) -> void:
 		"contrattacco":
 			_racconta("colpisce", c, inv, "%s contrattacca: %d danni a %s" % [c.nome, r["danno_al_attaccante"], inv.nome], r)
 			_stato_investigatore(inv)
+		"evitato":
+			_racconta("difeso", c, inv, "", r)
 		_:
 			_racconta("mancato", c, inv, "", r)
 
