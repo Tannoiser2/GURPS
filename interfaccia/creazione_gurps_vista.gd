@@ -9,8 +9,11 @@ signal annulla
 
 const PASSI := [["base", "Modello e punti"], ["attributi", "Attributi"], ["tratti", "Vantaggi e svantaggi"], ["abilita", "Abilità"], ["riepilogo", "Nome e riepilogo"]]
 const BUDGET := [[75, "Gente comune"], [100, "Esperti"], [150, "Eroi"], [250, "Leggende"]]
-const PER_PAGINA_TRATTI := 20
-const PER_PAGINA_ABILITA := 24
+## Altezza di una riga di tratti e di abilita', e larghezza minima di una colonna.
+const RIGA_TRATTO := 30
+const RIGA_ABILITA := 30
+const COLONNA_TRATTO := 300
+const COLONNA_ABILITA := 250
 
 var c: GurpsCreazione
 var amb: Ambientazione
@@ -79,6 +82,17 @@ func _ready() -> void:
 	_avanti.pressed.connect(_prossimo)
 	piede.add_child(_avanti)
 	_disegna()
+	# Colonne e righe dipendono dalla finestra: si ridisegna se cambia.
+	get_viewport().size_changed.connect(_disegna)
+
+
+## Quante colonne e righe di voci stanno nella finestra, sotto testata,
+## schede, riga dei comandi, sfoglia pagine e piede.
+func _griglia_per(larghezza_colonna: int, altezza_riga: int, separazione: int) -> Vector2i:
+	var area: Vector2 = get_viewport_rect().size
+	var colonne: int = clampi(int((area.x - 32) / larghezza_colonna), 2, 6)
+	var righe: int = maxi(4, int((area.y - 300) / (altezza_riga + separazione)))
+	return Vector2i(colonne, righe)
 
 
 func _vai(passo: int) -> void:
@@ -228,26 +242,69 @@ func _tratti() -> void:
 	var catalogo: Dictionary = c.catalogo()
 	var elenco: Array = catalogo.keys().filter(func(k): return str(catalogo[k].get("tipo", "")) == _tipo_tratti)
 	elenco.sort()
-	var pagine: int = maxi(1, ceili(float(elenco.size()) / PER_PAGINA_TRATTI))
+	var g: Vector2i = _griglia_per(COLONNA_TRATTO, RIGA_TRATTO, 4)
+	var per_pagina: int = g.x * g.y
+	var pagine: int = maxi(1, ceili(float(elenco.size()) / per_pagina))
 	_pagina = clampi(_pagina, 0, pagine - 1)
 	var griglia := GridContainer.new()
-	griglia.columns = 2
+	griglia.columns = g.x
 	griglia.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	griglia.add_theme_constant_override("h_separation", 8)
-	griglia.add_theme_constant_override("v_separation", 6)
+	griglia.add_theme_constant_override("h_separation", 6)
+	griglia.add_theme_constant_override("v_separation", 4)
 	_corpo.add_child(griglia)
-	for n in elenco.slice(_pagina * PER_PAGINA_TRATTI, (_pagina + 1) * PER_PAGINA_TRATTI):
+	# In colonna: si legge dall'alto in basso, poi la colonna dopo.
+	var pagina: Array = elenco.slice(_pagina * per_pagina, (_pagina + 1) * per_pagina)
+	var righe: int = ceili(float(pagina.size()) / g.x)
+	var ordinate: Array = []
+	for r in range(righe):
+		for k in range(g.x):
+			var i: int = k * righe + r
+			ordinate.append(pagina[i] if i < pagina.size() else "")
+	for n in ordinate:
+		if n == "":
+			griglia.add_child(Control.new())
+			continue
 		var preso: bool = c.vantaggi.has(n) or c.svantaggi.has(n)
 		var voce: Dictionary = catalogo[n]
-		var b: Button = Stile.bottone("%s (%d)  %s" % [n, int(voce.get("punti", 0)), str(voce.get("note", "")).left(70)], "primario" if preso else "normale", Vector2(300, 40))
+		var b: Button = Stile.bottone("%s (%d)  %s" % [n, int(voce.get("punti", 0)), str(voce.get("note", ""))], "primario" if preso else "normale", Vector2(COLONNA_TRATTO - 10, RIGA_TRATTO))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.tooltip_text = str(voce.get("note", ""))
-		b.add_theme_font_size_override("font_size", 13)
+		_compatto(b, 12, 8)
 		var nome_t: String = n
 		b.pressed.connect(func(): c.scambia_tratto(nome_t); _disegna())
 		griglia.add_child(b)
 	_corpo.add_child(_sfoglia(pagine))
+
+
+## Nomi lunghi accorciati per stare in colonna (il nome intero resta nel suggerimento).
+const ABBREVIAZIONI := [["(Fucile a pompa)", "(Pompa)"], ["Elettronica (Comunicazioni)", "Elettr. (Comunic.)"], ["Armi da fuoco (", "A. fuoco ("], ["Arma da lancio (", "Lancio ("], ["(Comunicazioni)", "(Comunic.)"],
+	["(Automobile)", "(Auto)"], ["Conoscenza dei luoghi", "Conosc. luoghi"], ["Analisi d'intelligence", "Analisi intellig."],
+	["Sopravvivenza urbana", "Sopravv. urbana"], ["Addestrare animali", "Addestr. animali"], ["Parlare in pubblico", "Parlare in pubbl."],
+	["Strumento musicale", "Strum. musicale"]]
+
+
+static func _breve(nome: String) -> String:
+	var t: String = nome
+	for a in ABBREVIAZIONI:
+		t = t.replace(a[0], a[1])
+	return t
+
+
+## Un bottone basso: testo piu' piccolo e margini interni ridotti.
+func _compatto(b: Button, font: int, lati: int) -> void:
+	b.add_theme_font_size_override("font_size", font)
+	for stato in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var st: StyleBox = b.get_theme_stylebox(stato)
+		if st is StyleBoxFlat:
+			var piccolo: StyleBoxFlat = st.duplicate()
+			piccolo.content_margin_top = 1
+			piccolo.content_margin_bottom = 1
+			piccolo.content_margin_left = lati
+			piccolo.content_margin_right = lati
+			b.add_theme_stylebox_override(stato, piccolo)
 
 
 func _sfoglia(pagine: int) -> Control:
@@ -284,16 +341,22 @@ func _abilita() -> void:
 	tutte.sort()
 	if _solo_scelte:
 		tutte = tutte.filter(func(k): return c.abilita_punti.has(k))
-	var pagine: int = maxi(1, ceili(float(tutte.size()) / PER_PAGINA_ABILITA))
+	var g: Vector2i = _griglia_per(COLONNA_ABILITA, RIGA_ABILITA, 3)
+	var per_pagina: int = g.x * g.y
+	var pagine: int = maxi(1, ceili(float(tutte.size()) / per_pagina))
 	_pagina = clampi(_pagina, 0, pagine - 1)
 	var griglia := GridContainer.new()
-	griglia.columns = 2
+	griglia.columns = g.x
 	griglia.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	griglia.add_theme_constant_override("h_separation", 16)
-	griglia.add_theme_constant_override("v_separation", 4)
+	griglia.add_theme_constant_override("h_separation", 14)
+	griglia.add_theme_constant_override("v_separation", 3)
 	_corpo.add_child(griglia)
-	for n in tutte.slice(_pagina * PER_PAGINA_ABILITA, (_pagina + 1) * PER_PAGINA_ABILITA):
-		griglia.add_child(_riga_abilita(n))
+	var pagina: Array = tutte.slice(_pagina * per_pagina, (_pagina + 1) * per_pagina)
+	var righe: int = ceili(float(pagina.size()) / g.x)
+	for r in range(righe):
+		for k in range(g.x):
+			var i: int = k * righe + r
+			griglia.add_child(_riga_abilita(pagina[i]) if i < pagina.size() else Control.new())
 	_corpo.add_child(_sfoglia(pagine))
 
 
@@ -303,19 +366,27 @@ func _riga_abilita(n: String) -> Control:
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 6)
 	riga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var nome_l: Label = Stile.etichetta("%s  %s/%s" % [n, d.get("attributo", "IQ"), d.get("difficolta", "M")], 14, Stile.TESTO if punti > 0 else Stile.TENUE, 160)
+	riga.custom_minimum_size = Vector2(COLONNA_ABILITA - 14, RIGA_ABILITA)
+	var nome_l: Label = Stile.etichetta(_breve(n), 12, Stile.TESTO if punti > 0 else Stile.TENUE, 90)
 	nome_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nome_l.clip_text = true
+	nome_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nome_l.tooltip_text = "%s  %s/%s" % [n, d.get("attributo", "IQ"), d.get("difficolta", "M")]
+	nome_l.mouse_filter = Control.MOUSE_FILTER_PASS
 	riga.add_child(nome_l)
-	var meno: Button = Stile.bottone("-", "normale", Vector2(40, 34))
+	var tipo: Label = Stile.etichetta("%s/%s" % [d.get("attributo", "IQ"), d.get("difficolta", "M")], 10, Stile.TENUE, 38)
+	riga.add_child(tipo)
+	var meno: Button = Stile.bottone("-", "normale", Vector2(28, 28))
+	_compatto(meno, 14, 2)
 	meno.disabled = punti <= 0
 	meno.pressed.connect(func(): c.cambia_abilita(n, -1); _disegna())
 	riga.add_child(meno)
 	var lv: int = c.livello(n)
-	var v: Label = Stile.etichetta(("%d (%dp)" % [lv, punti]) if punti > 0 else (str(lv) if lv > 0 else "-"), 15, Stile.ACCENTO if punti > 0 else Stile.TENUE, 70)
+	var v: Label = Stile.etichetta(("%d (%dp)" % [lv, punti]) if punti > 0 else (str(lv) if lv > 0 else "-"), 12, Stile.ACCENTO if punti > 0 else Stile.TENUE, 46)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	riga.add_child(v)
-	var piu: Button = Stile.bottone("+", "normale", Vector2(40, 34))
+	var piu: Button = Stile.bottone("+", "normale", Vector2(28, 28))
+	_compatto(piu, 14, 2)
 	piu.pressed.connect(func(): c.cambia_abilita(n, 1); _disegna())
 	riga.add_child(piu)
 	return riga
