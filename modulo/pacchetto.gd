@@ -17,6 +17,10 @@ var errore: String = ""
 
 static func leggi(byte: PackedByteArray) -> Pacchetto:
 	var p := Pacchetto.new()
+	# Nel browser uno zip enorme non si apre: meglio dirlo chiaramente.
+	if byte.size() > 50 * 1024 * 1024:
+		p.errore = "Il file è troppo grande (%d MB): un modulo deve stare sotto i 50 MB." % (byte.size() / (1024 * 1024))
+		return p
 	var scrittura := FileAccess.open(TEMPORANEO, FileAccess.WRITE)
 	if scrittura == null:
 		p.errore = "Impossibile preparare il file temporaneo."
