@@ -15,9 +15,7 @@ var _prima: Button
 var _dopo: Button
 var _scala: float = 1.0
 var _spostamento := Vector2.ZERO
-var _tocchi: Dictionary = {}
-var _distanza_iniziale: float = 0.0
-var _scala_iniziale: float = 1.0
+var tocco := ToccoMappa.new()
 
 
 ## documenti: [{"titolo": testo, "texture": Texture2D}]
@@ -125,16 +123,35 @@ var _tempi: Dictionary = {}
 ## Un dito alzato fuori dall'area va dimenticato comunque.
 func _input(evento: InputEvent) -> void:
 	if evento is InputEventScreenTouch and not evento.pressed:
-		_tocchi.erase(evento.index)
+		tocco.tocchi.erase(evento.index)
 
 
 func _input_area(evento: InputEvent) -> void:
-	if evento is InputEventMouseButton and evento.pressed:
+	# il mouse finto generato dal tocco non sposta il documento: il tocco è già gestito qui
+	if ToccoMappa.mouse_finto(evento):
+		return
+	if evento is InputEventScreenTouch or evento is InputEventScreenDrag:
+		# gesti con le dita (modulo comune ToccoMappa): un dito sposta, due dita pizzicano;
+		# dopo un gesto a due dita il dito rimasto non sposta il documento finché non si staccano tutte
+		var ora: int = Time.get_ticks_msec()
+		if evento is InputEventScreenTouch and evento.pressed:
+			# Su iPad ogni tocco ha un numero nuovo: si tengono solo dita vive.
+			for indice in tocco.tocchi.keys():
+				if ora - int(_tempi.get(indice, 0)) > 2000:
+					tocco.tocchi.erase(indice)
+		var g := tocco.evento(evento)
+		_tempi[evento.index] = ora
+		if g["zoom"] != 1.0:
+			_zoom(g["zoom"], g["centro"])
+		if g["sposta"] != Vector2.ZERO:
+			_spostamento += g["sposta"]
+			_applica()
+	elif evento is InputEventMouseButton and evento.pressed:
 		if evento.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_zoom(1.15, evento.position)
 		elif evento.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_zoom(1.0 / 1.15, evento.position)
-	elif evento is InputEventMouseMotion and evento.button_mask & MOUSE_BUTTON_MASK_LEFT and _tocchi.size() < 2:
+	elif evento is InputEventMouseMotion and evento.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		_spostamento += evento.relative
 		_applica()
 	elif evento is InputEventMagnifyGesture:
@@ -142,28 +159,3 @@ func _input_area(evento: InputEvent) -> void:
 	elif evento is InputEventPanGesture:
 		_spostamento -= evento.delta * 8
 		_applica()
-	elif evento is InputEventScreenTouch:
-		if evento.pressed:
-			# Su iPad ogni tocco ha un numero nuovo: si tengono solo dita vive.
-			var ora: int = Time.get_ticks_msec()
-			for indice in _tocchi.keys():
-				if ora - int(_tempi.get(indice, 0)) > 2000:
-					_tocchi.erase(indice)
-			_tocchi[evento.index] = evento.position
-			_tempi[evento.index] = ora
-		else:
-			_tocchi.erase(evento.index)
-		if _tocchi.size() == 2:
-			var p: Array = _tocchi.values()
-			_distanza_iniziale = p[0].distance_to(p[1])
-			_scala_iniziale = _scala
-	elif evento is InputEventScreenDrag:
-		_tocchi[evento.index] = evento.position
-		_tempi[evento.index] = Time.get_ticks_msec()
-		if _tocchi.size() == 2 and _distanza_iniziale > 0:
-			var p2: Array = _tocchi.values()
-			var centro: Vector2 = (p2[0] + p2[1]) / 2
-			_zoom((_scala_iniziale * p2[0].distance_to(p2[1]) / _distanza_iniziale) / _scala, centro)
-		elif _tocchi.size() == 1:
-			_spostamento += evento.relative
-			_applica()
