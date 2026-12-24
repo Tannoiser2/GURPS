@@ -307,10 +307,11 @@ static func _difesa_gurps(difensore: Investigatore, risposta: String, opzioni: D
 	if risposta == CONTRATTACCO and not a_distanza:
 		var arma_dif: Dictionary = opzioni.get("arma_difensore", {})
 		var abilita: int = _livello_arma(difensore, arma_dif, "Rissa")
-		var parata: int = 3 + abilita / 2 - 4 * difensore.risposte_round
+		var parata: int = 3 + abilita / 2 - 4 * difensore.risposte_round + difensore.effetto("difesa") + difensore.effetto("parata")
 		if parata > valore:
 			tipo = "parata"
 			valore = parata
+	valore += int(difensore.magie.get("difesa", 0)) + (int(difensore.magie.get("schivata", 0)) if tipo == "schivata" else 0) - int(difensore.magie.get("malus", 0)) / 2
 	valore -= 4 if difensore.stordito else 0
 	valore -= 3 if difensore.a_terra else 0
 	valore -= int(opzioni.get("penalita_difensore", 0)) * Prove.DADO_GURPS
@@ -323,7 +324,7 @@ static func _difesa_gurps(difensore: Investigatore, risposta: String, opzioni: D
 ## tenta la difesa attiva (un colpo critico non si difende); il danno passa
 ## la RD, si moltiplica per il tipo e diventa ferita.
 static func _mischia_gurps(dadi: Dadi, attaccante: Investigatore, difensore: Investigatore, arma: Dictionary, risposta: String, opzioni: Dictionary) -> Dictionary:
-	var mod: int = (int(opzioni.get("bonus", 0)) - int(opzioni.get("penalita", 0))) * Prove.DADO_GURPS - attaccante.shock
+	var mod: int = (int(opzioni.get("bonus", 0)) - int(opzioni.get("penalita", 0))) * Prove.DADO_GURPS - attaccante.shock + _magie_attacco(attaccante, difensore)
 	if attaccante.a_terra:
 		mod -= 4
 	var livello: int = _livello_arma(attaccante, arma, "Rissa")
@@ -355,8 +356,8 @@ static func _mischia_gurps(dadi: Dadi, attaccante: Investigatore, difensore: Inv
 ## toglie un colpo.
 static func _spara_gurps(dadi: Dadi, tiratore: Investigatore, bersaglio: Investigatore, arma: Dictionary, opzioni: Dictionary) -> Dictionary:
 	var colpi: int = clampi(int(opzioni.get("colpi", 1)), 1, maxi(int(arma.get("colpi_round", 1)), 1))
-	var mod: int = (int(opzioni.get("bonus", 0)) - int(opzioni.get("penalita", 0))) * Prove.DADO_GURPS - tiratore.shock
-	mod += 1 if colpi >= 5 else 0
+	var mod: int = (int(opzioni.get("bonus", 0)) - int(opzioni.get("penalita", 0))) * Prove.DADO_GURPS - tiratore.shock + _magie_attacco(tiratore, bersaglio)
+	mod += bonus_raffica(colpi)
 	mod -= 2 if bersaglio.in_copertura else 0
 	var livello: int = _livello_arma(tiratore, arma, "Armi da fuoco (Pistola)")
 	var att: Dictionary = GurpsTiri.prova(dadi, livello, mod)
@@ -386,7 +387,7 @@ static func _spara_gurps(dadi: Dadi, tiratore: Investigatore, bersaglio: Investi
 ## Danno GURPS: la RD toglie i suoi punti, il resto si moltiplica per il
 ## tipo (taglio x1,5, impalante x2...) e diventa ferita.
 static func _ferita_gurps(dadi: Dadi, inv: Investigatore, punti: int, ignora_armatura: bool, tipo: String) -> Dictionary:
-	var rd: int = 0 if ignora_armatura else inv.armatura
+	var rd: int = 0 if ignora_armatura else inv.armatura + int(inv.magie.get("rd", 0))
 	var passa: int = maxi(punti - rd, 0)
 	var ferita: int = 0
 	if passa > 0:
@@ -403,6 +404,22 @@ static func _ferita_gurps(dadi: Dadi, inv: Investigatore, punti: int, ignora_arm
 	esito["svenuto"] = inv.svenuto
 	esito["morto"] = inv.morto
 	return esito
+
+
+## Il bonus per tanti colpi in un turno (B373).
+static func bonus_raffica(colpi: int) -> int:
+	if colpi < 5:
+		return 0
+	if colpi < 17:
+		return (colpi - 1) / 4
+	return 4 if colpi < 25 else 5
+
+
+## Quanto pesano sul tiro per colpire la magia e i tratti: malus addosso a
+## chi attacca, bersaglio invisibile. Chi attacca smette di essere invisibile.
+static func _magie_attacco(attaccante: Investigatore, bersaglio: Investigatore) -> int:
+	attaccante.magie.erase("invisibile")
+	return attaccante.effetto("attacco") - int(attaccante.magie.get("malus", 0)) - (6 if bersaglio.magie.has("invisibile") else 0)
 
 
 ## Una prova GURPS nella forma che il resto del gioco si aspetta.

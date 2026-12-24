@@ -7,13 +7,14 @@ extends Control
 signal finito(scheda: Dictionary)
 signal annulla
 
-const PASSI := [["base", "Modello e punti"], ["attributi", "Attributi"], ["tratti", "Vantaggi e svantaggi"], ["abilita", "Abilità"], ["riepilogo", "Nome e riepilogo"]]
+const PASSI := [["base", "Modello e punti"], ["attributi", "Attributi"], ["tratti", "Vantaggi e svantaggi"], ["abilita", "Abilità e magia"], ["riepilogo", "Nome e armi"]]
 const BUDGET := [[75, "Gente comune"], [100, "Esperti"], [150, "Eroi"], [250, "Leggende"]]
 ## Altezza di una riga di tratti e di abilita', e larghezza minima di una colonna.
 const RIGA_TRATTO := 30
 const RIGA_ABILITA := 30
 const COLONNA_TRATTO := 300
 const COLONNA_ABILITA := 250
+const COLONNA_MAGIA := 325
 
 var c: GurpsCreazione
 var amb: Ambientazione
@@ -21,6 +22,12 @@ var _passo: int = 0
 var _pagina: int = 0
 var _tipo_tratti: String = "vantaggio"
 var _solo_scelte: bool = false
+var _magia: bool = false
+var _epoca: String = "Moderna"
+## Una pressione lunga (dito o mouse) apre la descrizione invece di scegliere.
+var _premuto: Dictionary = {}
+var _lunga: bool = false
+var _descrizione: Control
 var _corpo: VBoxContainer
 var _schede: HBoxContainer
 var _stato: Label
@@ -274,16 +281,80 @@ func _tratti() -> void:
 		b.tooltip_text = str(voce.get("note", ""))
 		_compatto(b, 12, 8)
 		var nome_t: String = n
-		b.pressed.connect(func(): c.scambia_tratto(nome_t); _disegna())
+		var titolo_t: String = "%s (%d punti)" % [n, int(voce.get("punti", 0))]
+		var nota_t: String = str(voce.get("note", ""))
+		_descrivibile(b, titolo_t, nota_t)
+		b.pressed.connect(func():
+			if _lunga:
+				_lunga = false
+				return
+			c.scambia_tratto(nome_t)
+			_disegna()
+			_stato.text = "%s: %s" % [titolo_t, nota_t])
 		griglia.add_child(b)
 	_corpo.add_child(_sfoglia(pagine))
+	_stato.text = "Tocca per scegliere, tieni premuto per leggere la descrizione."
+
+
+## Tenendo premuto un comando (o un nome) per mezzo secondo si apre la sua
+## descrizione intera: sull'iPad non c'e' il mouse che ci passa sopra.
+func _descrivibile(b: Control, titolo: String, testo: String) -> void:
+	var giu := func():
+		var segno := RefCounted.new()
+		_premuto = {"segno": segno}
+		_lunga = false
+		await get_tree().create_timer(0.45).timeout
+		if is_inside_tree() and _premuto.get("segno") == segno:
+			_lunga = true
+			_mostra_descrizione(titolo, testo)
+	var su := func(): _premuto = {}
+	if b is Button:
+		b.button_down.connect(giu)
+		b.button_up.connect(su)
+	else:
+		b.mouse_filter = Control.MOUSE_FILTER_STOP
+		b.gui_input.connect(func(e: InputEvent):
+			# Un nome non fa altro: basta un tocco.
+			if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+				_mostra_descrizione(titolo, testo))
+
+
+func _mostra_descrizione(titolo: String, testo: String) -> void:
+	if _descrizione != null and is_instance_valid(_descrizione):
+		_descrizione.queue_free()
+	var velo := ColorRect.new()
+	velo.color = Color(0, 0, 0, 0.6)
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_descrizione = velo
+	add_child(velo)
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	velo.add_child(centro)
+	var largo: float = minf(560.0, get_viewport_rect().size.x - 60.0)
+	var quadro: PanelContainer = Stile.pannello(Stile.PANNELLO)
+	quadro.custom_minimum_size = Vector2(largo, 0)
+	centro.add_child(quadro)
+	var colonna := VBoxContainer.new()
+	colonna.add_theme_constant_override("separation", 12)
+	quadro.add_child(Stile.margine(colonna, 14))
+	colonna.add_child(Stile.a_capo(Stile.titolo(titolo, 22, Stile.ACCENTO, largo - 60)))
+	colonna.add_child(Stile.a_capo(Stile.etichetta(testo, 17, Stile.TESTO, largo - 60)))
+	var chiudi: Button = Stile.bottone("Chiudi", "primario", Vector2(140, 46))
+	chiudi.size_flags_horizontal = Control.SIZE_SHRINK_END
+	colonna.add_child(chiudi)
+	var via := func(): velo.queue_free()
+	chiudi.pressed.connect(via)
+	velo.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed:
+			velo.queue_free())
 
 
 ## Nomi lunghi accorciati per stare in colonna (il nome intero resta nel suggerimento).
 const ABBREVIAZIONI := [["(Fucile a pompa)", "(Pompa)"], ["Elettronica (Comunicazioni)", "Elettr. (Comunic.)"], ["Armi da fuoco (", "A. fuoco ("], ["Arma da lancio (", "Lancio ("], ["(Comunicazioni)", "(Comunic.)"],
 	["(Automobile)", "(Auto)"], ["Conoscenza dei luoghi", "Conosc. luoghi"], ["Analisi d'intelligence", "Analisi intellig."],
 	["Sopravvivenza urbana", "Sopravv. urbana"], ["Addestrare animali", "Addestr. animali"], ["Parlare in pubblico", "Parlare in pubbl."],
-	["Strumento musicale", "Strum. musicale"]]
+	["Strumento musicale", "Strum. musicale"], ["Attacco innato (Proiettile)", "Proiettile magico"]]
 
 
 static func _breve(nome: String) -> String:
@@ -331,17 +402,34 @@ func _abilita() -> void:
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 8)
 	_corpo.add_child(riga)
-	var spiega: Label = Stile.a_capo(Stile.etichetta("Punti per abilità: 1, 2, 4, 8, 12... Facile (F), Media (M), Difficile (D), Molto difficile (MD). Senza punti vale il predefinito. Spesi: %d." % c.costo_abilita(), 14, Stile.TENUE, 300))
+	for quale in [["Abilità", false], ["Incantesimi", true]]:
+		var scheda: Button = Stile.bottone(quale[0], "primario" if _magia == quale[1] else "normale", Vector2(120, 40))
+		var m: bool = quale[1]
+		scheda.pressed.connect(func(): _magia = m; _pagina = 0; _disegna())
+		riga.add_child(scheda)
+	var testo_spiega: String = "Punti: 1, 2, 4, 8, 12... Tocca un nome per sapere che cosa fa. Spesi: %d." % c.costo_abilita()
+	if _magia:
+		testo_spiega = "Gli incantesimi sono abilità Difficili su IQ, più il Talento Magico. Tocca un nome per la descrizione."
+		if c.talento() < 0:
+			testo_spiega = "Per imparare incantesimi serve il vantaggio Talento Magico (passo 3). Tocca un nome per la descrizione."
+	var spiega: Label = Stile.a_capo(Stile.etichetta(testo_spiega, 14, Stile.TENUE, 200))
 	spiega.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	riga.add_child(spiega)
 	var filtro: Button = Stile.bottone("Solo le mie" if not _solo_scelte else "Tutte", "normale", Vector2(130, 40))
 	filtro.pressed.connect(func(): _solo_scelte = not _solo_scelte; _pagina = 0; _disegna())
 	riga.add_child(filtro)
-	var tutte: Array = amb.abilita_base().keys()
-	tutte.sort()
+	var tutte: Array = c.grimorio().keys() if _magia else amb.abilita_base().keys()
+	if _magia:
+		# Per scuola, e dentro la scuola prima quelli senza prerequisiti.
+		var ordine: Dictionary = {}
+		for i in range(tutte.size()):
+			ordine[tutte[i]] = "%s %03d" % [c.grimorio()[tutte[i]].get("scuola", ""), i]
+		tutte.sort_custom(func(x, y): return ordine[x] < ordine[y])
+	else:
+		tutte.sort()
 	if _solo_scelte:
 		tutte = tutte.filter(func(k): return c.abilita_punti.has(k))
-	var g: Vector2i = _griglia_per(COLONNA_ABILITA, RIGA_ABILITA, 3)
+	var g: Vector2i = _griglia_per(COLONNA_MAGIA if _magia else COLONNA_ABILITA, RIGA_ABILITA, 3)
 	var per_pagina: int = g.x * g.y
 	var pagine: int = maxi(1, ceili(float(tutte.size()) / per_pagina))
 	_pagina = clampi(_pagina, 0, pagine - 1)
@@ -366,30 +454,55 @@ func _riga_abilita(n: String) -> Control:
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 6)
 	riga.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	riga.custom_minimum_size = Vector2(COLONNA_ABILITA - 14, RIGA_ABILITA)
-	var nome_l: Label = Stile.etichetta(_breve(n), 12, Stile.TESTO if punti > 0 else Stile.TENUE, 90)
+	riga.custom_minimum_size = Vector2((COLONNA_ABILITA if c.grimorio().get(n, {}).is_empty() else COLONNA_MAGIA) - 14, RIGA_ABILITA)
+	var nome_l: Label = Stile.etichetta(_breve(n) if not c.grimorio().has(n) else n, 12, Stile.TESTO if punti > 0 else Stile.TENUE, 90)
 	nome_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nome_l.clip_text = true
 	nome_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	nome_l.tooltip_text = "%s  %s/%s" % [n, d.get("attributo", "IQ"), d.get("difficolta", "M")]
-	nome_l.mouse_filter = Control.MOUSE_FILTER_PASS
 	riga.add_child(nome_l)
-	var tipo: Label = Stile.etichetta("%s/%s" % [d.get("attributo", "IQ"), d.get("difficolta", "M")], 10, Stile.TENUE, 38)
+	var inc: Dictionary = c.grimorio().get(n, {})
+	_descrivibile(nome_l, n, _spiega_abilita(n, d, inc))
+	var manca: String = c.manca_per(n) if not inc.is_empty() else ""
+	var tipo: Label = Stile.etichetta(str(inc["scuola"]) if not inc.is_empty() else "%s/%s" % [d.get("attributo", "IQ"), d.get("difficolta", "M")], 10, Stile.TENUE, 38 if inc.is_empty() else 104)
 	riga.add_child(tipo)
 	var meno: Button = Stile.bottone("-", "normale", Vector2(28, 28))
 	_compatto(meno, 14, 2)
 	meno.disabled = punti <= 0
 	meno.pressed.connect(func(): c.cambia_abilita(n, -1); _disegna())
 	riga.add_child(meno)
-	var lv: int = c.livello(n)
+	var lv: int = c.livello_totale(n)
 	var v: Label = Stile.etichetta(("%d (%dp)" % [lv, punti]) if punti > 0 else (str(lv) if lv > 0 else "-"), 12, Stile.ACCENTO if punti > 0 else Stile.TENUE, 46)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	riga.add_child(v)
 	var piu: Button = Stile.bottone("+", "normale", Vector2(28, 28))
 	_compatto(piu, 14, 2)
+	piu.disabled = not manca.is_empty() and punti <= 0
 	piu.pressed.connect(func(): c.cambia_abilita(n, 1); _disegna())
 	riga.add_child(piu)
 	return riga
+
+
+const ATTRIBUTI := {"ST": "Forza", "DX": "Destrezza", "IQ": "Intelligenza", "HT": "Salute", "Vol": "Volontà", "Per": "Percezione"}
+const DIFFICOLTA := {"F": "Facile", "M": "Media", "D": "Difficile", "MD": "Molto difficile"}
+
+func _spiega_abilita(n: String, d: Dictionary, inc: Dictionary) -> String:
+	var righe: Array = []
+	if not inc.is_empty():
+		righe.append(str(inc.get("descrizione", "")))
+		var minimo: int = int(inc.get("costo_pm", 1))
+		var massimo: int = int(inc.get("costo_max", minimo))
+		righe.append("Scuola: %s. Energia: %s." % [inc.get("scuola", ""), str(minimo) if minimo == massimo else "da %d a %d" % [minimo, massimo]])
+		righe.append("Si usa %s." % ("negli scontri e fuori" if inc.has("effetto") and inc.has("fuori") else ("negli scontri" if inc.has("effetto") else "fuori dagli scontri")))
+		var manca: String = c.manca_per(n)
+		if not inc.get("prerequisiti", []).is_empty():
+			righe.append("Richiede: %s." % ", ".join(inc["prerequisiti"]))
+		if not manca.is_empty() and c.talento() < 0:
+			righe.append(manca)
+	else:
+		righe.append("Abilità %s su %s." % [DIFFICOLTA.get(str(d.get("difficolta", "M")), ""), ATTRIBUTI.get(str(d.get("attributo", "IQ")), "")])
+		righe.append("Senza punti: %s." % ("livello %d" % c.livello_totale(n) if d.get("predefinito", true) and int(c.abilita_punti.get(n, 0)) == 0 else ("si usa il predefinito, più basso" if d.get("predefinito", true) else "non si può usare")))
+	return "\n".join(righe)
 
 
 # --- Passo 5: nome e riepilogo ----------------------------------------------------
@@ -412,7 +525,7 @@ func _riepilogo() -> void:
 	var descrizione := TextEdit.new()
 	descrizione.text = str(c.trascorsi.get("descrizione", ""))
 	descrizione.placeholder_text = "Chi è, da dove viene, che cosa vuole (facoltativo)"
-	descrizione.custom_minimum_size = Vector2(300, 80)
+	descrizione.custom_minimum_size = Vector2(300, 54)
 	descrizione.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	descrizione.text_changed.connect(func(): c.trascorsi["descrizione"] = descrizione.text)
 	_corpo.add_child(descrizione)
@@ -422,17 +535,68 @@ func _riepilogo() -> void:
 	testo.append("Vantaggi: %s" % (", ".join(c.vantaggi) if not c.vantaggi.is_empty() else "nessuno"))
 	testo.append("Svantaggi: %s" % (", ".join(c.svantaggi) if not c.svantaggi.is_empty() else "nessuno"))
 	var abilita: Array = []
+	var magie: Array = []
 	var nomi: Array = c.abilita_punti.keys()
 	nomi.sort()
 	for n in nomi:
-		abilita.append("%s %d" % [n, c.livello(n)])
+		(magie if c.grimorio().has(n) else abilita).append("%s %d" % [n, c.livello_totale(n)])
 	testo.append("Abilità: %s" % (", ".join(abilita) if not abilita.is_empty() else "nessuna"))
+	if not magie.is_empty():
+		testo.append("Incantesimi: %s" % ", ".join(magie))
 	testo.append("Punti: attributi %d, secondarie %d, vantaggi %d, svantaggi %d, abilità %d; ne restano %d." % [
 		c.costo_attributi(), c.costo_secondarie(), c.costo_vantaggi(), c.costo_svantaggi(), c.costo_abilita(), c.restano()])
-	var l: Label = Stile.a_capo(Stile.etichetta("\n".join(testo), 15, Stile.TESTO, 300))
-	l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var l: Label = Stile.a_capo(Stile.etichetta("\n".join(testo), 13, Stile.TESTO, 300))
 	_corpo.add_child(l)
+	_scelta_armi()
 	_controlla()
+
+
+## Le armi di partenza, per epoca: un tocco per prenderla o lasciarla.
+func _scelta_armi() -> void:
+	var testa := HBoxContainer.new()
+	testa.add_theme_constant_override("separation", 6)
+	_corpo.add_child(testa)
+	var t: Label = Stile.etichetta("Armi (%d di %d)" % [c.armi().size(), c.MASSIMO_ARMI], 15, Stile.ACCENTO, 110)
+	testa.add_child(t)
+	var catalogo: Array = amb.dati.get("catalogo_armi", []).filter(func(v): return not v.get("generica", false)).map(func(v): return v["arma"])
+	for e in ["Antica e fantastica", "Moderna", "Western e vapore", "Futura"]:
+		var b: Button = Stile.bottone(e, "primario" if e == _epoca else "normale", Vector2(120, 32))
+		_compatto(b, 13, 8)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var quale: String = e
+		b.pressed.connect(func(): _epoca = quale; _disegna())
+		testa.add_child(b)
+	# Quelle gia' prese restano in vista anche cambiando epoca.
+	var elenco: Array = catalogo.filter(func(a): return c.oggetti.has(a["nome"]) or a["epoche"].has(_epoca))
+	elenco.sort_custom(func(x, y): return [not c.oggetti.has(x["nome"]), not x["mischia"], x["nome"]] < [not c.oggetti.has(y["nome"]), not y["mischia"], y["nome"]])
+	var griglia := GridContainer.new()
+	griglia.columns = clampi(int((get_viewport_rect().size.x - 32) / 240.0), 3, 6)
+	griglia.add_theme_constant_override("h_separation", 6)
+	griglia.add_theme_constant_override("v_separation", 4)
+	_corpo.add_child(griglia)
+	var pg := GurpsPersonaggio.new()
+	pg.ST = int(c.scheda()["caratteristiche"]["ST"])
+	for a in elenco:
+		var nome_a: String = a["nome"]
+		var b: Button = Stile.bottone("%s  %s %s" % [nome_a, pg.risolvi_danno(a["danno"]), TIPI_BREVI.get(a["tipo"], "")], "primario" if c.oggetti.has(nome_a) else "normale", Vector2(200, 38))
+		_compatto(b, 12, 8)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_descrivibile(b, nome_a, "Danno %s (%s). Si usa con %s: hai %d.%s" % [a["danno"], TIPI_DANNO.get(a["tipo"], a["tipo"]), a["abilita"], c.livello_totale(a["abilita"]),
+			"" if a["mischia"] else "\nColpi: %d, fino a %d per turno.%s" % [int(a["munizioni"]), int(a["colpi_round"]), " Può sparare a raffica." if a.get("automatica", false) else ""]])
+		b.pressed.connect(func():
+			if _lunga:
+				_lunga = false
+				return
+			c.scambia_arma(nome_a)
+			_disegna())
+		griglia.add_child(b)
+
+
+const TIPI_BREVI := {"cr": "botta", "cut": "taglio", "imp": "punta", "pi": "colpo", "pi+": "colpo", "pi++": "colpo", "burn": "fuoco", "tox": "veleno"}
+const TIPI_DANNO := {"cr": "contundente", "cut": "taglio", "imp": "perforante", "pi": "proiettile", "pi+": "proiettile grosso", "pi++": "proiettile enorme", "burn": "fuoco", "tox": "veleno"}
 
 
 func _controlla() -> void:

@@ -37,10 +37,13 @@ static func applica(partita: Partita, inv: Investigatore, richiesta: String, ris
 			for conosciuto in inv.incantesimi:
 				if str(conosciuto).to_lower() == nome.to_lower():
 					var inc: Dictionary = partita.incantesimo(conosciuto)
-					if inc.get("combattimento", false) and not inc.has("effetti") and partita.scontro_richiesto.is_empty():
+					if inc.get("combattimento", false) and not inc.has("effetti") and not inc.has("fuori") and partita.scontro_richiesto.is_empty():
 						partita._scrivi("narrazione", "%s prepara %s, ma qui non c'è nessuno contro cui scagliarlo: si usa negli scontri." % [inv.nome, conosciuto], {"ia": true})
 						return {"ok": true, "tipo": "solo_testo"}
-					if not Magia.puo_lanciare(inv, inc):
+					if Prove.gurps() and not GurpsMagia.puo_lanciare(inv, inc, conosciuto):
+						partita._scrivi("narrazione", "%s non ha la forza per lanciare %s." % [inv.nome, conosciuto], {"ia": true})
+						return {"ok": true, "tipo": "solo_testo"}
+					if not Prove.gurps() and not Magia.puo_lanciare(inv, inc):
 						partita._scrivi("narrazione", "%s non ha la forza per lanciare %s: servono %d Punti Magia." % [inv.nome, conosciuto, int(inc.get("costo_pm", 0))], {"ia": true})
 						return {"ok": true, "tipo": "solo_testo"}
 					if not _pulito(risposta.get("testo", "")).is_empty():

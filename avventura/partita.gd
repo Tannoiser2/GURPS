@@ -664,9 +664,9 @@ func _avvisa_stanchezza(inv: Investigatore, ore_prima: int) -> void:
 		return
 	var ore: int = ore_sveglio(inv)
 	if ore_prima < STANCO and ore >= STANCO and ore < SFINITO:
-		_scrivi("narrazione", "%s è sveglio da diciotto ore: la stanchezza si fa sentire. Finché non dorme, un dado penalità ai tiri di abilità." % inv.nome, {"chi": inv.nome})
+		_scrivi("narrazione", "%s è sveglio da diciotto ore: la stanchezza si fa sentire. Finché non dorme, %s ai tiri di abilità." % [inv.nome, "-2" if inv.gurps else "un dado penalità"], {"chi": inv.nome})
 	elif ore_prima < SFINITO and ore >= SFINITO:
-		_scrivi("narrazione", "%s non dorme da un giorno intero: gli occhi bruciano, le mani tremano. Finché non dorme, due dadi penalità ai tiri di abilità." % inv.nome, {"chi": inv.nome})
+		_scrivi("narrazione", "%s non dorme da un giorno intero: gli occhi bruciano, le mani tremano. Finché non dorme, %s ai tiri di abilità." % [inv.nome, "-4" if inv.gurps else "due dadi penalità"], {"chi": inv.nome})
 
 
 ## Dove si puo' dormire qui: "letto" (albergo, casa), "casa" (si torna a
@@ -863,9 +863,10 @@ func avanza_tempo(quanti: int, inv: Investigatore = null) -> void:
 		var giorno_prima: int = minuti / 1440
 		var ora_prima: int = minuti / 60
 		minuti += quanti
-		# Un Punto Magia all'ora.
+		# Un Punto Magia all'ora; in GURPS un Punto Affaticamento ogni 10 minuti (B427).
 		for membro in gruppo:
-			membro.pm = mini(membro.pm + (minuti / 60 - ora_prima), membro.pm_max)
+			var ripresi: int = (minuti / 10 - (minuti - quanti) / 10) if membro.gurps else (minuti / 60 - ora_prima)
+			membro.pm = mini(membro.pm + ripresi, membro.pm_max)
 		if minuti / 1440 > giorno_prima:
 			for membro in gruppo:
 				membro.nuovo_giorno()
@@ -1011,6 +1012,11 @@ func esegui(id_azione: String, inv: Investigatore, abilita_scelta: String = "") 
 		aiuto = str(inv.get_meta("dado_bonus_magia"))
 		inv.remove_meta("dado_bonus_magia")
 		bonus += 1
+	elif inv.has_meta("magia_utile") and inv.get_meta("magia_utile")["abilita"].has(nome_abilita):
+		# GURPS: un incantesimo lanciato apposta aiuta il tiro giusto, una volta.
+		aiuto = str(inv.get_meta("magia_utile")["nome"])
+		inv.remove_meta("magia_utile")
+		bonus += 1
 	var penalita: int = int(prova.get("penalita", 0)) + penalita_mente(inv, azione) + stanchezza(inv)
 	var r: Dictionary = Prove.tiro_abilita(dadi, inv.valore(nome_abilita), difficolta, bonus, penalita)
 	r["abilita"] = nome_abilita
@@ -1018,7 +1024,7 @@ func esegui(id_azione: String, inv: Investigatore, abilita_scelta: String = "") 
 	if tiro_nascosto(azione, nome_abilita):
 		_concludi_nascosto(azione, inv, r)
 		return {"valida": true, "prova": r, "in_sospeso": false, "nascosto": true}
-	_scrivi("tiro", "%s: %d su %d, %s%s" % [nome_abilita, r["tiro"], r["soglia"], Prove.nome_livello(r["livello"]), "" if aiuto.is_empty() else " (dado bonus: %s)" % aiuto.to_lower()], {"chi": inv.nome, "prova": r})
+	_scrivi("tiro", "%s: %d su %d, %s%s" % [nome_abilita, r["tiro"], r["soglia"], Prove.nome_livello(r["livello"]), "" if aiuto.is_empty() else " (%s: %s)" % ["+2" if Prove.gurps() else "dado bonus", aiuto.to_lower()]], {"chi": inv.nome, "prova": r})
 	var forzabile: bool = prova.get("forzabile", true) and ambientazione.regola("tiro_forzato", true) and Prove.forzabile(r)
 	var fortuna: bool = ambientazione.regola("spesa_fortuna", true) and r["fortuna_necessaria"] > 0 and inv.fortuna >= r["fortuna_necessaria"]
 	if not r["riuscito"] and (forzabile or fortuna):
@@ -1425,7 +1431,10 @@ func applica(effetti: Array, inv: Investigatore = null) -> void:
 		if e.has("cura"):
 			_cura(e["cura"], inv)
 		if e.has("lancia") and inv != null:
-			_lancia_fuori(inv, str(e["lancia"]))
+			if Prove.gurps():
+				_lancia_gurps(inv, str(e["lancia"]), int(e.get("energia", 0)), str(e.get("su", "")))
+			else:
+				_lancia_fuori(inv, str(e["lancia"]))
 		if e.has("impara") and inv != null:
 			if not inv.incantesimi.has(str(e["impara"])):
 				inv.incantesimi.append(str(e["impara"]))
@@ -2154,6 +2163,86 @@ func _lancia_fuori(inv: Investigatore, nome: String) -> void:
 	applica(inc.get("effetti", []), inv)
 
 
+## GURPS: quanta magia c'e' nell'aria, come modificatore al lancio. Il luogo
+## o l'avventura dicono "mana": "alto" (0), "normale", "basso" (-5), "nullo".
+const SENZA_MANA := -99
+
+func mana(inv: Investigatore) -> int:
+	var m: String = str(luogo(luogo_di(inv)).get("mana", avventura.get("mana", "normale")))
+	return SENZA_MANA if m == "nullo" else (-5 if m == "basso" else 0)
+
+
+## GURPS: un incantesimo fuori dagli scontri. Cura qualcuno, risveglia, o
+## aiuta (+2) il prossimo tiro su una delle abilita' che gli somigliano.
+func _lancia_gurps(inv: Investigatore, nome: String, energia: int, su: String) -> void:
+	var inc: Dictionary = incantesimo(nome)
+	if not GurpsMagia.puo_lanciare(inv, inc, nome) or mana(inv) <= SENZA_MANA or not inc.has("fuori"):
+		_scrivi("narrazione", "%s non può lanciare %s, adesso." % [inv.nome, nome], {"chi": inv.nome})
+		return
+	var eff: Dictionary = inc["fuori"]
+	var tipo: String = str(eff.get("tipo", ""))
+	var paziente: Investigatore = _trova(su) if not su.is_empty() else null
+	if paziente == null and tipo in ["cura", "risveglia"]:
+		for m in presenti(luogo_di(inv)):
+			if (tipo == "cura" and m.pf < m.pf_max or tipo == "risveglia" and m.pf > 0 and (m.svenuto or m.stordito)) and (paziente == null or m.pf < paziente.pf):
+				paziente = m
+		if paziente == null:
+			_scrivi("narrazione", "Nessuno, qui, ne ha bisogno.", {"chi": inv.nome})
+			return
+	var energie: Array = GurpsMagia.energie(inv, inc, nome)
+	if not energie.has(energia):
+		energia = energie[energie.size() - 1]
+	var mod: int = mana(inv) + (GurpsMagia.malus_cura(paziente, nome, minuti / 1440) if tipo == "cura" else 0)
+	var r: Dictionary = GurpsMagia.lancia(dadi, inv, inc, nome, energia, mod)
+	_scrivi("tiro", "%s: %d su %d, %s (%s)" % [nome, r["tiro"]["tiro"], r["tiro"]["soglia"], Prove.nome_livello(r["tiro"]["livello"]), r["spesa"]], {"chi": inv.nome, "prova": r["tiro"]})
+	if not r["riuscito"]:
+		_scrivi("narrazione", r["testo"], {"chi": inv.nome})
+		return
+	match tipo:
+		"cura":
+			_scrivi("narrazione", "%s recupera %d PF." % [paziente.nome, GurpsMagia.cura(paziente, nome, eff, energia, minuti / 1440)], {"chi": inv.nome})
+		"risveglia":
+			paziente.svenuto = false
+			paziente.stordito = false
+			_scrivi("narrazione", "%s riapre gli occhi." % paziente.nome, {"chi": inv.nome})
+		_:
+			inv.set_meta("magia_utile", {"nome": nome, "abilita": eff.get("abilita", [])})
+			_scrivi("narrazione", "%s %s avrà +2 al prossimo tiro di %s." % [inc.get("descrizione", ""), inv.nome, _elenco_o(eff.get("abilita", []))], {"chi": inv.nome})
+	applica(inc.get("effetti", []), inv)
+
+
+static func _elenco_o(voci: Array) -> String:
+	if voci.size() < 2:
+		return "".join(voci)
+	return ", ".join(voci.slice(0, -1)) + " o " + str(voci[-1])
+
+
+func _azioni_magia_gurps(inv: Investigatore) -> Array:
+	var elenco: Array = []
+	if mana(inv) <= SENZA_MANA:
+		return elenco
+	for nome in inv.incantesimi:
+		var inc: Dictionary = incantesimo(nome)
+		if not inc.has("fuori") or not GurpsMagia.puo_lanciare(inv, inc, nome):
+			continue
+		var tipo: String = str(inc["fuori"].get("tipo", ""))
+		var energie: Array = GurpsMagia.energie(inv, inc, nome)
+		var energia: int = energie[energie.size() - 1]
+		var base := {"luogo": "", "regola": true, "magia": true, "minuti": 1, "una_volta": false}
+		if tipo in ["cura", "risveglia"]:
+			for m in presenti(luogo_di(inv)):
+				if m.morto or (tipo == "cura" and m.pf >= m.pf_max) or (tipo == "risveglia" and (m.pf <= 0 or not (m.svenuto or m.stordito))):
+					continue
+				# Non piu' energia di quanta ne serve a guarirlo.
+				var serve: int = energia if tipo != "cura" else mini(energia, ceili(float(m.pf_max - m.pf) / int(inc["fuori"].get("pf", 1))))
+				elenco.append(base.merged({"id": "_inc_%s_%s" % [nome, m.nome], "etichetta": "Lancia %s su %s (%d PA)" % [nome, m.nome, GurpsMagia.costo(GurpsMagia.livello(inv, nome), serve)],
+					"esiti": {"sempre": [{"lancia": nome, "energia": serve, "su": m.nome}]}}))
+		else:
+			elenco.append(base.merged({"id": "_inc_" + nome, "etichetta": "Lancia %s (%d PA)" % [nome, GurpsMagia.costo(GurpsMagia.livello(inv, nome), energia)],
+				"esiti": {"sempre": [{"lancia": nome, "energia": energia}]}}))
+	return elenco
+
+
 func _leggi_tomo(inv: Investigatore, nome: String, lettura: String) -> void:
 	var t: Dictionary = tomo(nome)
 	if lettura == "prima":
@@ -2173,6 +2262,8 @@ func azioni_di_magia(inv: Investigatore) -> Array:
 	var elenco: Array = []
 	if not ambientazione.regola("magia", true):
 		return elenco
+	if Prove.gurps():
+		return _azioni_magia_gurps(inv)
 	for nome in inv.incantesimi:
 		var inc: Dictionary = incantesimo(nome)
 		if inc.is_empty() or inc.get("solo_combattimento", false) or (inc.get("combattimento", false) and not inc.has("effetti")):

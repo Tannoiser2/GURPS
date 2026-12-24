@@ -43,10 +43,10 @@ func _draw() -> void:
 	if immagine != null:
 		var ritaglio: Texture2D = Volto.ritaglia(immagine, raggi * 2.0)
 		draw_texture_rect(ritaglio, Rect2(centro - raggi, raggi * 2.0), false)
-	elif creatura:
+	elif creatura and not Prove.gurps():
 		_disegna_occhio(contorno, centro, raggi)
 	else:
-		draw_colored_polygon(contorno, colore)
+		draw_colored_polygon(contorno, Color("5e1a14") if creatura else colore)
 		var carattere: Font = Stile.TITOLI
 		var corpo: int = int(minf(raggi.x, raggi.y) * 0.8)
 		var scritta: String = iniziali(nome)

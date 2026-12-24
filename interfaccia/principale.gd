@@ -1645,7 +1645,7 @@ func _aggiorna_azioni() -> void:
 			_guida.text += ". Qui c'è ancora qualcosa da scoprire."
 		var fatica: int = partita.stanchezza(inv)
 		if fatica > 0:
-			_guida.text += ". %s è %s: %s ai tiri finché non dorme" % [inv.nome, "stanco" if fatica == 1 else "sfinito", "un dado penalità" if fatica == 1 else "due dadi penalità"]
+			_guida.text += ". %s è %s: %s ai tiri finché non dorme" % [inv.nome, "stanco" if fatica == 1 else "sfinito", ("-2" if fatica == 1 else "-4") if inv.gurps else ("un dado penalità" if fatica == 1 else "due dadi penalità")]
 		var appuntamento: Dictionary = partita.prossimo_appuntamento()
 		if not appuntamento.is_empty():
 			_guida.text += ". Appuntamento: " + partita.testo_appuntamento(appuntamento)
@@ -1661,6 +1661,9 @@ func _aggiorna_azioni() -> void:
 				elenco_azioni = argomenti
 			var nome_png: String = str(partita.avventura.get("png", {}).get(con_chi, {}).get("nome", con_chi))
 			_guida.text += ". Parlate con %s" % nome_png
+		# GURPS: gli incantesimi stanno tutti dietro un solo comando.
+		var magie: Array = elenco_azioni.filter(func(x): return x.get("magia", false))
+		elenco_azioni = elenco_azioni.filter(func(x): return not x.get("magia", false))
 		for a in elenco_azioni:
 			var sotto: String = "Nessun tiro"
 			var probabilita: float = -1.0
@@ -1669,12 +1672,12 @@ func _aggiorna_azioni() -> void:
 				sotto = "%s %d" % [abilita, inv.valore(abilita)]
 				var difficolta: String = a["prova"].get("difficolta", "normale")
 				if difficolta == "arduo":
-					sotto += ", successo Arduo"
+					sotto += ", difficile (-4)" if inv.gurps else ", successo Arduo"
 				elif difficolta == "estremo":
-					sotto += ", successo Estremo"
+					sotto += ", molto difficile (-8)" if inv.gurps else ", successo Estremo"
 				var bonus: int = int(a["prova"].get("bonus", 0)) + int(a["prova"].get("bonus_per", {}).get(inv.professione, 0))
 				if not partita.oggetto_utile(inv, abilita).is_empty():
-					sotto += ", dado bonus"
+					sotto += ", +2" if inv.gurps else ", dado bonus"
 					bonus += 1
 				# Quante probabilita' ha questo investigatore: la piu' alta si evidenzia.
 				# Stanchezza e follia tolgono dadi, come nel tiro vero.
@@ -1720,6 +1723,14 @@ func _aggiorna_azioni() -> void:
 		if migliore >= 0 and voci.filter(func(v): return str(v["sotto"]).ends_with("%")).size() > 1:
 			voci[migliore]["tipo"] = "primario"
 			voci[migliore]["sotto"] += ", la più probabile"
+		if not magie.is_empty():
+			var righe_magia: Array = []
+			for a in magie:
+				var id_magia: String = a["id"]
+				var nome_m: String = str(a["esiti"]["sempre"][0]["lancia"])
+				righe_magia.append({"titolo": str(a["etichetta"]).trim_prefix("Lancia "), "sotto": "Livello %d. %s" % [GurpsMagia.livello(inv, nome_m), partita.incantesimo(nome_m).get("descrizione", "")],
+					"fai": func(): _gioca(func(): partita.esegui(id_magia, _inv()))})
+			voci.append({"titolo": "Lancia un incantesimo", "sotto": "%d possibili, hai %d PA" % [magie.size(), inv.pm], "tipo": "normale", "fai": func(): _apri_magie(righe_magia, 0)})
 	if scontro == null and inseguimento == null and partita.finale.is_empty() and partita.in_sospeso.is_empty() and not partita.dialogo_con(inv).is_empty():
 		var nome_c: String = str(partita.avventura.get("png", {}).get(partita.dialogo_con(inv), {}).get("nome", ""))
 		if _mappa_nel_dialogo and not _telefono:
@@ -1758,7 +1769,7 @@ func _voci_scontro() -> Array:
 				voci.append({"titolo": "Schiva", "sotto": "Schivare %d" % inv.valore("Schivare"), "tipo": "normale", "fai": func(): _combatti(scelta)})
 			else:
 				var arma: Dictionary = scontro._arma(inv, o["arma"])
-				voci.append({"titolo": "Contrattacca: %s" % ("a mani nude" if o["arma"] == "disarmato" else arma.get("nome", o["arma"])), "sotto": "%s %d" % [arma.get("abilita", ""), inv.valore(arma.get("abilita", ""))], "tipo": "normale", "fai": func(): _combatti(scelta)})
+				voci.append({"titolo": ("Para: %s" if inv.gurps else "Contrattacca: %s") % ("a mani nude" if o["arma"] == "disarmato" else arma.get("nome", o["arma"])), "sotto": ("Parata %d" % Combattimento._difesa_gurps(inv, Combattimento.CONTRATTACCO, {"arma_difensore": arma}, false)["valore"]) if inv.gurps else "%s %d" % [arma.get("abilita", ""), inv.valore(arma.get("abilita", ""))], "tipo": "normale", "fai": func(): _combatti(scelta)})
 		return voci
 	var in_piedi: Array = scontro.creature_in_piedi()
 	if scontro._creatura(_bersaglio) == null or not scontro._creatura(_bersaglio).puo_agire():
@@ -1772,6 +1783,7 @@ func _voci_scontro() -> Array:
 	# Ogni scelta ha un peso: piu' e' basso, piu' sta in alto.
 	var pesate: Array = []
 	var bersaglio_ora: Investigatore = scontro._creatura(_bersaglio)
+	var magie_scontro: Array = []
 	for o in opzioni:
 		var scelta: Dictionary = o
 		var titolo: String = ""
@@ -1785,10 +1797,15 @@ func _voci_scontro() -> Array:
 				var arma: Dictionary = scontro._arma(inv, o["arma"])
 				var nome_arma: String = "a mani nude" if o["arma"] == "disarmato" else arma.get("nome", o["arma"])
 				titolo = ("Colpo mirato: %s" if o.get("mirato", false) else "Colpisci: %s") % nome_arma
-				var massimo: int = Dadi.massimo(arma.get("danno", "1D3")) + Dadi.massimo(inv.bonus_danno)
-				sotto = "%s %d, danno %s" % [arma.get("abilita", ""), inv.valore(arma.get("abilita", "")), _formula(arma.get("danno", "1D3"), inv.bonus_danno)]
+				var formula_arma: String = str(arma.get("danno", "1D3"))
+				if inv.gurps:
+					var pg := GurpsPersonaggio.new()
+					pg.ST = inv.car("ST")
+					formula_arma = pg.risolvi_danno(formula_arma)
+				var massimo: int = Dadi.massimo(formula_arma) + Dadi.massimo(inv.bonus_danno)
+				sotto = "%s %d, danno %s" % [arma.get("abilita", ""), inv.valore(arma.get("abilita", "")), _formula(formula_arma, "" if inv.gurps else inv.bonus_danno)]
 				if o.get("mirato", false):
-					sotto = "Dado penalità, passa la corazza"
+					sotto = "-2 al tiro, passa la corazza" if inv.gurps else "Dado penalità, passa la corazza"
 					peso = 5
 				elif bersaglio_ora != null and massimo <= bersaglio_ora.armatura:
 					sotto = "Non può superare la corazza (%d)" % bersaglio_ora.armatura
@@ -1799,9 +1816,9 @@ func _voci_scontro() -> Array:
 					continue
 				var arma_fuoco: Dictionary = scontro._arma(inv, o["arma"])
 				titolo = "Spara %d %s%s" % [o["colpi"], "colpo" if o["colpi"] == 1 else "colpi", " mirati" if o.get("mirato", false) and o["colpi"] > 1 else (" mirato" if o.get("mirato", false) else "")]
-				sotto = "%s, %s, %d nel tamburo" % [arma_fuoco.get("nome", o["arma"]), arma_fuoco.get("danno", ""), scontro.colpi_rimasti(inv, o["arma"])]
+				sotto = ("%s, %s, %d colpi rimasti" if inv.gurps else "%s, %s, %d nel tamburo") % [arma_fuoco.get("nome", o["arma"]), arma_fuoco.get("danno", ""), scontro.colpi_rimasti(inv, o["arma"])]
 				if o["colpi"] > 1:
-					sotto = "Dado penalità a ogni colpo, %d nel tamburo" % scontro.colpi_rimasti(inv, o["arma"])
+					sotto = ("Un tiro, più colpi a segno se riesce bene, %d rimasti" if inv.gurps else "Dado penalità a ogni colpo, %d nel tamburo") % scontro.colpi_rimasti(inv, o["arma"])
 				peso = 2 if o["colpi"] == 1 else 7 + o["colpi"]
 				if o.get("mirato", false):
 					peso += 1
@@ -1809,19 +1826,21 @@ func _voci_scontro() -> Array:
 				if o["bersaglio"] != _bersaglio:
 					continue
 				titolo = "Prendi la mira"
-				sotto = "Al prossimo colpo singolo un dado bonus"
+				sotto = "+2 al prossimo colpo singolo" if inv.gurps else "Al prossimo colpo singolo un dado bonus"
 				peso = 4
 			"raffica":
 				if o["bersaglio"] != _bersaglio:
 					continue
 				var mitra: Dictionary = scontro._arma(inv, o["arma"])
 				var quanti: int = mini(maxi(inv.valore(str(mitra.get("abilita", ""))) / 10, 3), scontro.colpi_rimasti(inv, o["arma"]))
+				if inv.gurps:
+					quanti = scontro.colpi_raffica(inv, o["arma"])
 				titolo = "Raffica: %d colpi" % quanti
-				sotto = "Un tiro solo, a segno metà dei colpi (tutti con un Estremo)"
+				sotto = ("+%d al tiro, più riesce più colpi vanno a segno" % Combattimento.bonus_raffica(quanti)) if inv.gurps else "Un tiro solo, a segno metà dei colpi (tutti con un Estremo)"
 				peso = 3
 			"libera":
 				titolo = "Stacca %s" % o["creatura"]
-				sotto = "FOR %d, successo Arduo" % inv.valore("FOR")
+				sotto = ("Forza %d, difficile (-4)" if inv.gurps else "FOR %d, successo Arduo") % inv.valore("FOR")
 				peso = 0
 			"esca":
 				var esca: Dictionary = scontro.definizione.get("esca", {})
@@ -1831,24 +1850,34 @@ func _voci_scontro() -> Array:
 				tipo = "primario"
 			"soccorri":
 				titolo = "Soccorri %s" % o["bersaglio"]
-				sotto = "Primo Soccorso %d" % inv.valore("Primo Soccorso")
+				sotto = ("Pronto soccorso %d" if inv.gurps else "Primo Soccorso %d") % inv.valore("Primo Soccorso")
 				peso = 6
 			"incantesimo":
 				if o["bersaglio"] != _bersaglio and not o.get("a_tutti", false):
 					continue
 				var inc: Dictionary = partita.incantesimo(o["incantesimo"])
+				if inv.gurps:
+					var liv: int = GurpsMagia.livello(inv, o["incantesimo"])
+					var breve: String = GurpsMagia.in_breve(inc, int(o["energia"]))
+					magie_scontro.append({"titolo": "%s%s" % [o["incantesimo"], " su %s" % o["bersaglio"] if not str(o["bersaglio"]).is_empty() and o["bersaglio"] != inv.nome else ""],
+						"sotto": "Livello %d, %d PA%s%s" % [liv, GurpsMagia.costo(liv, int(o["energia"])), ", " + breve if not breve.is_empty() else ". " + str(inc.get("descrizione", "")), ", resiste con %s" % inc["resiste"] if inc.has("resiste") and not breve.is_empty() else ""],
+						"fai": func(): _combatti(scelta)})
+					continue
 				titolo = "Incantesimo: %s" % o["incantesimo"]
 				sotto = "%d PM%s%s" % [int(inc.get("costo_pm", 0)), ", %s SAN" % inc["costo_san"] if inc.has("costo_san") else "", ", POT contro POT" if inc.get("contrastato_pot", false) else ""]
 				peso = 3
 			"fuggi":
 				titolo = "Ritirati: %s" % partita.luogo(scontro.definizione["ritirata"].get("verso", "")).get("nome", "")
-				sotto = "DES %d contro la loro" % inv.car("DES")
+				sotto = ("Destrezza %d contro la loro" if inv.gurps else "DES %d contro la loro") % inv.car("DES")
 				peso = 6
 			_:
 				titolo = "Aspetta"
 				peso = 11
 				tipo = "piatto"
 		pesate.append({"peso": peso, "ritirata": o["azione"] == "fuggi", "voce": {"titolo": titolo, "sotto": sotto, "tipo": tipo, "fai": func(): _combatti(scelta)}})
+	if not magie_scontro.is_empty():
+		pesate.append({"peso": 3, "ritirata": false, "voce": {"titolo": "Lancia un incantesimo", "sotto": "%d possibili, hai %d PA" % [magie_scontro.size(), inv.pm], "tipo": "normale",
+			"fai": func(): _apri_magie(magie_scontro, 0)}})
 	pesate.sort_custom(func(x, y): return x["peso"] < y["peso"])
 	# La ritirata resta sempre nella prima pagina di scelte.
 	var ultimo_posto: int = AZIONI_PER_PAGINA - voci.size() - 1
@@ -1926,7 +1955,7 @@ func _aggiorna_campo() -> void:
 	_campo.add_child(Stile.intestazione("AVVERSARI", 13, Stile.TENUE, 200))
 	for c in scontro.creature:
 		_campo.add_child(_scheda_combattente(c, true))
-	_campo.add_child(Stile.intestazione("INVESTIGATORI", 13, Stile.TENUE, 200))
+	_campo.add_child(Stile.intestazione("PERSONAGGI" if Prove.gurps() else "INVESTIGATORI", 13, Stile.TENUE, 200))
 	for inv in scontro.investigatori:
 		_campo.add_child(_scheda_combattente(inv, false))
 	for alleato in scontro.alleati:
@@ -1936,7 +1965,7 @@ func _aggiorna_campo() -> void:
 	_campo.add_child(riempi)
 	var penalita: int = scontro.penalita_di(_inv(), false)
 	if penalita > 0:
-		_campo.add_child(Stile.a_capo(Stile.etichetta("Le condizioni danno a %s %d %s." % [_inv().nome, mini(penalita, 2), "dado penalità" if penalita == 1 else "dadi penalità"], 13, Stile.ACCENTO, 300)))
+		_campo.add_child(Stile.a_capo(Stile.etichetta(("Le condizioni pesano su %s: %d al tiro." % [_inv().nome, -2 * mini(penalita, 2)]) if Prove.gurps() else ("Le condizioni danno a %s %d %s." % [_inv().nome, mini(penalita, 2), "dado penalità" if penalita == 1 else "dadi penalità"]), 13, Stile.ACCENTO, 300)))
 
 
 ## La scena di dialogo: al posto della mappa il personaggio, grande, con
@@ -3945,6 +3974,40 @@ func _apri_elenco(titolo: String, voci: Array, pagina: int) -> void:
 	tasti.add_child(chiudi)
 
 
+## Gli incantesimi che si possono lanciare adesso, otto per pagina.
+func _apri_magie(voci: Array, pagina: int) -> void:
+	const PER_PAGINA := 8
+	var colonna: VBoxContainer = _apri_velo("Incantesimi")
+	var pagine: int = maxi(1, ceili(float(voci.size()) / PER_PAGINA))
+	var griglia := GridContainer.new()
+	griglia.columns = 1 if _telefono else 2
+	griglia.add_theme_constant_override("h_separation", 8)
+	griglia.add_theme_constant_override("v_separation", 8)
+	colonna.add_child(griglia)
+	for v in voci.slice(pagina * PER_PAGINA, (pagina + 1) * PER_PAGINA):
+		var b: Button = Stile.bottone_azione(v["titolo"], v["sotto"], "normale")
+		b.custom_minimum_size = Vector2(350, 74)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var fai: Callable = v["fai"]
+		b.pressed.connect(func():
+			_chiudi_velo()
+			fai.call())
+		griglia.add_child(b)
+	var tasti := HBoxContainer.new()
+	tasti.add_theme_constant_override("separation", 8)
+	colonna.add_child(tasti)
+	if pagine > 1:
+		var altri: Button = Stile.bottone("Altri incantesimi (%d di %d)" % [pagina + 1, pagine], "piatto", Vector2(260, 48))
+		altri.pressed.connect(func(): _apri_magie(voci, (pagina + 1) % pagine))
+		tasti.add_child(altri)
+	var spazio := Control.new()
+	spazio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tasti.add_child(spazio)
+	var chiudi: Button = Stile.bottone("Chiudi", "primario", Vector2(140, 48))
+	chiudi.pressed.connect(_chiudi_velo)
+	tasti.add_child(chiudi)
+
+
 func _apri_menu() -> void:
 	var colonna: VBoxContainer = _apri_velo("Menu")
 	var dove: String = "nella stanza %s, online" % stanza if not stanza.is_empty() else "su questo dispositivo"
@@ -4761,6 +4824,15 @@ func _schermate_creazione(cartella: String) -> void:
 		g.c.nome = "Livia Serra"
 		g._vai(4)
 		await _scatta(cartella, "46_gurps_pronto")
+		g.c.applica_modello("Mago")
+		g._magia = true
+		g._vai(3)
+		await _scatta(cartella, "47_gurps_incantesimi")
+		g._mostra_descrizione("Palla di fuoco", g._spiega_abilita("Palla di fuoco", {}, g.c.grimorio()["Palla di fuoco"]))
+		await _scatta(cartella, "48_gurps_descrizione")
+		g._descrizione.queue_free()
+		g._vai(4)
+		await _scatta(cartella, "49_gurps_mago")
 		get_tree().quit()
 		return
 	var vista := CreazioneVista.new(amb, Dadi.new(11))

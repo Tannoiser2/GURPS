@@ -260,7 +260,7 @@ static func messaggi(partita: Partita, inv: Investigatore, testo: String) -> Arr
 		abilita.append("%s %d" % [c, inv.car(c)])
 	righe.append("ABILITA': " + ", ".join(abilita))
 	righe.append("OGGETTI: " + (", ".join(inv.oggetti) if not inv.oggetti.is_empty() else "nessuno"))
-	righe.append("INCANTESIMI CONOSCIUTI: " + (", ".join(inv.incantesimi) if not inv.incantesimi.is_empty() else "nessuno") + ". Punti Magia %d." % inv.pm)
+	righe.append("INCANTESIMI CONOSCIUTI: " + (", ".join(inv.incantesimi) if not inv.incantesimi.is_empty() else "nessuno") + ". %s %d." % ["Punti Affaticamento" if inv.gurps else "Punti Magia", inv.pm])
 	var indizi: Array = []
 	for id in partita.indizi:
 		indizi.append(str(partita.avventura.get("indizi", {}).get(id, {}).get("titolo", id)))

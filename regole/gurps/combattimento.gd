@@ -138,13 +138,14 @@ static func ferisci(dadi: Dadi, p: Object, ferita: int) -> Array:
 	var massimo: int = _pf_max(p)
 	p.pf -= ferita
 	# Shock (B419): -1 al prossimo turno per PF perso, massimo -4.
-	p.shock = mini(4, p.shock + ferita)
-	eventi.append("shock")
+	if _tratto(p, "niente_shock") == 0:
+		p.shock = mini(4, p.shock + ferita)
+		eventi.append("shock")
 	# Ferita grave (B420): piu' di meta' dei PF in un colpo solo. Tiro su HT:
 	# fallito, stordito e a terra; fallito di 5 o piu' (o critico), svenuto.
 	if ferita > massimo / 2:
 		eventi.append("ferita_grave")
-		var r: Dictionary = GurpsTiri.prova(dadi, _ht(p))
+		var r: Dictionary = GurpsTiri.prova(dadi, _ht(p), _tratto(p, "stordimento"))
 		if not r["riuscito"]:
 			p.stordito = true
 			p.a_terra = true
@@ -163,7 +164,7 @@ static func ferisci(dadi: Dadi, p: Object, ferita: int) -> Array:
 	while multiplo <= 4:
 		var soglia: int = -massimo * multiplo
 		if p.pf <= soglia and prima > soglia:
-			var r: Dictionary = GurpsTiri.prova(dadi, _ht(p))
+			var r: Dictionary = GurpsTiri.prova(dadi, _ht(p), _tratto(p, "morte"))
 			if r["riuscito"]:
 				eventi.append("tiro_morte_superato")
 			else:
@@ -197,7 +198,7 @@ static func resta_cosciente(dadi: Dadi, p: Object) -> bool:
 static func riprenditi(dadi: Dadi, p: Object) -> bool:
 	if not p.stordito:
 		return true
-	if GurpsTiri.prova(dadi, _ht(p))["riuscito"]:
+	if GurpsTiri.prova(dadi, _ht(p), _tratto(p, "riprendersi"))["riuscito"]:
 		p.stordito = false
 		return true
 	return false
@@ -205,6 +206,11 @@ static func riprenditi(dadi: Dadi, p: Object) -> bool:
 
 static func _pf_max(p: Object) -> int:
 	return p.pf_max() if p is GurpsPersonaggio else int(p.pf_max)
+
+
+## L'effetto dei vantaggi e degli svantaggi della scheda, se ne ha.
+static func _tratto(p: Object, chiave: String) -> int:
+	return p.effetto(chiave) if p is Investigatore else 0
 
 
 static func _ht(p: Object) -> int:

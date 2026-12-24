@@ -82,6 +82,14 @@ var stordito: bool = false
 var a_terra: bool = false
 ## GURPS: punti personaggio guadagnati e non ancora spesi.
 var punti_liberi: int = 0
+## GURPS: vantaggi e svantaggi [{nome, punti}], punti in piu' nelle
+## secondarie e punti spesi in tutto: servono per riaprire la scheda.
+var tratti: Array = []
+var extra: Dictionary = {}
+var punti_personaggio: int = 0
+var _catalogo_tratti: Dictionary = {}
+## Effetti magici in corso (scudo, armatura, invisibilita'...): durano lo scontro.
+var magie: Dictionary = {}
 
 
 ## Crea una scheda. "dati" contiene nome, caratteristiche, abilita' e,
@@ -96,6 +104,8 @@ static func crea(dati: Dictionary, ambientazione: Ambientazione = null) -> Inves
 		inv.gurps = ambientazione.gurps()
 		inv._alias_car = ambientazione.dati.get("alias_caratteristiche", {})
 		inv._alias_ab = ambientazione.dati.get("alias_abilita", {})
+		if inv.gurps:
+			inv._catalogo_tratti = ambientazione.dati.get("vantaggi", {})
 	inv.abilita = dati.get("abilita", {}).duplicate()
 	if inv.gurps:
 		_crea_gurps(inv, dati)
@@ -158,6 +168,9 @@ static func _crea_gurps(inv: Investigatore, dati: Dictionary) -> void:
 	inv.armatura = int(dati.get("rd", dati.get("armatura", 0)))
 	inv.punti_abilita = dati.get("punti_abilita", {}).duplicate()
 	inv.punti_liberi = int(dati.get("punti_liberi", 0))
+	inv.tratti = dati.get("tratti", []).duplicate(true)
+	inv.extra = extra.duplicate()
+	inv.punti_personaggio = int(dati.get("punti_personaggio", 0))
 	inv.oggetti = dati.get("oggetti", []).duplicate()
 	inv.trascorsi = dati.get("trascorsi", {}).duplicate(true)
 	inv.denaro = dati.get("denaro", {}).duplicate(true)
@@ -179,7 +192,28 @@ static func _crea_gurps(inv: Investigatore, dati: Dictionary) -> void:
 
 ## GURPS: schivata = Velocita' di base (arrotondata in basso) + 3.
 func schivata() -> int:
-	return int(floor((car("HT") + car("DX")) / 4.0)) + 3
+	return int(floor((car("HT") + car("DX")) / 4.0)) + 3 + effetto("difesa") + effetto("schivata")
+
+
+## GURPS: la somma di un effetto fra i tratti della scheda ("difesa",
+## "paura", "attacco"...). "magia" e' il Talento Magico, con un suo minimo.
+func effetto(chiave: String, minimo: int = 0) -> int:
+	var totale: int = minimo
+	for t in tratti:
+		var voce: Dictionary = _catalogo_tratti.get(str(t.get("nome", "")), {})
+		if chiave == "magia":
+			totale = maxi(totale, int(voce.get("altro", {}).get("magia", minimo)))
+		else:
+			totale += int(voce.get("effetti", {}).get(chiave, 0))
+	return totale
+
+
+## GURPS: quanto i tratti aggiungono a un'abilita'.
+func bonus_tratti(nome_abilita: String) -> int:
+	var totale: int = 0
+	for t in tratti:
+		totale += int(_catalogo_tratti.get(str(t.get("nome", "")), {}).get("bonus_abilita", {}).get(nome_abilita, 0))
+	return totale
 
 
 ## Tabella Bonus al Danno e Struttura, da FOR + TAG.
@@ -217,6 +251,9 @@ func valore(nome_abilita: String) -> int:
 			nome_abilita = str(_alias_ab[nome_abilita])
 		elif _alias_car.has(nome_abilita) and not caratteristiche.has(nome_abilita):
 			return car(nome_abilita)
+	if gurps and not tratti.is_empty() and _base.has(nome_abilita):
+		var livello_base: int = int(abilita[nome_abilita]) if abilita.has(nome_abilita) else _valore_base(nome_abilita)
+		return livello_base + (bonus_tratti(nome_abilita) if livello_base > 0 else 0)
 	if abilita.has(nome_abilita):
 		return int(abilita[nome_abilita])
 	if caratteristiche.has(nome_abilita):
@@ -318,7 +355,8 @@ func in_dizionario() -> Dictionary:
 		"incantesimi": incantesimi, "incantesimi_provati": incantesimi_provati, "credente": credente, "letture": letture,
 		"creato": creato, "id": id, "archivio": archivio, "campagne": campagne, "foto": foto, "ritratto": ritratto, "pedina": pedina,
 		"pa": pm, "pa_max": pm_max, "punti_abilita": punti_abilita, "punti_liberi": punti_liberi, "shock": shock, "stordito": stordito, "a_terra": a_terra,
-	}
+	}.merged({} if tratti.is_empty() else {"tratti": tratti}).merged({} if extra.is_empty() else {"extra": extra}).merged(
+		{} if punti_personaggio == 0 else {"punti_personaggio": punti_personaggio})
 
 
 static func da_dizionario(d: Dictionary, ambientazione: Ambientazione = null) -> Investigatore:

@@ -17,6 +17,9 @@ func esegui() -> void:
 	_motore()
 	_scontro()
 	_creazione()
+	_tratti()
+	_magia()
+	_armi()
 	# Le altre prove sono del Richiamo (d100).
 	Prove.sistema = "d100"
 
@@ -197,3 +200,194 @@ func _creazione() -> void:
 	d.cambia("DX", 1)
 	var s2: Dictionary = d.scheda()
 	uguale([s2["caratteristiche"]["DX"], s2["pf"]], [13, 5], "dopo la spesa le ferite restano")
+
+
+## Vantaggi e svantaggi contano in partita.
+func _tratti() -> void:
+	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/gurps_4e.json")
+	var base := {"nome": "Ugo", "caratteristiche": {"ST": 11, "DX": 12, "IQ": 11, "HT": 12}, "abilita": {"Osservazione": 12, "Rissa": 12}}
+	var liscio: Investigatore = Investigatore.crea(base, amb)
+	var forte: Investigatore = Investigatore.crea(base.merged({"tratti": [{"nome": "Sensi Acuti"}, {"nome": "Riflessi da Combattimento"}, {"nome": "Elevata Soglia del Dolore"}]}), amb)
+	uguale([liscio.valore("Osservazione"), forte.valore("Osservazione")], [12, 14], "Sensi Acuti aggiunge 2 a Osservazione")
+	uguale(forte.valore("Schivare") - liscio.valore("Schivare"), 1, "Riflessi da Combattimento: +1 alla schivata")
+	GurpsCombattimento.ferisci(Dadi.new(3), forte, 2)
+	uguale(forte.shock, 0, "Elevata Soglia del Dolore: niente shock")
+	var copia: Investigatore = Investigatore.da_dizionario(forte.in_dizionario(), amb)
+	uguale(copia.valore("Osservazione"), 14, "i tratti restano nel salvataggio")
+	uguale(liscio.in_dizionario().has("tratti"), false, "una scheda senza tratti non cancella quelli dello schedario")
+
+
+func _armi() -> void:
+	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/gurps_4e.json")
+	for v in amb.dati["catalogo_armi"]:
+		uguale(amb.abilita_base().has(v["arma"]["abilita"]), true, "abilita' di %s" % v["arma"]["nome"])
+		if not v.get("generica", false):
+			uguale(amb.arma_per_nome(v["arma"]["nome"]).get("danno", ""), v["arma"]["danno"], "%s trova la sua arma" % v["arma"]["nome"])
+	uguale([amb.arma_per_nome("Fascia elastica"), amb.arma_per_nome("Coltello da caccia")["abilita"]], [{}, "Coltello"], "oggetti e armi non si confondono")
+	var c := GurpsCreazione.new(amb)
+	c.applica_modello("Mago")
+	uguale(c.armi(), ["Bastone"], "il mago parte col bastone")
+	for n in ["Mitra 9mm", "Pugnale", "Balestra", "Ascia"]:
+		c.scambia_arma(n)
+	uguale(c.armi().size(), 4, "al massimo quattro armi")
+	uguale([4, 5, 9, 13, 17, 25].map(func(n): return Combattimento.bonus_raffica(n)), [0, 1, 2, 3, 4, 5], "bonus di raffica")
+	# Una raffica: consuma 13 colpi, poi quelli che restano; piu' colpi a segno insieme.
+	var av := {"id": "r", "titolo": "r", "ambientazione": "gurps_4e", "inizio": {"luogo": "a", "testo": ""}, "luoghi": {"a": {"nome": "A", "descrizione": "", "uscite": []}}, "azioni": [], "indizi": {}, "finali": [{"id": "f", "testo": ""}],
+		"creature": {"bruto": {"nome": "Bruto", "caratteristiche": {"ST": 60, "DX": 8, "IQ": 9, "HT": 14}, "pf_max": 400, "abilita": {"Rissa": 5}, "abilita_attacco": "Rissa", "danno": "thr-9", "tipo_danno": "cr", "risposta": "schivata"}},
+		"scontri": {"s": {"creature": [{"tipo": "bruto", "numero": 1}], "vittoria": [], "sconfitta": []}}}
+	var piu_colpi: bool = false
+	for seme in range(20):
+		var q := _partita_magia(av, amb, [{"nome": "Ada", "caratteristiche": {"ST": 11, "DX": 12, "IQ": 10, "HT": 12}, "abilita": {"Armi da fuoco (Mitra)": 15}, "oggetti": ["Mitra 9mm"]}], Dadi.new(seme))
+		var s: Scontro = Scontro.avvia(q, "s")
+		var rimasti: Array = [30]
+		var passi: int = 0
+		while not s.finito and passi < 30 and rimasti[-1] >= 3:
+			passi += 1
+			var opz: Array = s.opzioni()
+			var raffica: Array = opz.filter(func(o): return o.get("azione", "") == "raffica")
+			s.scegli(raffica[0] if not raffica.is_empty() else opz[0])
+			if not raffica.is_empty():
+				rimasti.append(s.colpi_rimasti(q.gruppo[0], "Mitra 9mm"))
+		if seme == 0:
+			uguale(rimasti, [30, 17, 4, 0], "colpi consumati dalle raffiche")
+		for v in q.diario:
+			for n in range(2, 14):
+				piu_colpi = piu_colpi or str(v).contains("%d a segno" % n)
+	uguale(piu_colpi, true, "una raffica puo' mettere a segno piu' colpi")
+
+
+func _partita_magia(av: Dictionary, amb: Ambientazione, schede: Array, dadi: Dadi) -> Partita:
+	return Partita.nuova(av, amb, schede.map(func(d): return Investigatore.crea(d, amb)), dadi)
+
+
+func _magia() -> void:
+	var amb: Ambientazione = Ambientazione.carica("res://ambientazioni/gurps_4e.json")
+	var grimorio: Dictionary = amb.dati["grimorio"]
+	uguale(grimorio.size(), 42, "42 incantesimi nel grimorio")
+	# Creazione: talento e prerequisiti.
+	var c := GurpsCreazione.new(amb)
+	c.cambia_abilita("Accendi fuoco", 1)
+	uguale(c.abilita_punti.has("Accendi fuoco"), false, "senza Talento Magico non si imparano incantesimi")
+	c.applica_modello("Mago")
+	uguale(c.restano() >= 0, true, "il modello Mago sta nei 150 punti (%d)" % c.spesi())
+	uguale(c.livello("Palla di fuoco"), 15, "IQ 13, Talento 2, 4 punti: livello 15")
+	for n in c.abilita_punti:
+		if grimorio.has(n):
+			uguale(c.manca_per(n), "", "Mago: prerequisiti di %s" % n)
+	c.scambia_tratto("Talento Magico 3")
+	uguale(c.vantaggi.filter(func(v): return str(v).begins_with("Talento Magico")), ["Talento Magico 3"], "un solo Talento Magico")
+	c.scambia_tratto("Talento Magico 3")
+	uguale(c.abilita_punti.keys().any(func(k): return grimorio.has(k)), false, "senza talento gli incantesimi se ne vanno")
+	c.applica_modello("Mago")
+	c.nome = "Iside"
+	c.cambia_abilita("Accendi fuoco", -1)
+	uguale(c.abilita_punti.has("Palla di fuoco"), false, "togliere il prerequisito toglie anche chi ne dipende")
+	c.applica_modello("Mago")
+	var riaperta := GurpsCreazione.new(amb)
+	riaperta.carica(Investigatore.crea(c.scheda(), amb).in_dizionario())
+	uguale([riaperta.spesi(), riaperta.livello("Palla di fuoco")], [c.spesi(), 15], "la scheda del mago si riapre intera")
+	# Regole del lancio.
+	uguale([GurpsMagia.costo(14, 3), GurpsMagia.costo(15, 3), GurpsMagia.costo(20, 3)], [3, 2, 1], "livello alto, meno energia")
+	uguale(GurpsMagia.formula_danno({"per_energia": "1d-1"}, 3), "3d-3", "danno per energia")
+	uguale(GurpsMagia.formula_danno({"per_energia": "1d", "per": 2}, 6), "3d", "esplosiva: un dado ogni 2 punti")
+	var mago: Investigatore = Investigatore.crea(c.scheda(), amb)
+	uguale(GurpsMagia.energie(mago, grimorio["Palla di fuoco"], "Palla di fuoco"), [1, 2], "proiettili: energia fino al Talento")
+	uguale(GurpsMagia.energie(mago, grimorio["Guarigione minore"], "Guarigione minore"), [1, 2, 3], "guarigione da 1 a 3")
+	mago.pm = 1
+	mago.pf = 2
+	uguale(GurpsMagia.puo_lanciare(mago, grimorio["Sonno"], "Sonno"), false, "senza forze non si lancia")
+	var ferito: Investigatore = Investigatore.crea({"nome": "Bea", "pf": 4}, amb)
+	uguale(GurpsMagia.cura(ferito, "Guarigione minore", {"pf": 1}, 3, 0), 3, "3 di energia, 3 PF")
+	uguale([GurpsMagia.malus_cura(ferito, "Guarigione minore", 0), GurpsMagia.malus_cura(ferito, "Guarigione minore", 1)], [-3, 0], "la seconda cura del giorno e' piu' difficile")
+	# Nel gioco: fuori dagli scontri e dentro, con ogni incantesimo.
+	var avventura := {"id": "m", "titolo": "m", "ambientazione": "gurps_4e", "inizio": {"luogo": "a", "testo": ""}, "luoghi": {"a": {"nome": "A", "descrizione": "", "uscite": []}},
+		"azioni": [{"id": "guarda", "luogo": "a", "etichetta": "Guarda", "prova": {"abilita": ["Osservazione"]}, "ritentabile": true, "una_volta": false, "esiti": {"successo": [], "fallimento": []}}],
+		"indizi": {}, "finali": [{"id": "f", "testo": ""}],
+		"creature": {"bruto": {"nome": "Bruto", "caratteristiche": {"ST": 12, "DX": 11, "IQ": 9, "HT": 11}, "abilita": {"Rissa": 12}, "abilita_attacco": "Rissa", "danno": "thr+1", "tipo_danno": "cr", "risposta": "schivata"},
+			"stregone": {"nome": "Stregone", "caratteristiche": {"ST": 10, "DX": 11, "IQ": 13, "HT": 11}, "pa_max": 40, "abilita": {"Rissa": 10, "Palla di fuoco": 14, "Scudo magico": 14, "Paura": 14, "Attacco innato (Proiettile)": 13},
+				"incantesimi": ["Palla di fuoco", "Scudo magico", "Paura"], "probabilita_incantesimo": 1.0, "danno": "thr", "tipo_danno": "cr", "risposta": "schivata"}},
+		"scontri": {"s": {"creature": [{"tipo": "bruto", "numero": 2}], "vittoria": [], "sconfitta": []}, "w": {"creature": [{"tipo": "stregone", "numero": 1}], "vittoria": [], "sconfitta": []}}}
+	var tutti: Dictionary = {}
+	for n in grimorio:
+		tutti[n] = 16
+	var scheda: Dictionary = {"nome": "Iside", "caratteristiche": {"ST": 10, "DX": 12, "IQ": 14, "HT": 12}, "pa_max": 60, "abilita": tutti.merged({"Attacco innato (Proiettile)": 14, "Osservazione": 10}),
+		"incantesimi": grimorio.keys(), "tratti": [{"nome": "Talento Magico 3"}]}
+	var p := _partita_magia(avventura, amb, [scheda, {"nome": "Bea", "caratteristiche": {"ST": 11, "DX": 11, "IQ": 10, "HT": 12}, "abilita": {"Rissa": 12}}], Dadi.new(5))
+	var iside: Investigatore = p.gruppo[0]
+	p.gruppo[1].pf = 5
+	var ids: Array = p.azioni_di_magia(iside).map(func(a): return a["id"])
+	uguale([ids.has("_inc_Luce"), ids.has("_inc_Guarigione minore_Bea"), ids.has("_inc_Guarigione minore_Iside"), ids.has("_inc_Palla di fuoco")], [true, true, false, false], "fuori: luce e cure a chi e' ferito, niente palle di fuoco")
+	for i in range(12):
+		if p.gruppo[1].pf < p.gruppo[1].pf_max:
+			p.applica([{"lancia": "Guarigione maggiore", "su": "Bea", "energia": 1}], iside)
+	uguale(p.gruppo[1].pf > 5, true, "Bea guarisce")
+	for i in range(10):
+		if not iside.has_meta("magia_utile"):
+			p.applica([{"lancia": "Luce"}], iside)
+	uguale(iside.has_meta("magia_utile"), true, "Luce prepara un aiuto")
+	var r: Dictionary = p.esegui("guarda", iside)
+	uguale([int(r["prova"]["soglia"]), iside.has_meta("magia_utile")], [12, false], "Luce: +2 a Osservazione, una volta")
+	iside.pm = 10
+	p.avanza_tempo(30)
+	uguale(iside.pm, 13, "un PA ogni 10 minuti")
+	avventura["mana"] = "nullo"
+	uguale(p.azioni_di_magia(iside).size(), 0, "dove non c'e' mana non si lancia")
+	avventura.erase("mana")
+	# Tutti gli incantesimi da scontro, con tanti dadi diversi: niente errori, tutti provati.
+	var lanciati: Dictionary = {}
+	for seme in range(60):
+		var q := _partita_magia(avventura, amb, [scheda, {"nome": "Bea", "caratteristiche": {"ST": 11, "DX": 11, "IQ": 10, "HT": 12}, "pf": 6, "abilita": {"Rissa": 12}}], Dadi.new(seme))
+		var s: Scontro = Scontro.avvia(q, "s")
+		if seme % 2 == 0:
+			s.creature[0].svenuto = true
+			q.gruppo[1].stordito = true
+			s.veleno["Bea"] = 3
+		var passi: int = 0
+		while not s.finito and passi < 60:
+			passi += 1
+			var opz: Array = s.opzioni()
+			var magie: Array = opz.filter(func(o): return o.get("azione", "") == "incantesimo")
+			var nuove: Array = magie.filter(func(o): return not lanciati.has(o["incantesimo"]))
+			var scelta: Dictionary = nuove[0] if not nuove.is_empty() else (magie[(seme * 7 + passi) % magie.size()] if not magie.is_empty() else opz[0])
+			if scelta.get("azione", "") == "incantesimo":
+				lanciati[scelta["incantesimo"]] = true
+			s.scegli(scelta)
+		uguale(q.gruppo[0].magie, {}, "finito lo scontro la magia svanisce") if s.finito and seme == 1 else null
+	var da_scontro: Array = grimorio.keys().filter(func(n): return grimorio[n]["combattimento"])
+	uguale(da_scontro.filter(func(n): return not lanciati.has(n)), [], "ogni incantesimo da scontro si lancia")
+	# Uno stregone nemico lancia davvero.
+	var colpi: int = 0
+	for seme in range(20):
+		var q := _partita_magia(avventura, amb, [{"nome": "Bea", "caratteristiche": {"ST": 11, "DX": 11, "IQ": 10, "HT": 12}, "abilita": {"Rissa": 12}}], Dadi.new(100 + seme))
+		var s: Scontro = Scontro.avvia(q, "w")
+		var passi: int = 0
+		while not s.finito and passi < 40:
+			passi += 1
+			s.scegli(s.opzioni()[0])
+		for v in q.diario:
+			colpi += 1 if str(v.get("testo", "")).begins_with("Stregone lancia") else 0
+	uguale(colpi > 20, true, "lo stregone lancia incantesimi (%d)" % colpi)
+	# Il mago del modello contro due bruti, giocato con buon senso.
+	var vinte: int = 0
+	var senza: int = 0
+	for seme in range(200):
+		for con_magia in [true, false]:
+			var q := _partita_magia(avventura, amb, [c.scheda()], Dadi.new(500 + seme))
+			var s: Scontro = Scontro.avvia(q, "s")
+			var passi: int = 0
+			while not s.finito and passi < 120:
+				passi += 1
+				var opz: Array = s.opzioni()
+				var scelta: Dictionary = opz[0]
+				if con_magia:
+					for nome in ["Palla di fuoco", "Sonno"]:
+						for o in opz:
+							if o.get("incantesimo", "") == nome:
+								scelta = o
+				s.scegli(scelta)
+			if s.esito == "vittoria":
+				if con_magia: vinte += 1
+				else: senza += 1
+	print("Mago solo contro due bruti: con la magia vince %d su 200, a pugni %d" % [vinte, senza])
+	uguale(vinte > senza, true, "la magia serve")
+

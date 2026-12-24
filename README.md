@@ -18,7 +18,7 @@ Le regole del Richiamo di Cthulhu (d100) vanno sostituite con quelle di GURPS
        rapidi, reazioni, probabilita' (`regole/gurps/tiri.gd`)
 4. [x] Combattimento (`regole/gurps/combattimento.gd`): attacco e difesa attiva (schivata, parata, blocco),
        danni e RD, soglie di ferita, shock, ferita grave, atterramento, tiri
-       contro la morte, attacco/difesa totale, gittata (raffica: da fare)
+       contro la morte, attacco/difesa totale, gittata, raffiche
 5. [x] Personaggio (`regole/gurps/personaggio.gd`, `creazione_gurps.gd`):
        attributi, secondarie, abilita' a punti con predefiniti, danno base;
        creazione a punti con modelli, vantaggi e svantaggi (limite -50);
@@ -35,7 +35,15 @@ Le regole del Richiamo di Cthulhu (d100) vanno sostituite con quelle di GURPS
        effetti; e' quella che il gioco carica. `cthulhu_7e` resta per le
        prove del motore
 9. [x] Pubblicazione su Pages
-10. [ ] Magia (dati in `dati/incantesimi.json`), raffiche lunghe
+10. [x] Magia (`regole/gurps/magia_gurps.gd`): 42 incantesimi dentro e fuori
+       dagli scontri, Talento Magico, energia, contraccolpi, resistenze; `mana`
+       ("normale", "basso", "nullo") su un luogo o su tutta l'avventura; una
+       creatura con "incantesimi" li lancia. Grimorio: `strumenti/grimorio_gurps.py`
+11. [x] Raffiche lunghe (bonus per i colpi, rinculo) e catalogo di 57 armi,
+       scelte alla creazione. Catalogo: `strumenti/armi_gurps.py`
+12. [ ] Tratti: hanno effetto in gioco quelli numerici (Riflessi da
+       Combattimento, Difesa Migliorata, Soglia del Dolore...); molti svantaggi
+       restano da interpretare, la Fortuna non fa ancora ritirare
 
 Modulo di prova: `python3 strumenti/demo_gurps.py` crea
 `moduli/la_cripta_di_san_galdino.zip`, una breve avventura originale per

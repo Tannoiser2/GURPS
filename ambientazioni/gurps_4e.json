@@ -593,6 +593,11 @@
    "attributo": "IQ",
    "difficolta": "F",
    "predefinito": true
+  },
+  "Attacco innato (Proiettile)": {
+   "attributo": "DX",
+   "difficolta": "F",
+   "predefinito": true
   }
  },
  "difficolta": {
@@ -634,16 +639,24 @@
    "note": "+1 a schivata/parata/blocco, +2 iniziativa, mai colto di sorpresa",
    "altro": {
     "initiative_bonus": 2
+   },
+   "effetti": {
+    "difesa": 1,
+    "paura": 2,
+    "riprendersi": 6
    }
   },
   "Duro da Uccidere": {
    "tipo": "vantaggio",
    "punti": 2,
-   "note": "Soglia morte raddoppiata: muore solo sotto −2×PF",
+   "note": "+1 ai tiri di Salute contro la morte.",
    "soglia_morte": 2.0,
    "altro": {
     "per_level": true,
     "death_check_bonus": 1
+   },
+   "effetti": {
+    "morte": 1
    }
   },
   "Sensi Acuti": {
@@ -729,7 +742,10 @@
   "Difesa Migliorata (Schivata)": {
    "tipo": "vantaggio",
    "punti": 15,
-   "note": "+1 al valore di Schivata."
+   "note": "+1 al valore di Schivata.",
+   "effetti": {
+    "schivata": 1
+   }
   },
   "Difesa Migliorata (Parata)": {
    "tipo": "vantaggio",
@@ -737,6 +753,9 @@
    "note": "+1 ai tentativi di parata.",
    "altro": {
     "parry_bonus": 1
+   },
+   "effetti": {
+    "parata": 1
    }
   },
   "Bellezza": {
@@ -813,6 +832,9 @@
    "note": "+2 ai tiri di Volontà contro paura e stress",
    "altro": {
     "will_bonus": 2
+   },
+   "effetti": {
+    "paura": 2
    }
   },
   "Intrepido": {
@@ -824,6 +846,9 @@
     "will_bonus": 1,
     "fear_bonus": 1,
     "resist_intimidation_bonus": 1
+   },
+   "effetti": {
+    "paura": 1
    }
   },
   "Elevata Soglia del Dolore": {
@@ -834,6 +859,10 @@
     "no_shock": true,
     "knockdown_bonus": 3,
     "torture_resistance_bonus": 3
+   },
+   "effetti": {
+    "niente_shock": 1,
+    "stordimento": 3
    }
   },
   "Sangue Freddo": {
@@ -1150,6 +1179,10 @@
    "note": "−2 a tutti i tiri quando è in pericolo fisico diretto",
    "altro": {
     "penalty_in_combat": -2
+   },
+   "effetti": {
+    "attacco": -2,
+    "paura": -2
    }
   },
   "Sospettoso": {
@@ -1611,6 +1644,38 @@
    "tipo": "svantaggio",
    "punti": -15,
    "note": "Giuramento molto gravoso e vincolante."
+  },
+  "Talento Magico 0": {
+   "tipo": "vantaggio",
+   "punti": 5,
+   "note": "Permette di imparare gli incantesimi.",
+   "altro": {
+    "magia": 0
+   }
+  },
+  "Talento Magico 1": {
+   "tipo": "vantaggio",
+   "punti": 15,
+   "note": "Permette di imparare gli incantesimi, con +1 al loro livello; proiettili magici fino a 1 di energia.",
+   "altro": {
+    "magia": 1
+   }
+  },
+  "Talento Magico 2": {
+   "tipo": "vantaggio",
+   "punti": 25,
+   "note": "Permette di imparare gli incantesimi, con +2 al loro livello; proiettili magici fino a 2 di energia.",
+   "altro": {
+    "magia": 2
+   }
+  },
+  "Talento Magico 3": {
+   "tipo": "vantaggio",
+   "punti": 35,
+   "note": "Permette di imparare gli incantesimi, con +3 al loro livello; proiettili magici fino a 3 di energia.",
+   "altro": {
+    "magia": 3
+   }
   }
  },
  "abilita_legacy": {
@@ -1735,5 +1800,1988 @@
    "abilita": "Rissa",
    "mischia": true
   }
- }
+ },
+ "grimorio": {
+  "Guarigione minore": {
+   "scuola": "Guarigione",
+   "costo_pm": 1,
+   "costo_max": 3,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Ridà 1 PF per ogni punto di energia, fino a 3. Ripeterlo sulla stessa persona nello stesso giorno è più difficile (-3 ogni volta).",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "cura",
+    "pf": 1
+   },
+   "fuori": {
+    "tipo": "cura",
+    "pf": 1
+   }
+  },
+  "Guarigione maggiore": {
+   "scuola": "Guarigione",
+   "costo_pm": 1,
+   "costo_max": 4,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Guarigione minore"
+   ],
+   "descrizione": "Ridà 2 PF per ogni punto di energia, fino a 8. Ripeterlo sulla stessa persona nello stesso giorno è più difficile (-3 ogni volta).",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "cura",
+    "pf": 2
+   },
+   "fuori": {
+    "tipo": "cura",
+    "pf": 2
+   }
+  },
+  "Cura malattia": {
+   "scuola": "Guarigione",
+   "costo_pm": 4,
+   "costo_max": 4,
+   "passo": 1,
+   "tempo": 10,
+   "prerequisiti": [
+    "Guarigione minore"
+   ],
+   "descrizione": "Scaccia una malattia. Aiuta il prossimo tiro per curare un malato.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Medicina",
+     "Diagnosi",
+     "Pronto soccorso"
+    ]
+   }
+  },
+  "Cura veleno": {
+   "scuola": "Guarigione",
+   "costo_pm": 3,
+   "costo_max": 3,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Guarigione minore"
+   ],
+   "descrizione": "Neutralizza un veleno in chi viene toccato.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "antidoto"
+   },
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Medicina",
+     "Farmacia",
+     "Pronto soccorso"
+    ]
+   }
+  },
+  "Risveglio": {
+   "scuola": "Guarigione",
+   "costo_pm": 1,
+   "costo_max": 1,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Fa riprendere chi è stordito o svenuto, purché abbia ancora almeno 1 PF.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "risveglia"
+   },
+   "fuori": {
+    "tipo": "risveglia"
+   }
+  },
+  "Accendi fuoco": {
+   "scuola": "Fuoco",
+   "costo_pm": 1,
+   "costo_max": 1,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Accende una candela, una torcia, della legna secca.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Sopravvivenza",
+     "Demolizioni"
+    ]
+   }
+  },
+  "Crea fuoco": {
+   "scuola": "Fuoco",
+   "costo_pm": 2,
+   "costo_max": 2,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Accendi fuoco"
+   ],
+   "descrizione": "Fa nascere un falò che brucia senza legna.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Sopravvivenza",
+     "Intimidire"
+    ]
+   }
+  },
+  "Palla di fuoco": {
+   "scuola": "Fuoco",
+   "costo_pm": 1,
+   "costo_max": 6,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Crea fuoco"
+   ],
+   "descrizione": "Una sfera di fuoco da scagliare: 1d di danno da fuoco per punto di energia. L'energia massima è pari al Talento Magico.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "danno",
+    "per_energia": "1d",
+    "danno_tipo": "burn",
+    "proiettile": true
+   }
+  },
+  "Palla di fuoco esplosiva": {
+   "scuola": "Fuoco",
+   "costo_pm": 2,
+   "costo_max": 12,
+   "passo": 2,
+   "tempo": 1,
+   "prerequisiti": [
+    "Palla di fuoco"
+   ],
+   "descrizione": "Una sfera di fuoco che esplode: 1d ogni 2 punti di energia, e un terzo del danno a chi sta vicino al bersaglio.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "danno",
+    "per_energia": "1d",
+    "danno_tipo": "burn",
+    "proiettile": true,
+    "per": 2,
+    "esplode": true
+   }
+  },
+  "Resistenza al fuoco": {
+   "scuola": "Fuoco",
+   "costo_pm": 2,
+   "costo_max": 2,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Accendi fuoco"
+   ],
+   "descrizione": "Protegge dal calore e dalle fiamme: aiuta a resistere in un incendio.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "HT"
+    ]
+   }
+  },
+  "Percepire la terra": {
+   "scuola": "Terra",
+   "costo_pm": 2,
+   "costo_max": 2,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Fa percepire che cosa c'è sotto terra e dentro la pietra, a pochi passi.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Geologia",
+     "Archeologia",
+     "Perquisire"
+    ]
+   }
+  },
+  "Modella terra": {
+   "scuola": "Terra",
+   "costo_pm": 3,
+   "costo_max": 3,
+   "passo": 1,
+   "tempo": 2,
+   "prerequisiti": [
+    "Percepire la terra"
+   ],
+   "descrizione": "Smuove terra e pietra: scava una buca, libera un passaggio.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "ST",
+     "Archeologia",
+     "Scassinare"
+    ]
+   }
+  },
+  "Proiettile di pietra": {
+   "scuola": "Terra",
+   "costo_pm": 1,
+   "costo_max": 6,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Modella terra"
+   ],
+   "descrizione": "Un masso da scagliare: 1d+1 di danno contundente per punto di energia. L'energia massima è pari al Talento Magico.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "danno",
+    "per_energia": "1d+1",
+    "danno_tipo": "cr",
+    "proiettile": true
+   }
+  },
+  "Crea aria": {
+   "scuola": "Aria",
+   "costo_pm": 1,
+   "costo_max": 1,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Crea aria pulita: aiuta a resistere al fumo, al gas, sott'acqua.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "HT",
+     "Nuotare"
+    ]
+   }
+  },
+  "Tempesta di vento": {
+   "scuola": "Aria",
+   "costo_pm": 4,
+   "costo_max": 4,
+   "passo": 1,
+   "tempo": 2,
+   "prerequisiti": [
+    "Crea aria"
+   ],
+   "descrizione": "Un turbine investe tutti i nemici: chi fallisce un tiro di ST finisce a terra, e tutti combattono a -2.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "tempesta",
+    "malus": 2
+   }
+  },
+  "Fulmine": {
+   "scuola": "Aria",
+   "costo_pm": 1,
+   "costo_max": 6,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Crea aria"
+   ],
+   "descrizione": "Una folgore: 1d-1 di danno da fuoco per punto di energia. L'energia massima è pari al Talento Magico.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "danno",
+    "per_energia": "1d-1",
+    "danno_tipo": "burn",
+    "proiettile": true
+   }
+  },
+  "Paura": {
+   "scuola": "Controllo mentale",
+   "costo_pm": 2,
+   "costo_max": 2,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Chi non resiste con la Volontà fa subito un Tiro di Paura.",
+   "combattimento": true,
+   "resiste": "Vol",
+   "effetto": {
+    "tipo": "paura"
+   }
+  },
+  "Sonno": {
+   "scuola": "Controllo mentale",
+   "costo_pm": 4,
+   "costo_max": 4,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Paura"
+   ],
+   "descrizione": "Chi non resiste con la Salute si addormenta di colpo. Non ha effetto su chi non è vivo.",
+   "combattimento": true,
+   "resiste": "HT",
+   "effetto": {
+    "tipo": "sonno"
+   }
+  },
+  "Confusione": {
+   "scuola": "Controllo mentale",
+   "costo_pm": 3,
+   "costo_max": 3,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Chi non resiste con la Salute resta stordito.",
+   "combattimento": true,
+   "resiste": "HT",
+   "effetto": {
+    "tipo": "stordisce"
+   }
+  },
+  "Suggestione": {
+   "scuola": "Controllo mentale",
+   "costo_pm": 4,
+   "costo_max": 4,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Confusione"
+   ],
+   "descrizione": "Insinua un'idea ragionevole nella mente di qualcuno.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Diplomazia",
+     "Raggirare",
+     "Intimidire",
+     "Seduzione"
+    ]
+   }
+  },
+  "Lettura del pensiero": {
+   "scuola": "Controllo mentale",
+   "costo_pm": 4,
+   "costo_max": 4,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Suggestione"
+   ],
+   "descrizione": "Legge i pensieri in superficie.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Psicologia",
+     "Interrogare",
+     "Raggirare"
+    ]
+   }
+  },
+  "Scudo magico": {
+   "scuola": "Protezione",
+   "costo_pm": 2,
+   "costo_max": 8,
+   "passo": 2,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Uno scudo invisibile: +1 a schivata e parata ogni 2 punti di energia, per tutto lo scontro.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "scudo",
+    "per": 2
+   }
+  },
+  "Armatura magica": {
+   "scuola": "Protezione",
+   "costo_pm": 2,
+   "costo_max": 10,
+   "passo": 2,
+   "tempo": 1,
+   "prerequisiti": [
+    "Scudo magico"
+   ],
+   "descrizione": "Indurisce la pelle: +1 RD ogni 2 punti di energia, per tutto lo scontro. Si somma all'armatura.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "armatura",
+    "per": 2
+   }
+  },
+  "Deviazione": {
+   "scuola": "Protezione",
+   "costo_pm": 2,
+   "costo_max": 2,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Scudo magico"
+   ],
+   "descrizione": "Devia i colpi: +2 alla schivata per tutto lo scontro.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "schivata",
+    "difesa": 2
+   }
+  },
+  "Accelerazione": {
+   "scuola": "Movimento",
+   "costo_pm": 2,
+   "costo_max": 6,
+   "passo": 2,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Rende più svelti: +1 alla schivata ogni 2 punti di energia. Fuori dagli scontri aiuta a correre e saltare.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "schivata",
+    "per": 2
+   },
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Correre",
+     "Saltare",
+     "Acrobazia"
+    ]
+   }
+  },
+  "Levitazione": {
+   "scuola": "Movimento",
+   "costo_pm": 3,
+   "costo_max": 3,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Accelerazione"
+   ],
+   "descrizione": "Solleva da terra: aiuta a superare muri, vuoti e pavimenti che scricchiolano.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Arrampicarsi",
+     "Saltare",
+     "Furtività"
+    ]
+   }
+  },
+  "Volo": {
+   "scuola": "Movimento",
+   "costo_pm": 5,
+   "costo_max": 5,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Levitazione"
+   ],
+   "descrizione": "Permette di volare liberamente per un breve tratto.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Arrampicarsi",
+     "Saltare",
+     "Furtività",
+     "Acrobazia",
+     "Correre"
+    ]
+   }
+  },
+  "Teletrasporto": {
+   "scuola": "Movimento",
+   "costo_pm": 5,
+   "costo_max": 5,
+   "passo": 1,
+   "tempo": 2,
+   "prerequisiti": [
+    "Volo"
+   ],
+   "descrizione": "Porta in un istante dall'altra parte di una porta, di un muro, di un vuoto che si riesce a vedere o si conosce.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Scassinare",
+     "Furtività",
+     "Arrampicarsi",
+     "Saltare"
+    ]
+   }
+  },
+  "Luce": {
+   "scuola": "Luce e tenebra",
+   "costo_pm": 1,
+   "costo_max": 1,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Una luce ferma, chiara come una torcia.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Osservazione",
+     "Perquisire",
+     "Ricerca",
+     "Per",
+     "Percezione"
+    ]
+   }
+  },
+  "Oscurità": {
+   "scuola": "Luce e tenebra",
+   "costo_pm": 3,
+   "costo_max": 3,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Luce"
+   ],
+   "descrizione": "Un buio che nessuna lampada rischiara: tutti i nemici combattono a -4.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "buio",
+    "malus": 4
+   },
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Furtività",
+     "Borseggio"
+    ]
+   }
+  },
+  "Invisibilità": {
+   "scuola": "Luce e tenebra",
+   "costo_pm": 5,
+   "costo_max": 5,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Oscurità"
+   ],
+   "descrizione": "Chi è invisibile viene colpito a -6, finché non attacca.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "invisibile"
+   },
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Furtività",
+     "Borseggio",
+     "Pedinare"
+    ]
+   }
+  },
+  "Cerca terra": {
+   "scuola": "Conoscenza",
+   "costo_pm": 3,
+   "costo_max": 3,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Indica dove si trova il metallo o la pietra che si cerca.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Geologia",
+     "Perquisire"
+    ]
+   }
+  },
+  "Rileva magia": {
+   "scuola": "Conoscenza",
+   "costo_pm": 2,
+   "costo_max": 2,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Rivela se qualcosa o qualcuno, lì vicino, è magico.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Occultismo",
+     "Taumatologia",
+     "Esoterismo",
+     "Perquisire"
+    ]
+   }
+  },
+  "Identifica incantesimo": {
+   "scuola": "Conoscenza",
+   "costo_pm": 2,
+   "costo_max": 2,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Rileva magia"
+   ],
+   "descrizione": "Riconosce l'incantesimo che è all'opera.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Taumatologia",
+     "Occultismo",
+     "Esoterismo"
+    ]
+   }
+  },
+  "Senti la vita": {
+   "scuola": "Necromanzia",
+   "costo_pm": 2,
+   "costo_max": 2,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Fa sentire quanti esseri viventi ci sono nei dintorni.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Osservazione",
+     "Seguire tracce",
+     "Per",
+     "Percezione"
+    ]
+   }
+  },
+  "Tocco della morte": {
+   "scuola": "Necromanzia",
+   "costo_pm": 1,
+   "costo_max": 3,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Senti la vita"
+   ],
+   "descrizione": "Un tocco che avvizzisce: 1d di danno per punto di energia, senza contare l'armatura, se il bersaglio non resiste con la Salute.",
+   "combattimento": true,
+   "resiste": "HT",
+   "effetto": {
+    "tipo": "danno",
+    "per_energia": "1d",
+    "danno_tipo": "tox",
+    "ignora_rd": true
+   }
+  },
+  "Anima i morti": {
+   "scuola": "Necromanzia",
+   "costo_pm": 8,
+   "costo_max": 8,
+   "passo": 1,
+   "tempo": 5,
+   "prerequisiti": [
+    "Tocco della morte"
+   ],
+   "descrizione": "Rialza un nemico abbattuto, che combatte al tuo fianco fino alla fine dello scontro.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "evoca"
+   }
+  },
+  "Crea acqua": {
+   "scuola": "Acqua",
+   "costo_pm": 2,
+   "costo_max": 2,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Fa comparire acqua limpida dal nulla.",
+   "combattimento": false,
+   "fuori": {
+    "tipo": "utile",
+    "abilita": [
+     "Sopravvivenza"
+    ]
+   }
+  },
+  "Getto d'acqua": {
+   "scuola": "Acqua",
+   "costo_pm": 1,
+   "costo_max": 3,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Crea acqua"
+   ],
+   "descrizione": "Un getto d'acqua violento: 1d-1 di danno contundente per punto di energia.",
+   "combattimento": true,
+   "effetto": {
+    "tipo": "danno",
+    "per_energia": "1d-1",
+    "danno_tipo": "cr",
+    "proiettile": true
+   }
+  },
+  "Prurito": {
+   "scuola": "Controllo del corpo",
+   "costo_pm": 2,
+   "costo_max": 2,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [],
+   "descrizione": "Un prurito insopportabile: chi non resiste con la Salute combatte a -2.",
+   "combattimento": true,
+   "resiste": "HT",
+   "effetto": {
+    "tipo": "malus",
+    "malus": 2
+   }
+  },
+  "Dolore": {
+   "scuola": "Controllo del corpo",
+   "costo_pm": 2,
+   "costo_max": 2,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Prurito"
+   ],
+   "descrizione": "Una fitta di dolore: chi non resiste con la Salute resta stordito.",
+   "combattimento": true,
+   "resiste": "HT",
+   "effetto": {
+    "tipo": "stordisce"
+   }
+  },
+  "Paralisi arto": {
+   "scuola": "Controllo del corpo",
+   "costo_pm": 4,
+   "costo_max": 4,
+   "passo": 1,
+   "tempo": 1,
+   "prerequisiti": [
+    "Dolore"
+   ],
+   "descrizione": "Paralizza un braccio o una gamba: chi non resiste con la Salute perde un turno e poi combatte a -4.",
+   "combattimento": true,
+   "resiste": "HT",
+   "effetto": {
+    "tipo": "malus",
+    "malus": 4,
+    "ferma": 1
+   }
+  }
+ },
+ "catalogo_armi": [
+  {
+   "cerca": [
+    "fucile a otturatore 7.62mm"
+   ],
+   "arma": {
+    "nome": "Fucile a otturatore 7.62mm",
+    "danno": "7d",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Fucile)",
+    "mischia": false,
+    "munizioni": 5,
+    "colpi_round": 1,
+    "rinculo": 4,
+    "epoche": [
+     "Moderna"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "coltello da combattimento"
+   ],
+   "arma": {
+    "nome": "Coltello da combattimento",
+    "danno": "sw-2",
+    "tipo": "cut",
+    "abilita": "Coltello",
+    "mischia": true,
+    "epoche": [
+     "Moderna",
+     "Western e vapore",
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "cannone elettromagnetico"
+   ],
+   "arma": {
+    "nome": "Cannone elettromagnetico",
+    "danno": "8d",
+    "tipo": "pi++",
+    "abilita": "Armi pesanti",
+    "mischia": false,
+    "munizioni": 10,
+    "colpi_round": 1,
+    "rinculo": 1,
+    "epoche": [
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "fucile d'assalto 5.56mm"
+   ],
+   "arma": {
+    "nome": "Fucile d'assalto 5.56mm",
+    "danno": "5d",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Fucile)",
+    "mischia": false,
+    "munizioni": 30,
+    "colpi_round": 3,
+    "rinculo": 2,
+    "automatica": true,
+    "cadenza": 12,
+    "epoche": [
+     "Moderna"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "fucile da cecchino .338"
+   ],
+   "arma": {
+    "nome": "Fucile da cecchino .338",
+    "danno": "9d+1",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Fucile)",
+    "mischia": false,
+    "munizioni": 4,
+    "colpi_round": 1,
+    "rinculo": 4,
+    "epoche": [
+     "Moderna"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "moschetto ad avancarica"
+   ],
+   "arma": {
+    "nome": "Moschetto ad avancarica",
+    "danno": "4d",
+    "tipo": "pi++",
+    "abilita": "Armi da fuoco (Fucile)",
+    "mischia": false,
+    "munizioni": 1,
+    "colpi_round": 1,
+    "rinculo": 4,
+    "epoche": [
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "pistola ad avancarica"
+   ],
+   "arma": {
+    "nome": "Pistola ad avancarica",
+    "danno": "2d-1",
+    "tipo": "pi+",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 1,
+    "colpi_round": 1,
+    "rinculo": 2,
+    "epoche": [
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "artigli esoscheletro"
+   ],
+   "arma": {
+    "nome": "Artigli esoscheletro",
+    "danno": "thr+4",
+    "tipo": "cut",
+    "abilita": "Rissa",
+    "mischia": true,
+    "epoche": [
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "lancia da cavaliere"
+   ],
+   "arma": {
+    "nome": "Lancia da cavaliere",
+    "danno": "thr+3",
+    "tipo": "imp",
+    "abilita": "Lancia",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "fucile a pompa 12g"
+   ],
+   "arma": {
+    "nome": "Fucile a pompa 12G",
+    "danno": "4d+4",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Fucile a pompa)",
+    "mischia": false,
+    "munizioni": 5,
+    "colpi_round": 2,
+    "rinculo": 1,
+    "epoche": [
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "stella del mattino"
+   ],
+   "arma": {
+    "nome": "Stella del mattino",
+    "danno": "sw+3",
+    "tipo": "cr",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "martello da guerra"
+   ],
+   "arma": {
+    "nome": "Martello da guerra",
+    "danno": "sw+3",
+    "tipo": "imp",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "coltello militare"
+   ],
+   "arma": {
+    "nome": "Coltello militare",
+    "danno": "sw-1",
+    "tipo": "cut",
+    "abilita": "Coltello",
+    "mischia": true,
+    "epoche": [
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "lancia (lanciata)"
+   ],
+   "arma": {
+    "nome": "Lancia (lanciata)",
+    "danno": "thr+3",
+    "tipo": "imp",
+    "abilita": "Lanciare",
+    "mischia": false,
+    "munizioni": 1,
+    "colpi_round": 1,
+    "rinculo": 1,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "pistola a vapore"
+   ],
+   "arma": {
+    "nome": "Pistola a vapore",
+    "danno": "2d",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 5,
+    "colpi_round": 3,
+    "rinculo": 3,
+    "epoche": [
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "carabina a leva"
+   ],
+   "arma": {
+    "nome": "Carabina a leva",
+    "danno": "5d",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Fucile)",
+    "mischia": false,
+    "munizioni": 6,
+    "colpi_round": 1,
+    "rinculo": 2,
+    "epoche": [
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "spada di forza"
+   ],
+   "arma": {
+    "nome": "Spada di forza",
+    "danno": "8d",
+    "tipo": "burn",
+    "abilita": "Spada larga",
+    "mischia": true,
+    "epoche": [
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "winchester 73"
+   ],
+   "arma": {
+    "nome": "Winchester 73",
+    "danno": "5d",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Fucile)",
+    "mischia": false,
+    "munizioni": 6,
+    "colpi_round": 1,
+    "rinculo": 2,
+    "epoche": [
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "doppietta 10g"
+   ],
+   "arma": {
+    "nome": "Doppietta 10G",
+    "danno": "4d+8",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Fucile a pompa)",
+    "mischia": false,
+    "munizioni": 2,
+    "colpi_round": 2,
+    "rinculo": 1,
+    "epoche": [
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "colt 1911 .45"
+   ],
+   "arma": {
+    "nome": "Colt 1911 .45",
+    "danno": "2d",
+    "tipo": "pi+",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 7,
+    "colpi_round": 3,
+    "rinculo": 3,
+    "epoche": [
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "fucile rigato"
+   ],
+   "arma": {
+    "nome": "Fucile rigato",
+    "danno": "4d",
+    "tipo": "pi+",
+    "abilita": "Armi da fuoco (Fucile)",
+    "mischia": false,
+    "munizioni": 1,
+    "colpi_round": 1,
+    "rinculo": 3,
+    "epoche": [
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "mazza d'arme"
+   ],
+   "arma": {
+    "nome": "Mazza d'arme",
+    "danno": "sw+3",
+    "tipo": "cr",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "revolver .38"
+   ],
+   "arma": {
+    "nome": "Revolver .38",
+    "danno": "2d-1",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 6,
+    "colpi_round": 3,
+    "rinculo": 2,
+    "epoche": [
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "fucile tesla"
+   ],
+   "arma": {
+    "nome": "Fucile Tesla",
+    "danno": "3d",
+    "tipo": "burn",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 8,
+    "colpi_round": 3,
+    "rinculo": 1,
+    "epoche": [
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "fucile laser"
+   ],
+   "arma": {
+    "nome": "Fucile laser",
+    "danno": "6d",
+    "tipo": "burn",
+    "abilita": "Armi da fuoco (Fucile)",
+    "mischia": false,
+    "munizioni": 15,
+    "colpi_round": 1,
+    "rinculo": 1,
+    "epoche": [
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "lanciafiamme"
+   ],
+   "arma": {
+    "nome": "Lanciafiamme",
+    "danno": "1d+1",
+    "tipo": "burn",
+    "abilita": "Armi pesanti",
+    "mischia": false,
+    "munizioni": 5,
+    "colpi_round": 1,
+    "rinculo": 1,
+    "epoche": [
+     "Moderna",
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "lancia lunga"
+   ],
+   "arma": {
+    "nome": "Lancia lunga",
+    "danno": "thr+2",
+    "tipo": "imp",
+    "abilita": "Lancia",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "grande ascia"
+   ],
+   "arma": {
+    "nome": "Grande ascia",
+    "danno": "sw+3",
+    "tipo": "cut",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "revolver .36"
+   ],
+   "arma": {
+    "nome": "Revolver .36",
+    "danno": "2d-1",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 6,
+    "colpi_round": 3,
+    "rinculo": 2,
+    "epoche": [
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "spada corta"
+   ],
+   "arma": {
+    "nome": "Spada corta",
+    "danno": "sw",
+    "tipo": "cut",
+    "abilita": "Spada corta",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "pistola 9mm"
+   ],
+   "arma": {
+    "nome": "Pistola 9mm",
+    "danno": "2d+2",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 15,
+    "colpi_round": 3,
+    "rinculo": 2,
+    "epoche": [
+     "Moderna"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "folgoratore"
+   ],
+   "arma": {
+    "nome": "Folgoratore",
+    "danno": "3d+3",
+    "tipo": "burn",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 20,
+    "colpi_round": 3,
+    "rinculo": 1,
+    "epoche": [
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "mazzafrusto"
+   ],
+   "arma": {
+    "nome": "Mazzafrusto",
+    "danno": "sw+4",
+    "tipo": "cr",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "giavellotto"
+   ],
+   "arma": {
+    "nome": "Giavellotto",
+    "danno": "thr+1",
+    "tipo": "imp",
+    "abilita": "Lanciare",
+    "mischia": false,
+    "munizioni": 1,
+    "colpi_round": 1,
+    "rinculo": 1,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "arco corto"
+   ],
+   "arma": {
+    "nome": "Arco corto",
+    "danno": "thr",
+    "tipo": "imp",
+    "abilita": "Arco",
+    "mischia": false,
+    "munizioni": 20,
+    "colpi_round": 1,
+    "rinculo": 1,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "arco lungo"
+   ],
+   "arma": {
+    "nome": "Arco lungo",
+    "danno": "thr+2",
+    "tipo": "imp",
+    "abilita": "Arco",
+    "mischia": false,
+    "munizioni": 20,
+    "colpi_round": 1,
+    "rinculo": 1,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "tirapugni"
+   ],
+   "arma": {
+    "nome": "Tirapugni",
+    "danno": "thr",
+    "tipo": "cr",
+    "abilita": "Rissa",
+    "mischia": true,
+    "epoche": [
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "mitra 9mm"
+   ],
+   "arma": {
+    "nome": "Mitra 9mm",
+    "danno": "3d-1",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Mitra)",
+    "mischia": false,
+    "munizioni": 30,
+    "colpi_round": 1,
+    "rinculo": 2,
+    "automatica": true,
+    "cadenza": 13,
+    "epoche": [
+     "Moderna"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "vibrolama"
+   ],
+   "arma": {
+    "nome": "Vibrolama",
+    "danno": "sw+2",
+    "tipo": "cut",
+    "abilita": "Spada larga",
+    "mischia": true,
+    "epoche": [
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "derringer"
+   ],
+   "arma": {
+    "nome": "Derringer",
+    "danno": "1d",
+    "tipo": "pi+",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 2,
+    "colpi_round": 1,
+    "rinculo": 2,
+    "epoche": [
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "balestra"
+   ],
+   "arma": {
+    "nome": "Balestra",
+    "danno": "thr+4",
+    "tipo": "imp",
+    "abilita": "Balestra",
+    "mischia": false,
+    "munizioni": 1,
+    "colpi_round": 1,
+    "rinculo": 1,
+    "epoche": [
+     "Antica e fantastica",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "falcione"
+   ],
+   "arma": {
+    "nome": "Falcione",
+    "danno": "sw+3",
+    "tipo": "cut",
+    "abilita": "Lancia",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "alabarda"
+   ],
+   "arma": {
+    "nome": "Alabarda",
+    "danno": "sw+5",
+    "tipo": "cut",
+    "abilita": "Lancia",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "sciabola"
+   ],
+   "arma": {
+    "nome": "Sciabola",
+    "danno": "sw-1",
+    "tipo": "cut",
+    "abilita": "Spada larga",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica",
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "trombone"
+   ],
+   "arma": {
+    "nome": "Trombone",
+    "danno": "4d",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Fucile)",
+    "mischia": false,
+    "munizioni": 1,
+    "colpi_round": 1,
+    "rinculo": 1,
+    "epoche": [
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "pugnale"
+   ],
+   "arma": {
+    "nome": "Pugnale",
+    "danno": "thr-1",
+    "tipo": "imp",
+    "abilita": "Coltello",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica",
+     "Moderna",
+     "Western e vapore",
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "spadone"
+   ],
+   "arma": {
+    "nome": "Spadone",
+    "danno": "sw+3",
+    "tipo": "cut",
+    "abilita": "Spada a due mani",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "bastone"
+   ],
+   "arma": {
+    "nome": "Bastone",
+    "danno": "sw+1",
+    "tipo": "cr",
+    "abilita": "Bastone",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica",
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "mannaia"
+   ],
+   "arma": {
+    "nome": "Mannaia",
+    "danno": "sw+1",
+    "tipo": "cut",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "blaster"
+   ],
+   "arma": {
+    "nome": "Blaster",
+    "danno": "3d",
+    "tipo": "burn",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 25,
+    "colpi_round": 3,
+    "rinculo": 1,
+    "epoche": [
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "lancia"
+   ],
+   "arma": {
+    "nome": "Lancia",
+    "danno": "thr+3",
+    "tipo": "imp",
+    "abilita": "Lancia",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "stocco"
+   ],
+   "arma": {
+    "nome": "Stocco",
+    "danno": "thr+1",
+    "tipo": "imp",
+    "abilita": "Spada corta",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica",
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "katana"
+   ],
+   "arma": {
+    "nome": "Katana",
+    "danno": "sw+2",
+    "tipo": "cut",
+    "abilita": "Spada larga",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica",
+     "Moderna"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "fionda"
+   ],
+   "arma": {
+    "nome": "Fionda",
+    "danno": "1d",
+    "tipo": "cr",
+    "abilita": "Fionda",
+    "mischia": false,
+    "munizioni": 20,
+    "colpi_round": 1,
+    "rinculo": 1,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "clava"
+   ],
+   "arma": {
+    "nome": "Clava",
+    "danno": "sw+2",
+    "tipo": "cr",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "spada"
+   ],
+   "arma": {
+    "nome": "Spada",
+    "danno": "sw+1",
+    "tipo": "cut",
+    "abilita": "Spada larga",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "ascia"
+   ],
+   "arma": {
+    "nome": "Ascia",
+    "danno": "sw+2",
+    "tipo": "cut",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "revolver"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Revolver .38",
+    "danno": "2d-1",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 6,
+    "colpi_round": 3,
+    "rinculo": 2,
+    "epoche": [
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "pistola"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Revolver .38",
+    "danno": "2d-1",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Pistola)",
+    "mischia": false,
+    "munizioni": 6,
+    "colpi_round": 3,
+    "rinculo": 2,
+    "epoche": [
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "fucile"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Fucile a otturatore 7.62mm",
+    "danno": "7d",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Fucile)",
+    "mischia": false,
+    "munizioni": 5,
+    "colpi_round": 1,
+    "rinculo": 4,
+    "epoche": [
+     "Moderna"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "carabina"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Carabina a leva",
+    "danno": "5d",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Fucile)",
+    "mischia": false,
+    "munizioni": 6,
+    "colpi_round": 1,
+    "rinculo": 2,
+    "epoche": [
+     "Moderna",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "coltello"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Coltello da combattimento",
+    "danno": "sw-2",
+    "tipo": "cut",
+    "abilita": "Coltello",
+    "mischia": true,
+    "epoche": [
+     "Moderna",
+     "Western e vapore",
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "baionetta"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Coltello da combattimento",
+    "danno": "sw-2",
+    "tipo": "cut",
+    "abilita": "Coltello",
+    "mischia": true,
+    "epoche": [
+     "Moderna",
+     "Western e vapore",
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "daga"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Pugnale",
+    "danno": "thr-1",
+    "tipo": "imp",
+    "abilita": "Coltello",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica",
+     "Moderna",
+     "Western e vapore",
+     "Futura"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "accetta"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Ascia",
+    "danno": "sw+2",
+    "tipo": "cut",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "spada"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Spada",
+    "danno": "sw+1",
+    "tipo": "cut",
+    "abilita": "Spada larga",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica",
+     "Western e vapore"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "mazza"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Clava",
+    "danno": "sw+2",
+    "tipo": "cr",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "randello"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Clava",
+    "danno": "sw+2",
+    "tipo": "cr",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "manganello"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Clava",
+    "danno": "sw+2",
+    "tipo": "cr",
+    "abilita": "Ascia/Mazza",
+    "mischia": true,
+    "epoche": [
+     "Antica e fantastica"
+    ]
+   }
+  },
+  {
+   "cerca": [
+    "mitra"
+   ],
+   "generica": true,
+   "arma": {
+    "nome": "Mitra 9mm",
+    "danno": "3d-1",
+    "tipo": "pi",
+    "abilita": "Armi da fuoco (Mitra)",
+    "mischia": false,
+    "munizioni": 30,
+    "colpi_round": 1,
+    "rinculo": 2,
+    "automatica": true,
+    "cadenza": 13,
+    "epoche": [
+     "Moderna"
+    ]
+   }
+  }
+ ]
 }

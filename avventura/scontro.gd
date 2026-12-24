@@ -218,7 +218,9 @@ func opzioni() -> Array:
 						elenco.append(base.merged({"azione": "spara", "colpi": n, "mirato": true}))
 	for nome_creatura in avvinghiati:
 		elenco.append({"azione": "libera", "creatura": nome_creatura})
-	for nome_inc in inv.incantesimi:
+	if Prove.gurps():
+		elenco.append_array(_opzioni_magia_gurps(inv))
+	for nome_inc in ([] if Prove.gurps() else inv.incantesimi):
 		var inc: Dictionary = partita.incantesimo(nome_inc)
 		if inc.get("combattimento", false) and Magia.puo_lanciare(inv, inc):
 			var eff: Dictionary = inc.get("effetto", {})
@@ -393,6 +395,8 @@ func _chiudi(come: String) -> void:
 		inv.salta_prossimo_attacco = false
 	immobili = {}
 	tormenti = {}
+	for chi in investigatori + creature + alleati:
+		chi.magie = {}
 	partita.chiudi_scontro(come, investigatori)
 
 
@@ -561,6 +565,9 @@ func _spara(inv: Investigatore, o: Dictionary) -> void:
 func _raffica(inv: Investigatore, o: Dictionary) -> void:
 	var c: Investigatore = _creatura(o["bersaglio"])
 	var arma: Dictionary = _arma(inv, o["arma"])
+	if Prove.gurps():
+		_raffica_gurps(inv, c, arma, str(o["arma"]))
+		return
 	var abilita: String = str(arma.get("abilita", "Armi da Fuoco (Mitra)"))
 	var colpi: int = mini(maxi(inv.valore(abilita) / 10, 3), colpi_rimasti(inv, o["arma"]))
 	partita.munizioni[inv.nome + "|" + o["arma"]] = colpi_rimasti(inv, o["arma"]) - colpi
@@ -580,6 +587,29 @@ func _raffica(inv: Investigatore, o: Dictionary) -> void:
 		_racconta("ferito", c, inv, "raffica di %d colpi, %d a segno: %d danni" % [colpi, a_segno, totale], r)
 	else:
 		_racconta("assorbito", c, inv, "raffica di %d colpi, %d a segno, fermati dalla corazza" % [colpi, a_segno], r)
+	_caduta(c)
+
+
+## GURPS: tanti colpi quanti ne spara l'arma in un turno; il margine del tiro,
+## diviso per il rinculo, dice quanti vanno a segno (B373).
+func colpi_raffica(inv: Investigatore, id_arma: String) -> int:
+	return mini(int(_arma(inv, id_arma).get("cadenza", 10)), colpi_rimasti(inv, id_arma))
+
+
+func _raffica_gurps(inv: Investigatore, c: Investigatore, arma: Dictionary, id_arma: String) -> void:
+	var colpi: int = colpi_raffica(inv, id_arma)
+	mira.erase(inv.nome)
+	var r: Dictionary = Combattimento.spara(partita.dadi, inv, c, arma.merged({"colpi_round": colpi}, true),
+		{"colpi": colpi, "bonus": 1 if sorpresi.has(c.nome) else 0, "penalita": _limita(penalita_di(inv, false))})
+	partita.munizioni[inv.nome + "|" + id_arma] = colpi_rimasti(inv, id_arma) - colpi
+	var a_segno: int = r["colpi"].filter(func(x): return x["colpito"]).size()
+	var tiro: Dictionary = r["colpi"][0]["tiro"]
+	if a_segno == 0:
+		_racconta("mancato", c, inv, "raffica di %d colpi, nessuno a segno" % colpi, tiro)
+	elif r["danno_totale"] > 0:
+		_racconta("ferito", c, inv, "raffica di %d colpi, %d a segno: %d danni" % [colpi, a_segno, r["danno_totale"]], tiro)
+	else:
+		_racconta("assorbito", c, inv, "raffica di %d colpi, %d a segno, fermati dall'armatura" % [colpi, a_segno], tiro)
 	_caduta(c)
 
 
@@ -616,6 +646,9 @@ func _turno_alleato(a: Investigatore) -> void:
 ## Un incantesimo da combattimento di un investigatore: si paga e, se serve,
 ## si vince un confronto di POT; poi l'effetto sulla creatura presa di mira.
 func _incantesimo(inv: Investigatore, o: Dictionary) -> void:
+	if Prove.gurps():
+		_lancia_gurps(inv, str(o["incantesimo"]), _chiunque(str(o.get("bersaglio", ""))), int(o.get("energia", 1)), false)
+		return
 	var inc: Dictionary = partita.incantesimo(o["incantesimo"])
 	var c: Investigatore = _creatura(o.get("bersaglio", ""))
 	var esito: Dictionary = Magia.lancia(partita.dadi, inv, inc, o["incantesimo"])
@@ -638,6 +671,8 @@ func _incantesimo(inv: Investigatore, o: Dictionary) -> void:
 func _forse_lancia(c: Investigatore, bersaglio: Investigatore) -> bool:
 	if _lanciato.has(c.nome):
 		return false
+	if Prove.gurps():
+		return _forse_lancia_gurps(c, bersaglio)
 	var possibili: Array = []
 	for nome_inc in _tipo_di(c).get("incantesimi", []):
 		var inc: Dictionary = partita.incantesimo(str(nome_inc))
@@ -738,6 +773,231 @@ func _effetto_incantesimo(chi: Investigatore, b: Investigatore, inc: Dictionary,
 		partita.applica([{"sanita": eff["sanita_presenti"], "chi": "presenti"}], investigatori[0] if not investigatori.is_empty() else null)
 	if da_creatura and eff.has("sanita") and str(eff.get("tipo", "")) in ["blocca", "danno"] and b != null:
 		partita.applica([{"sanita": str(eff["sanita"]), "chi": "attivo"}], b)
+
+
+# --- La magia di GURPS ---------------------------------------------------
+
+func _chiunque(nome: String) -> Investigatore:
+	for chi in investigatori + creature + alleati:
+		if chi.nome == nome:
+			return chi
+	return null
+
+
+## Incantesimi che si possono lanciare adesso: per ciascuno l'energia minima
+## e la massima, sui nemici, sui compagni o su se stessi.
+func _opzioni_magia_gurps(inv: Investigatore) -> Array:
+	var elenco: Array = []
+	if partita.mana(inv) <= Partita.SENZA_MANA:
+		return elenco
+	for nome in inv.incantesimi:
+		var inc: Dictionary = partita.incantesimo(nome)
+		if not inc.get("combattimento", false) or not GurpsMagia.puo_lanciare(inv, inc, nome):
+			continue
+		var energie: Array = GurpsMagia.energie(inv, inc, nome)
+		if energie.size() > 2:
+			energie = [energie[0], energie[energie.size() - 1]]
+		for voce in _bersagli_magia(inv, inc.get("effetto", {})):
+			for e in energie:
+				elenco.append({"azione": "incantesimo", "incantesimo": nome, "bersaglio": voce["nome"], "energia": e, "su": voce["su"], "a_tutti": voce["su"] != "nemico"})
+	return elenco
+
+
+func _bersagli_magia(inv: Investigatore, eff: Dictionary) -> Array:
+	var amici: Array = investigatori.filter(func(m): return not m.morto and not fuggiti.has(m.nome))
+	match str(eff.get("tipo", "")):
+		"danno", "paura", "sonno", "stordisce", "malus":
+			return creature_in_piedi().map(func(c): return {"nome": c.nome, "su": "nemico"})
+		"tempesta", "buio":
+			return [{"nome": "", "su": "tutti"}]
+		"cura":
+			return amici.filter(func(m): return m.pf < m.pf_max).map(func(m): return {"nome": m.nome, "su": "compagno"})
+		"antidoto":
+			return amici.filter(func(m): return int(veleno.get(m.nome, 0)) > 0).map(func(m): return {"nome": m.nome, "su": "compagno"})
+		"risveglia":
+			return amici.filter(func(m): return m.pf > 0 and (m.svenuto or m.stordito)).map(func(m): return {"nome": m.nome, "su": "compagno"})
+		"evoca":
+			return [{"nome": "", "su": "morto"}] if creature.any(func(c): return c.morto or c.svenuto) else []
+		"invisibile":
+			return [] if inv.magie.has("invisibile") else [{"nome": inv.nome, "su": "se"}]
+	# Scudo, armatura, schivata: una volta sola per persona.
+	return amici.filter(func(m): return m.puo_agire() and not m.magie.has("_" + str(eff.get("tipo", "")))).map(func(m): return {"nome": m.nome, "su": "compagno"})
+
+
+## Il lancio in combattimento, di un personaggio o di una creatura.
+func _lancia_gurps(chi: Investigatore, nome: String, b: Investigatore, energia: int, da_creatura: bool) -> void:
+	var inc: Dictionary = partita.incantesimo(nome)
+	var eff: Dictionary = inc.get("effetto", {})
+	var tipo: String = str(eff.get("tipo", ""))
+	var mod: int = partita.mana(chi) - int(chi.magie.get("malus", 0)) - int(chi.magie.get("attivi", 0))
+	if tipo == "cura" and b != null:
+		mod += GurpsMagia.malus_cura(b, nome, partita.minuti / 1440)
+	var r: Dictionary = GurpsMagia.lancia(partita.dadi, chi, inc, nome, energia, mod)
+	_nota("%s lancia %s%s (%s)" % [chi.nome, nome, " su %s" % b.nome if b != null and b != chi else "", r["spesa"]], r["tiro"])
+	if not r["riuscito"]:
+		_nota(r["testo"])
+		return
+	if int(inc.get("tempo", 1)) > 1:
+		# Un incantesimo lungo impegna anche i turni dopo.
+		immobili[chi.nome] = int(immobili.get(chi.nome, 0)) + int(inc["tempo"]) - 1
+	if inc.has("resiste") and b != null:
+		var tr: Dictionary = GurpsMagia.resiste(partita.dadi, r, b, str(inc["resiste"]))
+		if tr["resiste"]:
+			_nota("%s resiste all'incantesimo." % b.nome, tr["tiro"])
+			return
+	var gradi: int = GurpsMagia.gradi(eff, energia)
+	var nemici: Array = attivi() if da_creatura else creature_in_piedi()
+	match tipo:
+		"danno":
+			_danno_magico(chi, b, nome, eff, energia, da_creatura)
+		"cura":
+			_nota("%s recupera %d PF." % [b.nome, GurpsMagia.cura(b, nome, eff, energia, partita.minuti / 1440)])
+		"antidoto":
+			veleno.erase(b.nome)
+			_nota("Il veleno lascia il corpo di %s." % b.nome)
+		"risveglia":
+			b.svenuto = false
+			b.stordito = false
+			_nota("%s riapre gli occhi." % b.nome)
+		"paura":
+			var p: Dictionary = GurpsPaura.tiro(partita.dadi, b, "0")
+			if p["riuscito"]:
+				_nota("%s vacilla, ma mantiene il sangue freddo." % b.nome)
+			elif p["svenuto"]:
+				b.svenuto = true
+				_nota("%s crolla, sopraffatto dal terrore." % b.nome)
+				_dopo_magia(b, da_creatura)
+			else:
+				b.stordito = true
+				b.pm = maxi(b.pm - int(p["pa"]), 0)
+				_nota("%s resta impietrito dal terrore." % b.nome)
+		"sonno":
+			if _tipo_di(b).get("non_vivente", false):
+				_nota("%s non è vivo: il sonno non lo tocca." % b.nome)
+			else:
+				b.svenuto = true
+				_nota("%s si addormenta di colpo." % b.nome)
+				_dopo_magia(b, da_creatura)
+		"stordisce":
+			b.stordito = true
+			_nota("%s resta stordito." % b.nome)
+		"malus":
+			b.magie["malus"] = maxi(int(b.magie.get("malus", 0)), int(eff.get("malus", 2)))
+			if int(eff.get("ferma", 0)) > 0:
+				immobili[b.nome] = int(immobili.get(b.nome, 0)) + int(eff["ferma"])
+			_nota("%s combatte a -%d." % [b.nome, int(b.magie["malus"])])
+		"tempesta", "buio":
+			for n in nemici:
+				n.magie["malus"] = maxi(int(n.magie.get("malus", 0)), int(eff.get("malus", 2)))
+				if tipo == "tempesta" and not GurpsTiri.prova(partita.dadi, n.car("ST"))["riuscito"]:
+					n.a_terra = true
+					_nota("Il vento getta a terra %s." % n.nome)
+			_nota("Tutti i nemici combattono a -%d." % int(eff.get("malus", 2)) if not da_creatura else "Il gruppo combatte a -%d." % int(eff.get("malus", 2)))
+		"scudo":
+			_addosso(chi, b, tipo, "difesa", gradi, "+%d a schivata e parata" % gradi)
+		"schivata":
+			var piu: int = int(eff.get("difesa", gradi))
+			_addosso(chi, b, tipo, "schivata", piu, "+%d alla schivata" % piu)
+		"armatura":
+			_addosso(chi, b, tipo, "rd", gradi, "+%d RD" % gradi)
+		"invisibile":
+			chi.magie["invisibile"] = true
+			_nota("%s svanisce alla vista." % chi.nome)
+		"evoca":
+			_evoca(chi)
+		_:
+			_nota(str(inc.get("descrizione", "")))
+
+
+## Un incantesimo che resta: ognuno tenuto attivo pesa -1 sui lanci dopo (B237).
+func _addosso(chi: Investigatore, b: Investigatore, tipo: String, chiave: String, valore: int, testo: String) -> void:
+	b.magie[chiave] = int(b.magie.get(chiave, 0)) + valore
+	b.magie["_" + tipo] = true
+	chi.magie["attivi"] = int(chi.magie.get("attivi", 0)) + 1
+	_nota("%s: %s fino alla fine dello scontro." % [b.nome, testo])
+
+
+## Un proiettile magico si scaglia come un colpo (Attacco innato) e si puo'
+## schivare; un tocco o altro danno va a segno da solo.
+func _danno_magico(chi: Investigatore, b: Investigatore, nome: String, eff: Dictionary, energia: int, da_creatura: bool) -> void:
+	var formula: String = GurpsMagia.formula_danno(eff, energia)
+	var tipo_danno: String = str(eff.get("danno_tipo", "burn"))
+	var danno: int = 0
+	var prova: Dictionary = {}
+	if eff.get("proiettile", false):
+		var r: Dictionary = Combattimento.spara(partita.dadi, chi, b, {"danno": formula, "tipo": tipo_danno, "abilita": GurpsMagia.PROIETTILE, "colpi_round": 1, "rinculo": 1}, {"colpi": 1})
+		prova = r["colpi"][0]["tiro"]
+		if not r["colpi"][0]["colpito"]:
+			_nota("%s manca %s." % [nome, b.nome], prova)
+			return
+		danno = int(r["danno_totale"])
+	else:
+		danno = int(Combattimento.applica_danno(partita.dadi, b, maxi(partita.dadi.tira(formula)["totale"], 1), eff.get("ignora_rd", false), tipo_danno)["danno"])
+	if danno > 0:
+		_nota("%s colpisce %s: %d danni." % [nome, b.nome, danno], prova)
+	else:
+		_nota("%s colpisce %s, ma l'armatura regge." % [nome, b.nome], prova)
+	_dopo_magia(b, da_creatura)
+	if eff.get("esplode", false):
+		# Chi e' a un passo dal bersaglio prende un terzo del danno (B414).
+		for altro in (attivi() if da_creatura else creature_in_piedi()):
+			if altro == b:
+				continue
+			var d: int = maxi(partita.dadi.tira(formula)["totale"], 1) / 3
+			var f: Dictionary = Combattimento.applica_danno(partita.dadi, altro, d, false, tipo_danno)
+			if int(f["danno"]) > 0:
+				_nota("L'esplosione investe %s: %d danni." % [altro.nome, f["danno"]])
+				_dopo_magia(altro, da_creatura)
+
+
+func _dopo_magia(b: Investigatore, da_creatura: bool) -> void:
+	if da_creatura:
+		_stato_investigatore(b)
+	else:
+		_caduta(b)
+
+
+## Rialza un nemico abbattuto, che combatte da alleato fino alla fine.
+func _evoca(chi: Investigatore) -> void:
+	for c in creature:
+		if not (c.morto or c.svenuto):
+			continue
+		var servo: Investigatore = Investigatore.crea({"nome": "Il corpo di %s" % c.nome, "caratteristiche": {"ST": maxi(c.car("ST"), 8), "DX": 9, "IQ": 6, "HT": 12},
+			"abilita": {"Rissa": 12}, "speciali": {"non_sviene": true}}, partita.ambientazione)
+		if alleati.any(func(a): return a.nome == servo.nome):
+			continue
+		servo.set_meta("arma", {"danno": "thr", "tipo": "cr", "abilita": "Rissa", "mischia": true})
+		alleati.append(servo)
+		c.morto = true
+		_nota("%s si rialza, gli occhi spenti, e obbedisce a %s." % [servo.nome, chi.nome])
+		return
+
+
+## Una creatura che conosce incantesimi: in media un turno su due ne lancia uno.
+func _forse_lancia_gurps(c: Investigatore, bersaglio: Investigatore) -> bool:
+	if partita.mana(bersaglio) <= Partita.SENZA_MANA:
+		return false
+	var possibili: Array = []
+	for nome_inc in _tipo_di(c).get("incantesimi", []):
+		var nome: String = str(nome_inc)
+		var inc: Dictionary = partita.incantesimo(nome)
+		var tipo: String = str(inc.get("effetto", {}).get("tipo", ""))
+		if not inc.get("combattimento", false) or tipo in ["antidoto", "risveglia", "evoca"] or not GurpsMagia.puo_lanciare(c, inc, nome):
+			continue
+		if (tipo == "cura" and c.pf * 2 > c.pf_max) or c.magie.has("_" + tipo) or (tipo == "invisibile" and c.magie.has("invisibile")) \
+				or (tipo in ["malus", "buio", "tempesta"] and bersaglio.magie.has("malus")):
+			continue
+		possibili.append(nome)
+	if possibili.is_empty() or _caso.randf() >= float(_tipo_di(c).get("probabilita_incantesimo", 0.5)):
+		return false
+	_lanciato[c.nome] = true
+	var scelto: String = possibili[_caso.randi_range(0, possibili.size() - 1)]
+	var inc: Dictionary = partita.incantesimo(scelto)
+	var su_di_se: bool = str(inc["effetto"]["tipo"]) in ["cura", "scudo", "schivata", "armatura", "invisibile"]
+	var a_tutti: bool = str(inc["effetto"]["tipo"]) in ["buio", "tempesta"]
+	var energie: Array = GurpsMagia.energie(c, inc, scelto)
+	_lancia_gurps(c, scelto, null if a_tutti else (c if su_di_se else bersaglio), energie[_caso.randi_range(0, energie.size() - 1)], true)
+	return true
 
 
 ## Un round di tormento: danni (fissi o in crescendo), forse un tiro per

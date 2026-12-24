@@ -471,6 +471,10 @@ static func voci_incantesimi(chi: Investigatore, ambientazione: Ambientazione, i
 	var voci: Array = []
 	for nome in chi.incantesimi:
 		var d: Dictionary = incantesimi_modulo.get(nome, ambientazione.dati.get("grimorio", {}).get(nome, {}))
+		if chi.gurps:
+			var liv: int = GurpsMagia.livello(chi, nome)
+			voci.append("%s %d (%d PA)" % [nome, liv, GurpsMagia.costo(liv, int(d.get("costo_pm", 1)))])
+			continue
 		var costo: Array = []
 		if d.has("costo_pm"):
 			costo.append("%s PM" % str(d["costo_pm"]))

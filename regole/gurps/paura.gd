@@ -31,7 +31,7 @@ static func penalita(formula: String) -> int:
 ## riuscito, margine, gravita, esito, pa, minuti, stordito, svenuto, tic}.
 static func tiro(dadi: Dadi, inv: Investigatore, formula: String) -> Dictionary:
 	var volonta: int = mini(inv.car("Vol") if inv.car("Vol") > 0 else inv.car("IQ"), 13)
-	var mod: int = penalita(formula)
+	var mod: int = penalita(formula) + inv.effetto("paura")
 	var r: Dictionary = GurpsTiri.prova(dadi, volonta, mod)
 	var e: Dictionary = {"tiro": r["tiro"], "volonta": volonta, "modificatore": mod, "riuscito": r["riuscito"], "margine": r["margine"],
 		"gravita": 0, "esito": "", "pa": 0, "minuti": 0, "stordito": false, "svenuto": false, "tic": false}

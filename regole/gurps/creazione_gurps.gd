@@ -9,20 +9,25 @@ const MODELLI := {
 	"Investigatore": {"attributi": {"ST": 10, "DX": 11, "IQ": 12, "HT": 11}, "extra": {"Per": 1},
 		"abilita": {"Criminologia": 4, "Osservazione": 4, "Ricerca": 2, "Interrogare": 2, "Armi da fuoco (Pistola)": 2, "Rissa": 1,
 			"Psicologia": 2, "Guidare (Automobile)": 1, "Pronto soccorso": 1, "Furtività": 1, "Legge": 1},
-		"vantaggi": ["Sensi Acuti"], "svantaggi": ["Curiosità"]},
+		"vantaggi": ["Sensi Acuti"], "oggetti": ["Revolver .38"], "svantaggi": ["Curiosità"]},
 	"Studioso": {"attributi": {"ST": 9, "DX": 10, "IQ": 13, "HT": 10}, "extra": {},
 		"abilita": {"Ricerca": 4, "Storia": 4, "Occultismo": 4, "Lingue": 2, "Archeologia": 2, "Antropologia": 2, "Scrittura": 1, "Osservazione": 1, "Pronto soccorso": 1},
 		"vantaggi": ["Memoria Fotografica"], "svantaggi": ["Curiosità"]},
 	"Soldato": {"attributi": {"ST": 12, "DX": 12, "IQ": 10, "HT": 12}, "extra": {"PF": 1},
 		"abilita": {"Armi da fuoco (Fucile)": 4, "Armi da fuoco (Pistola)": 2, "Rissa": 2, "Coltello": 2, "Tattica": 2, "Pronto soccorso": 1,
 			"Sopravvivenza": 1, "Furtività": 2, "Lanciare": 1, "Osservazione": 1},
-		"vantaggi": ["Riflessi da Combattimento"], "svantaggi": ["Senso del Dovere"]},
+		"vantaggi": ["Riflessi da Combattimento"], "oggetti": ["Fucile a otturatore 7.62mm", "Coltello da combattimento"], "svantaggi": ["Senso del Dovere"]},
 	"Medico": {"attributi": {"ST": 10, "DX": 11, "IQ": 13, "HT": 10}, "extra": {},
 		"abilita": {"Medicina": 8, "Pronto soccorso": 2, "Diagnosi": 4, "Farmacia": 2, "Psicologia": 2, "Chimica": 1, "Osservazione": 1},
 		"vantaggi": [], "svantaggi": ["Pacifismo (Riluttante a Uccidere)"]},
 	"Ladro": {"attributi": {"ST": 10, "DX": 13, "IQ": 11, "HT": 10}, "extra": {"Per": 1},
 		"abilita": {"Scassinare": 4, "Furtività": 4, "Borseggio": 2, "Bassifondi": 2, "Coltello": 2, "Arrampicarsi": 2, "Raggirare": 1, "Osservazione": 1},
-		"vantaggi": ["Fortuna"], "svantaggi": ["Avidità"]},
+		"vantaggi": ["Fortuna"], "oggetti": ["Pugnale"], "svantaggi": ["Avidità"]},
+	"Mago": {"attributi": {"ST": 9, "DX": 10, "IQ": 13, "HT": 11}, "extra": {"PA": 3},
+		"abilita": {"Taumatologia": 2, "Occultismo": 2, "Ricerca": 1, "Attacco innato (Proiettile)": 4, "Osservazione": 1, "Psicologia": 1,
+			"Accendi fuoco": 1, "Crea fuoco": 1, "Palla di fuoco": 4, "Guarigione minore": 1, "Risveglio": 1, "Scudo magico": 1, "Armatura magica": 1,
+			"Luce": 1, "Rileva magia": 1, "Paura": 1, "Sonno": 2, "Accelerazione": 1},
+		"vantaggi": ["Talento Magico 2"], "oggetti": ["Bastone"], "svantaggi": ["Curiosità", "Ossessione Lunga"]},
 }
 
 var amb: Ambientazione
@@ -47,7 +52,40 @@ func catalogo() -> Dictionary:
 	return amb.dati.get("vantaggi", {})
 
 
+func grimorio() -> Dictionary:
+	return amb.dati.get("grimorio", {})
+
+
+## Il Talento Magico comprato (0-3), -1 se non c'e'.
+func talento() -> int:
+	var t: int = -1
+	for v in vantaggi:
+		t = maxi(t, int(catalogo().get(v, {}).get("altro", {}).get("magia", -1)))
+	return t
+
+
+## Che cosa manca per imparare un incantesimo ("" se si puo').
+func manca_per(incantesimo: String) -> String:
+	if talento() < 0:
+		return "Serve il vantaggio Talento Magico."
+	var mancano: Array = grimorio().get(incantesimo, {}).get("prerequisiti", []).filter(func(p): return int(abilita_punti.get(p, 0)) <= 0)
+	return "" if mancano.is_empty() else "Prima serve: %s." % ", ".join(mancano)
+
+
+## Toglie gli incantesimi rimasti senza talento o senza prerequisito.
+func _pota_incantesimi() -> void:
+	var cambiato: bool = true
+	while cambiato:
+		cambiato = false
+		for n in abilita_punti.keys():
+			if grimorio().has(n) and not manca_per(n).is_empty():
+				abilita_punti.erase(n)
+				cambiato = true
+
+
 func definizione_abilita(nome_abilita: String) -> Dictionary:
+	if grimorio().has(nome_abilita):
+		return {"attributo": "IQ", "difficolta": "D", "predefinito": false}
 	return amb.abilita_base().get(nome_abilita, {"attributo": "IQ", "difficolta": "M"})
 
 
@@ -62,10 +100,11 @@ func applica_modello(nome_modello: String) -> void:
 		extra[k] = int(m["extra"][k])
 	abilita_punti = {}
 	for k in m["abilita"]:
-		if amb.abilita_base().has(k):
+		if amb.abilita_base().has(k) or grimorio().has(k):
 			abilita_punti[k] = int(m["abilita"][k])
 	vantaggi = m.get("vantaggi", []).filter(func(v): return catalogo().has(v))
 	svantaggi = m.get("svantaggi", []).filter(func(v): return catalogo().has(v))
+	oggetti = m.get("oggetti", []).duplicate()
 
 
 # --- Valori -------------------------------------------------------------------
@@ -90,7 +129,11 @@ func movimento() -> int:
 	return int(floor(velocita())) + int(extra["Movimento"])
 
 func schivata() -> int:
-	return int(floor(velocita())) + 3
+	var piu: int = 0
+	for t in vantaggi + svantaggi:
+		var e: Dictionary = catalogo().get(t, {}).get("effetti", {})
+		piu += int(e.get("difesa", 0)) + int(e.get("schivata", 0))
+	return int(floor(velocita())) + 3 + piu
 
 
 func livello(nome_abilita: String) -> int:
@@ -98,10 +141,19 @@ func livello(nome_abilita: String) -> int:
 	var punti: int = int(abilita_punti.get(nome_abilita, 0))
 	var attr: int = attributo(str(d.get("attributo", "IQ")))
 	if punti > 0:
-		return attr + GurpsPersonaggio.relativo(str(d.get("difficolta", "M")), punti)
+		return attr + GurpsPersonaggio.relativo(str(d.get("difficolta", "M")), punti) + (maxi(talento(), 0) if grimorio().has(nome_abilita) else 0)
 	if d.get("predefinito", true) and GurpsPersonaggio.PREDEFINITO.has(str(d.get("difficolta", "M"))):
 		return attr - int(GurpsPersonaggio.PREDEFINITO[str(d["difficolta"])])
 	return 0
+
+
+## Il livello che si usa in gioco: con quello che aggiungono i vantaggi.
+func livello_totale(nome_abilita: String) -> int:
+	var l: int = livello(nome_abilita)
+	if l > 0:
+		for t in vantaggi + svantaggi:
+			l += int(catalogo().get(t, {}).get("bonus_abilita", {}).get(nome_abilita, 0))
+	return l
 
 
 # --- Punti --------------------------------------------------------------------
@@ -168,6 +220,8 @@ func cambia(sigla: String, di: int) -> bool:
 func cambia_abilita(nome_abilita: String, verso: int) -> void:
 	var scala: Array = [0, 1, 2, 4, 8, 12, 16, 20, 24]
 	var ora: int = int(abilita_punti.get(nome_abilita, 0))
+	if verso > 0 and ora == 0 and grimorio().has(nome_abilita) and not manca_per(nome_abilita).is_empty():
+		return
 	var i: int = scala.find(ora)
 	if i < 0:
 		i = 0
@@ -176,6 +230,20 @@ func cambia_abilita(nome_abilita: String, verso: int) -> void:
 		abilita_punti.erase(nome_abilita)
 	else:
 		abilita_punti[nome_abilita] = scala[i]
+	_pota_incantesimi()
+
+
+const MASSIMO_ARMI := 4
+
+func armi() -> Array:
+	return oggetti.filter(func(o): return not amb.arma_per_nome(str(o)).is_empty())
+
+
+func scambia_arma(n: String) -> void:
+	if oggetti.has(n):
+		oggetti.erase(n)
+	elif armi().size() < MASSIMO_ARMI:
+		oggetti.append(n)
 
 
 func scambia_tratto(n: String) -> void:
@@ -184,7 +252,12 @@ func scambia_tratto(n: String) -> void:
 	if elenco.has(n):
 		elenco.erase(n)
 	else:
+		if n.begins_with("Talento Magico"):
+			# Un Talento Magico alla volta: il nuovo prende il posto del vecchio.
+			for altro in elenco.filter(func(v): return str(v).begins_with("Talento Magico")):
+				elenco.erase(altro)
 		elenco.append(n)
+	_pota_incantesimi()
 
 
 ## Riapre una scheda gia' salvata per spendere i punti guadagnati: il
@@ -240,5 +313,6 @@ func scheda() -> Dictionary:
 		base.erase(k)
 	return base.merged({"nome": nome.strip_edges(), "professione": modello, "caratteristiche": attributi.duplicate(),
 		"extra": extra.duplicate(), "abilita": abilita, "punti_abilita": abilita_punti.duplicate(),
+		"incantesimi": abilita_punti.keys().filter(func(k): return grimorio().has(k)),
 		"tratti": tratti, "punti_personaggio": spesi(), "punti_liberi": maxi(restano(), 0),
 		"oggetti": oggetti.duplicate(), "trascorsi": trascorsi.duplicate(), "pedina": pedina, "creato": true, "sistema": "gurps"}, true)
