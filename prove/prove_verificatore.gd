@@ -1,0 +1,124 @@
+extends RefCounted
+## Prove del verificatore: per ogni difetto un modulo piccolo che ce l'ha, il
+## messaggio giusto e, quando c'e', il rimedio che lo fa sparire.
+
+var _p: Object
+var _amb: Ambientazione
+
+
+func _init(prove: Object) -> void:
+	_p = prove
+
+
+func _base() -> Dictionary:
+	var d: String = "Una stanza con quattro mura e molta polvere dappertutto."
+	return {"id": "prova", "titolo": "Prova", "inizio": {"luogo": "atrio", "testo": "Si comincia."},
+		"luoghi": {
+			"atrio": {"nome": "Atrio", "zona": "casa", "descrizione": d, "uscite": [{"verso": "studio", "minuti": 1}, {"verso": "cripta", "minuti": 5, "condizione": {"indizio": "chiave"}}]},
+			"studio": {"nome": "Studio", "zona": "casa", "descrizione": d, "uscite": [{"verso": "atrio", "minuti": 1}]},
+			"cripta": {"nome": "Cripta", "zona": "casa", "descrizione": d, "uscite": [{"verso": "atrio", "minuti": 5}]}},
+		"indizi": {"chiave": {"titolo": "La chiave", "testo": "Una chiave di ferro, pesante."}},
+		"azioni": [
+			{"id": "cerca", "luogo": "studio", "etichetta": "Cerca", "prova": {"abilita": ["Osservazione"]}, "esiti": {"successo": [{"indizio": "chiave"}]}},
+			{"id": "chiudi", "luogo": "cripta", "etichetta": "Chiudi il sarcofago", "esiti": {"sempre": [{"finale": "bene"}]}}],
+		"finali": [{"id": "bene", "testo": "Il sarcofago è chiuso, e questa volta resta chiuso."}]}
+
+
+func _guarda(a: Dictionary) -> Verificatore:
+	var v := Verificatore.new(a, _amb)
+	v.esamina()
+	return v
+
+
+func _testi(v: Verificatore) -> String:
+	return " / ".join(v.problemi.map(func(x): return "%d %s %s" % [x["livello"], x["testo"], x["perche"]]))
+
+
+## Il difetto si vede (contiene il testo) e il primo rimedio lo toglie.
+func _difetto(a: Dictionary, livello: int, testo: String, cosa: String, scelta: Variant = null) -> void:
+	var v: Verificatore = _guarda(a)
+	var trovati: Array = v.problemi.filter(func(x): return x["livello"] == livello and x["testo"].contains(testo))
+	_p.uguale(trovati.size(), 1, "verificatore, %s: %s" % [cosa, _testi(v)])
+	if trovati.is_empty() or scelta == null:
+		return
+	v.ripara(trovati[0]["rimedi"][0], scelta)
+	var dopo: Verificatore = _guarda(a)
+	_p.uguale(dopo.problemi.filter(func(x): return x["testo"].contains(testo)).size(), 0, "rimedio, %s: %s" % [cosa, _testi(dopo)])
+
+
+func esegui() -> void:
+	_amb = Ambientazione.carica("res://ambientazioni/%s.json" % ("gurps_4e" if FileAccess.file_exists("res://ambientazioni/gurps_4e.json") else "cthulhu_7e"))
+	var abilita: String = "Osservazione" if str(_amb.dati.get("sistema", "d100")) == "gurps" else "Individuare"
+	var pulito: Dictionary = _base()
+	pulito["azioni"][0]["prova"]["abilita"] = [abilita]
+	_p.uguale(_testi(_guarda(pulito)), "", "verificatore: un modulo a posto non ha problemi")
+	var a: Dictionary = pulito.duplicate(true)
+	a["azioni"].remove_at(0)
+	_difetto(a, 0, "Nessuno dà l'indizio «La chiave»", "indizio orfano", "studio")
+	var v: Verificatore = _guarda(pulito.duplicate(true))
+	a = pulito.duplicate(true)
+	a["azioni"].remove_at(0)
+	v = _guarda(a)
+	_p.uguale(v.problemi.filter(func(x): return x["testo"].begins_with("Nessuno")).map(func(x): return x["perche"].contains("«Cripta»") and x["perche"].contains("«bene»")), [true], "dice che cosa resta chiuso")
+	a = pulito.duplicate(true)
+	a["luoghi"]["torre"] = {"nome": "Torre", "zona": "casa", "descrizione": "Una torre altissima, e nessuna scala per salirci.", "uscite": []}
+	_difetto(a, 0, "Non si arriva mai in «Torre»", "luogo isolato", "atrio")
+	a = pulito.duplicate(true)
+	a["luoghi"]["studio"]["uscite"] = []
+	_difetto(a, 0, "Da «Studio» non si esce più", "vicolo cieco", "atrio")
+	# Un giro chiuso: la chiave sta nella cripta che apre.
+	a = pulito.duplicate(true)
+	a["azioni"][0]["luogo"] = "cripta"
+	_difetto(a, 0, "è un giro chiuso", "giro chiuso")
+	# Di sola andata senza la chiave: di la' non si finisce piu'.
+	a = pulito.duplicate(true)
+	a["luoghi"]["atrio"]["uscite"].append({"verso": "pozzo", "minuti": 1})
+	a["luoghi"]["pozzo"] = {"nome": "Pozzo", "zona": "casa", "descrizione": "Un pozzo profondo, con le pareti lisce e l'acqua ferma.", "uscite": [{"verso": "grotta", "minuti": 1}]}
+	a["luoghi"]["grotta"] = {"nome": "Grotta", "zona": "casa", "descrizione": "Una grotta bassa, con una porta di ferro in fondo.", "uscite": [{"verso": "pozzo", "minuti": 1}]}
+	a["azioni"].append({"id": "porta", "luogo": "grotta", "etichetta": "Apri la porta", "condizione": {"indizio": "chiave"}, "esiti": {"sempre": [{"finale": "bene"}]}})
+	_difetto(a, 0, "troppo presto resta bloccato", "sola andata", "atrio")
+	# Il tiro che da' un oggetto necessario e non si ritenta.
+	a = pulito.duplicate(true)
+	a["azioni"][0]["esiti"] = {"successo": [{"oggetto": "Grimaldello"}]}
+	a["luoghi"]["atrio"]["uscite"][1]["condizione"] = {"oggetto": "Grimaldello"}
+	a["indizi"] = {}
+	_difetto(a, 0, "se il tiro fallisce, l'avventura non si può più finire", "tiro decisivo", "")
+	a = pulito.duplicate(true)
+	a["azioni"][1]["esiti"]["sempre"][0]["finale"] = "benee"
+	_difetto(a, 0, "«benee», che non esiste", "finale scritto male", "")
+	a = pulito.duplicate(true)
+	a["azioni"][0]["prova"]["abilita"] = [abilita.left(-1)]
+	_difetto(a, 1, "un'abilità che il gioco non ha", "abilità scritta male", "")
+	a = pulito.duplicate(true)
+	a["luoghi"]["studio2"] = {"nome": "Lo studio", "zona": "casa", "descrizione": a["luoghi"]["studio"]["descrizione"], "uscite": [{"verso": "atrio", "minuti": 1}]}
+	a["luoghi"]["atrio"]["uscite"].append({"verso": "studio2", "minuti": 1})
+	_difetto(a, 1, "sembrano lo stesso", "luogo doppio", "")
+	_p.uguale([a["luoghi"].has("studio2"), JSON.stringify(a).contains("studio2"), a["luoghi"]["atrio"]["uscite"].size()], [false, false, 2], "unendo due luoghi non restano riferimenti né uscite doppie")
+	a = pulito.duplicate(true)
+	a["luoghi"]["studio"]["descrizione"] = "The study is full of dust and the players will find a key with a tag."
+	_difetto(a, 1, "è rimasto in inglese", "testo non tradotto")
+	a = pulito.duplicate(true)
+	a["luoghi"]["studio"]["descrizione"] = "Se i giocatori cercano bene, il master dica che c'è una chiave."
+	_difetto(a, 1, "parla al Master", "nota per il Master")
+	a = pulito.duplicate(true)
+	a["mappe"] = {"m": {"titolo": "Casa", "file": "immagini/m.png", "zone": ["casa"], "stanze": [{"id": "s", "punti": [[0, 0], [1, 0], [1, 1]], "luoghi": []}]}}
+	a["luoghi"]["atrio"]["mappa"] = {"m": [0.5, 0.5]}
+	_difetto(a, 1, "resta sempre nascosta", "stanza che nessuno scopre")
+	# Rinominare e togliere riferimenti.
+	a = pulito.duplicate(true)
+	Verificatore.sostituisci(a, "luogo", "cripta", "sepolcro")
+	_p.uguale([a["luoghi"]["atrio"]["uscite"][1]["verso"], a["azioni"][1]["luogo"], a["luoghi"].has("cripta")], ["sepolcro", "sepolcro", true], "rinominare un luogo aggiorna uscite e azioni")
+	a = pulito.duplicate(true)
+	Verificatore.togli(a, "luogo", "cripta")
+	_p.uguale(a["luoghi"]["atrio"]["uscite"].size(), 1, "tolto un luogo, sparisce l'uscita che ci portava")
+	_p.uguale(EditorAvventura.interi({"a": 5.0, "b": [1.5, 2.0]}), {"a": 5, "b": [1.5, 2]}, "numeri interi senza decimali")
+	# La bacchetta: due stanze con una porta aperta fra loro.
+	var im := Image.create(400, 300, false, Image.FORMAT_RGB8)
+	im.fill(Color("eeeeee"))
+	for r in [Rect2i(50, 50, 300, 6), Rect2i(50, 244, 300, 6), Rect2i(50, 50, 6, 200), Rect2i(344, 50, 6, 200), Rect2i(200, 50, 6, 90), Rect2i(200, 150, 6, 100)]:
+		im.fill_rect(r, Color("222222"))
+	var stanza: Array = EditorMappa.contorno(im, Vector2(0.3, 0.5))
+	var x_max: float = 0.0
+	for q in stanza:
+		x_max = maxf(x_max, q[0])
+	_p.uguale([stanza.size() >= 4, x_max > 0.47 and x_max < 0.54, EditorMappa.contorno(im, Vector2(0.04, 0.05))], [true, true, []], "la bacchetta trova la stanza e chiude la porta; fuori dai muri non trova niente")

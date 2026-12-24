@@ -167,6 +167,10 @@ func _ready() -> void:
 			londra_di_prova = argomento.trim_prefix("--londra=")
 		elif argomento.begins_with("--sviluppo="):
 			sviluppo_di_prova = argomento.trim_prefix("--sviluppo=")
+	if OS.get_cmdline_user_args().has("--editor"):
+		# Niente rete, ne' stanze, ne' voce: solo l'editor.
+		_editor_nella_pagina()
+		return
 	if rete_di_prova.is_empty() and OS.has_feature("web"):
 		# Per le prove: ?rete=indirizzo punta il gioco a un finto Firebase.
 		rete_di_prova = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('rete') || ''", true))
@@ -786,6 +790,28 @@ func _mostra_editor(p: Pacchetto) -> void:
 	var editor := EditorAvventura.new(p, rete, amb)
 	editor.chiudi.connect(_mostra_biblioteca)
 	add_child(editor)
+
+
+## L'editor da solo, dentro la pagina del traduttore: lo zip arriva dalla
+## pagina (window.moduloDaAprire) e ci torna quando si salva.
+func _editor_nella_pagina() -> void:
+	_pulisci()
+	var finestra: JavaScriptObject = JavaScriptBridge.get_interface("window")
+	var p: Pacchetto = Pacchetto.leggi(JavaScriptBridge.js_buffer_to_packed_byte_array(finestra.moduloDaAprire))
+	if not p.valido():
+		finestra.editorDice("errore", p.errore)
+		return
+	amb = Ambientazione.carica("res://ambientazioni/%s.json" % p.sistema())
+	var editor := EditorAvventura.new(p, rete, amb)
+	editor.nella_pagina = true
+	# Accanto puo' esserci il PDF: l'editor si accontenta di meno spazio.
+	get_tree().root.content_scale_size = Vector2i(960, 800)
+	editor.mostrato.connect(func(sezione, nome): finestra.editorDice("mostrato", JSON.stringify([sezione, nome])))
+	editor.salvato.connect(func(zip): finestra.editorDice("salvato", Marshalls.raw_to_base64(zip)))
+	editor.chiudi.connect(func(): finestra.editorDice("chiudi", ""))
+	add_child(editor)
+	editor._apri("controllo", "")
+	finestra.editorDice("pronto", "")
 
 
 func _mostra_biblioteca() -> void:

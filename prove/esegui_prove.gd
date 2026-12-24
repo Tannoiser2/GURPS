@@ -41,6 +41,8 @@ func _init() -> void:
 	_prove_nessuno_agisce()
 	_prove_stanze()
 	load("res://prove/prove_gurps.gd").new(self).esegui()
+	load("res://prove/prove_verificatore.gd").new(self).esegui()
+	_amb = Ambientazione.carica("res://ambientazioni/cthulhu_7e.json")
 	_prove_equipaggiamento()
 	_prove_bestiario()
 	_prove_incantesimi_in_scontro()

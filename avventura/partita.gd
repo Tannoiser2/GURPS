@@ -981,6 +981,11 @@ func sblocca() -> void:
 
 
 func _perduti(testo: String) -> void:
+	# Il finale "sconfitta" del modulo, se c'e', racconta come va a finire.
+	if avventura.get("finali", []).any(func(f): return str(f.get("id", "")) == "sconfitta"):
+		_scrivi("narrazione", testo)
+		_chiudi("sconfitta")
+		return
 	finale = "_perduti"
 	_scrivi("finale", testo + " L'avventura finisce qui.", {"finale": "_perduti"})
 	_fase_di_sviluppo()

@@ -22,8 +22,8 @@ const SCRIPT_JS := """
     c.setAttribute('spellcheck', 'true');
     var s = c.style;
     s.position = 'fixed'; s.zIndex = 10; s.boxSizing = 'border-box'; s.margin = '0';
-    s.padding = '0 10px'; s.border = '1px solid #6b5a3e'; s.borderRadius = '6px';
-    s.background = '#17130e'; s.color = '#eadfc8'; s.outline = 'none';
+    s.padding = '0 10px'; s.border = '1px solid #3d556e'; s.borderRadius = '6px';
+    s.background = '#121a23'; s.color = '#e8edf2'; s.outline = 'none';
     s.fontFamily = '-apple-system, Helvetica, Arial, sans-serif'; s.display = 'none';
     s.resize = 'none';
     if (multiriga) s.padding = '6px 10px';
@@ -34,8 +34,8 @@ const SCRIPT_JS := """
         eventi.push({id: id, tipo: 'invio', valore: c.value});
       }
     });
-    c.addEventListener('focus', function () { c.style.borderColor = '#d9a84e'; });
-    c.addEventListener('blur', function () { c.style.borderColor = '#6b5a3e'; });
+    c.addEventListener('focus', function () { c.style.borderColor = '#e0533f'; });
+    c.addEventListener('blur', function () { c.style.borderColor = '#3d556e'; });
     document.body.appendChild(c);
     campi[id] = c;
   }
@@ -129,6 +129,10 @@ func _visibile(campo: Control) -> bool:
 	if not campo.is_visible_in_tree() or campo.size.x < 4:
 		return false
 	var centro: Vector2 = campo.get_global_rect().get_center()
+	# Una finestrella di scelte aperta sopra il campo.
+	for f in get_viewport().get_embedded_subwindows():
+		if f.visible and Rect2(f.position, f.size).intersects(campo.get_global_rect()):
+			return false
 	var cima: Node = campo
 	while cima.get_parent() != null and cima.get_parent() != get_tree().root and cima.get_parent().get_parent() != get_tree().root:
 		cima = cima.get_parent()

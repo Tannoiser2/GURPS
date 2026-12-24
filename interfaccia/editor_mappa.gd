@@ -13,7 +13,24 @@ signal stanza_scelta(id: String)
 signal stanza_disegnata(area: Array)
 signal stanze_cambiate
 
-## "zone" (nebbia a rettangoli) o "stanze" (muri).
+## Luoghi: si trascinano al loro posto; con "da_posare" si posa un luogo
+## toccando la mappa.
+signal luogo_spostato(id: String, dove: Vector2)
+signal luogo_scelto(id: String)
+## Bacchetta: si tocca dentro una stanza e i muri si trovano da soli.
+signal bacchetta_toccata(dove: Vector2)
+
+## Ingrandimento e spostamento della vista (rotella, due dita, tasto destro).
+var zoom: float = 1.0
+var spostamento: Vector2 = Vector2.ZERO
+var bacchetta: bool = false
+var da_posare: String = ""
+var luogo: String = ""
+var _tocco := ToccoMappa.new()
+var _due_dita: bool = false
+var _trascina_luogo: bool = false
+
+## "zone" (nebbia a rettangoli), "stanze" (muri) o "luoghi".
 var modo: String = "zone"
 var stanze: Array = []
 var stanza: String = ""
@@ -43,8 +60,22 @@ func _quadro() -> Rect2:
 		return Rect2(Vector2.ZERO, size)
 	var dim: Vector2 = immagine.get_size()
 	var scala: float = minf(size.x / dim.x, size.y / dim.y)
-	var esteso: Vector2 = dim * scala
-	return Rect2((size - esteso) * 0.5, esteso)
+	var esteso: Vector2 = dim * scala * zoom
+	return Rect2((size - esteso) * 0.5 + spostamento, esteso)
+
+
+## Ingrandisce tenendo fermo il punto "attorno" (in pixel della vista).
+func ingrandisci(fattore: float, attorno: Vector2 = size * 0.5) -> void:
+	var prima: Vector2 = (attorno - _quadro().position) / _quadro().size
+	zoom = clampf(zoom * fattore, 1.0, 8.0)
+	spostamento += attorno - (_quadro().position + prima * _quadro().size)
+	_ferma()
+	queue_redraw()
+
+
+func _ferma() -> void:
+	var limite: Vector2 = ((_quadro().size - size) * 0.5).max(Vector2.ZERO) + Vector2(20, 20) * (zoom - 1.0)
+	spostamento = spostamento.clamp(-limite, limite)
 
 
 func _in_frazioni(p: Vector2) -> Vector2:
@@ -76,15 +107,16 @@ func _draw() -> void:
 			angolo = angolo.min(p)
 		var scritta: String = "%s, %s" % [n.get("id", ""), "ritaglio" if ritaglio else "buio"]
 		var misura: Vector2 = carattere.get_string_size(scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
-		draw_rect(Rect2(angolo + Vector2(3, 3), misura + Vector2(8, 6)), Color(Stile.SU_ACCENTO, 0.85))
+		draw_rect(Rect2(angolo + Vector2(3, 3), misura + Vector2(8, 6)), Color(Stile.FONDO, 0.85))
 		draw_string(carattere, angolo + Vector2(7, 6 + misura.y * 0.8), scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Stile.TESTO)
 	for l in luoghi:
 		var p: Vector2 = q.position + Vector2(l["pos"]) * q.size
-		draw_circle(p, 7, Stile.ACCENTO)
-		draw_circle(p, 7, Stile.SU_ACCENTO, false, 2.0)
+		var grande: float = 11.0 if modo == "luoghi" else 7.0
+		draw_circle(p, grande, Stile.ACCENTO if modo != "luoghi" or l.get("id", "") == luogo else Stile.OTTONE)
+		draw_circle(p, grande, Stile.SU_ACCENTO, false, 2.0)
 		var misura: Vector2 = carattere.get_string_size(str(l["nome"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
-		draw_rect(Rect2(p + Vector2(9, -misura.y * 0.5 - 1), misura + Vector2(6, 2)), Color(Stile.SU_ACCENTO, 0.8))
-		draw_string(carattere, p + Vector2(12, misura.y * 0.3), str(l["nome"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Stile.TESTO)
+		draw_rect(Rect2(p + Vector2(grande + 2, -misura.y * 0.5 - 1), misura + Vector2(6, 2)), Color(Stile.FONDO, 0.82))
+		draw_string(carattere, p + Vector2(grande + 5, misura.y * 0.3), str(l["nome"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Stile.TESTO)
 	if _inizio.x >= 0 and _ora.x >= 0:
 		var r := Rect2(_inizio, _ora - _inizio).abs()
 		draw_rect(r, Color(Stile.ACCENTO, 0.25))
@@ -154,7 +186,72 @@ func _tocco_stanze(premuto: bool, rilasciato: bool, dove: Vector2) -> bool:
 	return false
 
 
+## Rotella, tasto destro e due dita: ingrandire e spostare la vista.
+func _vista(evento: InputEvent) -> bool:
+	var g: Dictionary = _tocco.evento(evento)
+	if not g.is_empty() and (g["dita"] >= 2 or _due_dita):
+		_due_dita = g["dita"] > 0
+		_inizio = Vector2(-1, -1)
+		_ora = Vector2(-1, -1)
+		_trascina_vertice = -1
+		_trascina_luogo = false
+		if evento is InputEventScreenDrag and g["dita"] >= 2:
+			spostamento += g["sposta"]
+			ingrandisci(g["zoom"], g["centro"])
+		return true
+	if _due_dita and evento is InputEventMouse:
+		return true
+	if evento is InputEventMouseButton and evento.pressed and evento.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		ingrandisci(1.15 if evento.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15, evento.position)
+		return true
+	if evento is InputEventMagnifyGesture:
+		ingrandisci(evento.factor, evento.position)
+		return true
+	if evento is InputEventMouseMotion and evento.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+		spostamento += evento.relative
+		_ferma()
+		queue_redraw()
+		return true
+	return false
+
+
+func _luogo_a(dove: Vector2) -> String:
+	var q: Rect2 = _quadro()
+	var vicino: String = ""
+	var distanza: float = 24.0
+	for l in luoghi:
+		var d: float = (q.position + Vector2(l["pos"]) * q.size).distance_to(dove)
+		if d < distanza:
+			distanza = d
+			vicino = str(l["id"])
+	return vicino
+
+
+func _tocco_luoghi(premuto: bool, dove: Vector2) -> void:
+	var p: Vector2 = _in_frazioni(dove).snappedf(0.001)
+	if premuto:
+		if not da_posare.is_empty():
+			luogo_spostato.emit(da_posare, p)
+			return
+		luogo = _luogo_a(dove)
+		_inizio = dove
+		_trascina_luogo = not luogo.is_empty()
+		queue_redraw()
+	elif _inizio.x >= 0:
+		var mosso: bool = _inizio.distance_to(dove) > 6.0
+		_inizio = Vector2(-1, -1)
+		if _trascina_luogo and mosso:
+			_trascina_luogo = false
+			luogo_spostato.emit(luogo, p)
+		else:
+			_trascina_luogo = false
+			luogo_scelto.emit(luogo)
+
+
 func _gui_input(evento: InputEvent) -> void:
+	if _vista(evento):
+		accept_event()
+		return
 	if modo == "stanze" and _trascina_vertice >= 0 and ((evento is InputEventMouseMotion and evento.button_mask & MOUSE_BUTTON_MASK_LEFT) or (evento is InputEventScreenDrag and evento.index == 0)):
 		var p: Vector2 = _in_frazioni(evento.position)
 		var st: Dictionary = _stanza_scelta()
@@ -174,11 +271,29 @@ func _gui_input(evento: InputEvent) -> void:
 		rilasciato = not evento.pressed
 		dove = evento.position
 	elif (evento is InputEventMouseMotion and evento.button_mask & MOUSE_BUTTON_MASK_LEFT) or (evento is InputEventScreenDrag and evento.index == 0):
+		if modo == "luoghi":
+			if _trascina_luogo:
+				for l in luoghi:
+					if l["id"] == luogo:
+						l["pos"] = _in_frazioni(evento.position)
+				queue_redraw()
+			elif zoom > 1.0 and evento is InputEventMouseMotion:
+				spostamento += evento.relative
+				_ferma()
+				queue_redraw()
+			return
 		if _inizio.x >= 0:
 			_ora = evento.position
 			queue_redraw()
 		return
 	else:
+		return
+	if modo == "luoghi":
+		_tocco_luoghi(premuto, dove)
+		return
+	if modo == "stanze" and bacchetta:
+		if premuto:
+			bacchetta_toccata.emit(_in_frazioni(dove))
 		return
 	if modo == "stanze" and _tocco_stanze(premuto, rilasciato, dove):
 		return
@@ -226,3 +341,140 @@ static func _area(punti: PackedVector2Array) -> float:
 		var j: int = (i + 1) % punti.size()
 		a += punti[i].x * punti[j].y - punti[j].x * punti[i].y
 	return a * 0.5
+
+
+# --- Bacchetta: i muri attorno a un punto -----------------------------------------
+
+## Dal punto toccato si allarga finche' trova i muri (un colore diverso) e
+## restituisce il contorno in frazioni, o [] se non c'e' una stanza chiusa.
+## Le porte aperte si chiudono da sole: si riprova con muri sempre piu' grossi.
+static func contorno(originale: Image, punto: Vector2) -> Array:
+	var im: Image = originale.duplicate()
+	if im.is_compressed():
+		im.decompress()
+	im.convert(Image.FORMAT_L8)
+	# Rimpicciolire confonde le venature del pavimento e lascia i muri: si
+	# comincia dal dettaglio e, se non si trova una stanza, si sfuma di piu'.
+	while maxi(im.get_width(), im.get_height()) >= 840:
+		im.shrink_x2()
+	for lato in [420, 260, 180]:
+		while maxi(im.get_width(), im.get_height()) > lato * 1.5:
+			im.shrink_x2()
+		var buona: Array = []
+		var grande: float = 0.0
+		for grosso in [1, 2, 4, 6]:
+			var trovato: Array = _stanza_attorno(im, punto, grosso)
+			if trovato.is_empty():
+				continue
+			var area: float = absf(_area(PackedVector2Array(trovato.map(func(p): return Vector2(p[0], p[1])))))
+			# Coi muri piu' grossi la stanza si restringe di colpo: era passata
+			# da una porta aperta, e adesso la porta e' chiusa.
+			if buona.is_empty() or (area < grande * 0.72 and area > grande * 0.2):
+				buona = trovato
+				grande = area
+		if not buona.is_empty():
+			return buona
+		if maxi(im.get_width(), im.get_height()) <= lato:
+			im.shrink_x2()
+	return []
+
+
+static func _stanza_attorno(im: Image, punto: Vector2, grosso: int) -> Array:
+	var w: int = im.get_width()
+	var h: int = im.get_height()
+	if w < 40 or h < 40:
+		return []
+	var dati: PackedByteArray = im.get_data()
+	var px: int = clampi(int(punto.x * w), 4, w - 5)
+	var py: int = clampi(int(punto.y * h), 4, h - 5)
+	# Il colore del pavimento: quello di mezzo attorno al dito.
+	var campioni: Array = []
+	for y in range(py - 4, py + 5):
+		for x in range(px - 4, px + 5):
+			campioni.append(dati[y * w + x])
+	campioni.sort()
+	var pavimento: int = campioni[40]
+	var soglia: int = maxi(38, int(pavimento * 0.28))
+	var intero := Rect2i(0, 0, w, h)
+	var muri := BitMap.new()
+	muri.create(Vector2i(w, h))
+	for i in range(w * h):
+		if absi(dati[i] - pavimento) > soglia:
+			muri.set_bit(i % w, i / w, true)
+	muri.grow_mask(grosso, intero)
+	var partenza: int = _libero_vicino(muri, px, py, w, h, grosso + 4)
+	if partenza < 0:
+		return []
+	var visti := PackedByteArray()
+	visti.resize(w * h)
+	var stanza_qui := BitMap.new()
+	stanza_qui.create(Vector2i(w, h))
+	var coda := PackedInt32Array([partenza])
+	visti[partenza] = 1
+	var quanti: int = 0
+	while not coda.is_empty():
+		var i: int = coda[-1]
+		coda.resize(coda.size() - 1)
+		var x: int = i % w
+		var y: int = i / w
+		if x == 0 or y == 0 or x == w - 1 or y == h - 1:
+			return []
+		stanza_qui.set_bit(x, y, true)
+		quanti += 1
+		for v in [i - 1, i + 1, i - w, i + w]:
+			if visti[v] == 0:
+				visti[v] = 1
+				if not muri.get_bit(v % w, v / w):
+					coda.append(v)
+	if quanti > w * h * 0.4 or quanti < w * h * 0.004:
+		return []
+	# Si allarga di nuovo fino ai muri, coprendo mobili e venature piccole.
+	stanza_qui.grow_mask(grosso + 4, intero)
+	stanza_qui.grow_mask(-3, intero)
+	var migliore: PackedVector2Array = PackedVector2Array()
+	for poli in stanza_qui.opaque_to_polygons(intero, 2.5):
+		if absf(_area(poli)) > absf(_area(migliore)):
+			migliore = poli
+	if migliore.size() < 3:
+		return []
+	return Array(migliore).map(func(p): return [snappedf(p.x / w, 0.0001), snappedf(p.y / h, 0.0001)])
+
+
+static func _libero_vicino(muri: BitMap, px: int, py: int, w: int, h: int, raggio: int) -> int:
+	for r in range(raggio + 1):
+		for y in range(maxi(1, py - r), mini(h - 1, py + r + 1)):
+			for x in range(maxi(1, px - r), mini(w - 1, px + r + 1)):
+				if maxi(absi(x - px), absi(y - py)) == r and not muri.get_bit(x, y):
+					return y * w + x
+	return -1
+
+
+## Una mappa nuova: carta quadrettata su cui disegnare le stanze.
+static func foglio(largo: int = 1200, alto: int = 900, passo: int = 30) -> Image:
+	var im := Image.create(largo, alto, false, Image.FORMAT_RGB8)
+	im.fill(Color("eef1ec"))
+	for x in range(0, largo, passo):
+		im.fill_rect(Rect2i(x, 0, 1, alto), Color("c8d3dc"))
+	for y in range(0, alto, passo):
+		im.fill_rect(Rect2i(0, y, largo, 1), Color("c8d3dc"))
+	return im
+
+
+## Le stanze disegnate diventano muri veri dentro l'immagine.
+static func disegna_muri(im: Image, le_stanze: Array) -> Image:
+	im = im.duplicate()
+	if im.is_compressed():
+		im.decompress()
+	im.convert(Image.FORMAT_RGB8)
+	var dim := Vector2(im.get_width(), im.get_height())
+	var spesso: int = maxi(4, int(dim.x / 200.0))
+	for st in le_stanze:
+		var punti: Array = st.get("punti", [])
+		for i in range(punti.size()):
+			var a: Vector2 = Vector2(punti[i][0], punti[i][1]) * dim
+			var b: Vector2 = Vector2(punti[(i + 1) % punti.size()][0], punti[(i + 1) % punti.size()][1]) * dim
+			var passi: int = maxi(1, int(a.distance_to(b) / 2.0))
+			for k in range(passi + 1):
+				var p: Vector2 = a.lerp(b, float(k) / passi)
+				im.fill_rect(Rect2i(int(p.x) - spesso / 2, int(p.y) - spesso / 2, spesso, spesso), Color("1b2733"))
+	return im
