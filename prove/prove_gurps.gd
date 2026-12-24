@@ -214,7 +214,51 @@ func _tratti() -> void:
 	uguale(forte.shock, 0, "Elevata Soglia del Dolore: niente shock")
 	var copia: Investigatore = Investigatore.da_dizionario(forte.in_dizionario(), amb)
 	uguale(copia.valore("Osservazione"), 14, "i tratti restano nel salvataggio")
+	_svantaggi(amb, base)
 	uguale(liscio.in_dizionario().has("tratti"), false, "una scheda senza tratti non cancella quelli dello schedario")
+
+
+func _svantaggi(amb: Ambientazione, base: Dictionary) -> void:
+	var con := func(nomi: Array) -> Investigatore: return Investigatore.crea(base.merged({"tratti": nomi.map(func(n): return {"nome": n})}), amb)
+	uguale(con.call(["Vista Imperfetta Non Correggibile"]).valore("Osservazione"), 6, "Vista Imperfetta: -6 a Osservazione")
+	# Fortuna: due nuovi tiri, il migliore; poi un'ora di attesa.
+	var av := {"id": "t", "titolo": "t", "ambientazione": "gurps_4e", "inizio": {"luogo": "a", "testo": ""}, "indizi": {}, "finali": [{"id": "f", "testo": ""}],
+		"luoghi": {"a": {"nome": "Atrio", "descrizione": "Una stanza.", "uscite": [{"verso": "b"}]}, "b": {"nome": "Cripta", "descrizione": "Un cunicolo buio.", "uscite": [{"verso": "a"}]}},
+		"azioni": [{"id": "g", "luogo": "a", "etichetta": "Guarda", "prova": {"abilita": ["Osservazione"]}, "ritentabile": true, "una_volta": false, "esiti": {"successo": [], "fallimento": []}},
+			{"id": "s", "luogo": "a", "etichetta": "Scassina la porta", "prova": {"abilita": ["Osservazione"]}, "ritentabile": true, "una_volta": false, "esiti": {"successo": [], "fallimento": []}},
+			{"id": "h", "luogo": "b", "etichetta": "Guarda", "prova": {"abilita": ["Osservazione"]}, "ritentabile": true, "una_volta": false, "esiti": {"successo": [], "fallimento": []}}]}
+	var p := Partita.nuova(av, amb, [con.call(["Fortuna"])], Dadi.new(1))
+	var ugo: Investigatore = p.gruppo[0]
+	p.dadi.prepara([5, 5, 5, 6, 6, 5, 3, 3, 3])
+	uguale(p.esegui("g", ugo)["in_sospeso"], true, "tiro fallito: la Fortuna puo' intervenire")
+	var r: Dictionary = p.fortuna_sospeso()
+	uguale([r["tiro"], r["riuscito"], p.in_sospeso, ugo.fortuna_pronta()], [9, true, {}, false], "Fortuna: vale il migliore, poi si aspetta")
+	p.dadi.prepara([5, 5, 5])
+	uguale(p.esegui("g", ugo)["in_sospeso"], false, "la Fortuna non e' ancora pronta")
+	uguale(Partita.da_dizionario(p.in_dizionario(), av, amb).gruppo[0].fortuna_pronta(), false, "l'attesa resta nel salvataggio")
+	p.avanza_tempo(60)
+	uguale(ugo.fortuna_pronta(), true, "dopo un'ora torna")
+	ugo.pf = 1
+	p.dadi.prepara([6, 6, 6, 6, 6, 5, 6, 5, 6, 3, 3, 3])
+	var eventi: Array = GurpsCombattimento.ferisci(p.dadi, ugo, 13)
+	uguale([eventi.has("fortuna"), ugo.morto], [true, false], "la Fortuna salva dalla morte")
+	# Fobia: -2 se ci si controlla, -4 se no; un tiro solo per luogo.
+	for caso in [[[3, 3, 3], 10], [[6, 6, 6], 8]]:
+		var q := Partita.nuova(av, amb, [con.call(["Fobia (Buio)"])], Dadi.new(1))
+		q.dadi.prepara(caso[0])
+		q.muovi(q.gruppo[0], "b")
+		q.dadi.prepara([3, 3, 3])
+		uguale(int(q.esegui("h", q.gruppo[0])["prova"]["soglia"]), caso[1], "Fobia del buio nella cripta: %d" % caso[1])
+	var o := Partita.nuova(av, amb, [con.call(["Onestà"])], Dadi.new(1))
+	o.dadi.prepara([6, 6, 6, 3, 3, 3])
+	uguale(int(o.esegui("s", o.gruppo[0])["prova"]["soglia"]), 10, "Onesta': la coscienza frena chi scassina")
+	o.dadi.prepara([3, 3, 3])
+	uguale(int(o.esegui("g", o.gruppo[0])["prova"]["soglia"]), 12, "ma non chi guarda")
+	# Riluttante a uccidere: esita con le persone, non coi mostri.
+	var mite: Investigatore = con.call(["Pacifismo (Riluttante a Uccidere)"])
+	var uomo: Investigatore = con.call([])
+	uomo.set_meta("persona", true)
+	uguale([Combattimento._magie_attacco(mite, uomo), Combattimento._magie_attacco(mite, con.call([]))], [-4, 0], "-4 contro le persone")
 
 
 func _armi() -> void:

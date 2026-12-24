@@ -48,6 +48,8 @@ var finale: String = ""
 var scontro_richiesto: String = ""
 var inseguimento_richiesto: String = ""
 var in_sospeso: Dictionary = {}
+## GURPS: tiri di Autocontrollo gia' fatti oggi: nome -> {"tratto|dove": riuscito}.
+var autocontrollo: Dictionary = {}
 var munizioni: Dictionary = {}
 ## Creature gia' incontrate, per tipo: chi e' ferito resta ferito.
 var branco: Dictionary = {}
@@ -223,6 +225,7 @@ func _eventi_ferita(eventi: Array) -> String:
 	var parole: Array = []
 	for e in eventi:
 		match e:
+			"fortuna": parole.append("la Fortuna interviene")
 			"ferita_grave": parole.append("ferita grave")
 			"stordito": parole.append("stordito")
 			"a_terra": parole.append("a terra")
@@ -867,10 +870,12 @@ func avanza_tempo(quanti: int, inv: Investigatore = null) -> void:
 		for membro in gruppo:
 			var ripresi: int = (minuti / 10 - (minuti - quanti) / 10) if membro.gurps else (minuti / 60 - ora_prima)
 			membro.pm = mini(membro.pm + ripresi, membro.pm_max)
+			membro.fortuna_attesa = maxi(membro.fortuna_attesa - quanti, 0)
 		if minuti / 1440 > giorno_prima:
 			for membro in gruppo:
 				membro.nuovo_giorno()
 				abituati.erase(membro.nome)
+				autocontrollo.erase(membro.nome)
 		for membro in gruppo:
 			if membro.follia_temporanea and membro.follia_fino >= 0 and minuti >= membro.follia_fino:
 				Sanita.rinsavisci(membro)
@@ -1026,7 +1031,7 @@ func esegui(id_azione: String, inv: Investigatore, abilita_scelta: String = "") 
 		return {"valida": true, "prova": r, "in_sospeso": false, "nascosto": true}
 	_scrivi("tiro", "%s: %d su %d, %s%s" % [nome_abilita, r["tiro"], r["soglia"], Prove.nome_livello(r["livello"]), "" if aiuto.is_empty() else " (%s: %s)" % ["+2" if Prove.gurps() else "dado bonus", aiuto.to_lower()]], {"chi": inv.nome, "prova": r})
 	var forzabile: bool = prova.get("forzabile", true) and ambientazione.regola("tiro_forzato", true) and Prove.forzabile(r)
-	var fortuna: bool = ambientazione.regola("spesa_fortuna", true) and r["fortuna_necessaria"] > 0 and inv.fortuna >= r["fortuna_necessaria"]
+	var fortuna: bool = inv.fortuna_pronta() if inv.gurps else ambientazione.regola("spesa_fortuna", true) and r["fortuna_necessaria"] > 0 and inv.fortuna >= r["fortuna_necessaria"]
 	if not r["riuscito"] and (forzabile or fortuna):
 		in_sospeso = {"azione": azione, "chi": inv.nome, "prova": r, "forzabile": forzabile, "fortuna": fortuna}
 		return {"valida": true, "prova": r, "in_sospeso": true, "forzabile": forzabile, "fortuna": fortuna}
@@ -1058,12 +1063,34 @@ func fortuna_sospeso() -> Dictionary:
 	var inv: Investigatore = _trova(in_sospeso["chi"])
 	var azione: Dictionary = in_sospeso["azione"]
 	var r: Dictionary = in_sospeso["prova"]
+	if inv.gurps:
+		return _fortuna_gurps(azione, inv, r)
 	if not Prove.spendi_fortuna(r, inv):
 		return {}
 	in_sospeso = {}
 	_scrivi("tiro", "%s spende %d punti Fortuna" % [inv.nome, r["fortuna_spesa"]], {"chi": inv.nome, "prova": r})
 	_concludi(azione, inv, r, r["livello"])
 	return r
+
+
+## GURPS (B66): si ritira due volte e si tiene il risultato migliore.
+func _fortuna_gurps(azione: Dictionary, inv: Investigatore, r: Dictionary) -> Dictionary:
+	if not inv.fortuna_pronta():
+		return {}
+	inv.fortuna_attesa = inv.fortuna_ogni()
+	in_sospeso = {}
+	var tiri: Array = []
+	var meglio: Dictionary = r
+	for i in range(2):
+		var n: Dictionary = Prove.tiro_abilita(dadi, r["valore"], r["difficolta"], r["bonus"], r["penalita"])
+		tiri.append(str(n["tiro"]))
+		if int(n["tiro"]) < int(meglio["tiro"]):
+			meglio = n
+	meglio["abilita"] = r["abilita"]
+	meglio["chi"] = inv.nome
+	_scrivi("tiro", "Fortuna di %s, ritira %s: %s su %d, %s" % [inv.nome, meglio["abilita"], " e ".join(tiri), meglio["soglia"], Prove.nome_livello(meglio["livello"])], {"chi": inv.nome, "prova": meglio})
+	_concludi(azione, inv, meglio, meglio["livello"])
+	return meglio
 
 
 func accetta_sospeso() -> void:
@@ -1820,7 +1847,7 @@ func in_dizionario() -> Dictionary:
 		"documenti": documenti, "inseguimento_richiesto": inseguimento_richiesto,
 		"sviluppo": sviluppo, "incontrati": incontrati,
 		"indagine_libera": indagine_libera, "tiri_a_voce": tiri_a_voce, "scoperte": scoperte, "suggerite": suggerite,
-		"spunte_nascoste": spunte_nascoste, "in_mano": in_mano, "sveglia": sveglia, "dialogo": dialogo, "scena": scena, "abituati": abituati,
+		"spunte_nascoste": spunte_nascoste, "in_mano": in_mano, "sveglia": sveglia, "dialogo": dialogo, "scena": scena, "abituati": abituati, "autocontrollo": autocontrollo,
 	}
 
 
@@ -1855,6 +1882,7 @@ static func da_dizionario(d: Dictionary, dati_avventura: Dictionary, amb: Ambien
 	p.dialogo = d.get("dialogo", {})
 	p.scena = d.get("scena", {})
 	p.abituati = d.get("abituati", {})
+	p.autocontrollo = d.get("autocontrollo", {})
 	for nome in d.get("sveglia", {}):
 		p.sveglia[nome] = int(d["sveglia"][nome])
 	p.scontro_richiesto = d.get("scontro_richiesto", "")
@@ -1986,6 +2014,10 @@ func _testo_luogo(id_luogo: String) -> String:
 ## Dadi penalita' della mente: un episodio in corso, oppure una fobia che il
 ## luogo o l'azione scatenano. Una mania pesa sulle azioni che non la seguono.
 func penalita_mente(inv: Investigatore, azione: Dictionary = {}) -> int:
+	if inv.gurps and not inv.tratti.is_empty():
+		var malus: int = _malus_tratti(inv, azione)
+		if malus > 0:
+			return malus
 	if inv.penalita_follia(minuti) > 0:
 		return 1
 	var qui: String = _testo_luogo(luogo_di(inv))
@@ -1999,9 +2031,63 @@ func penalita_mente(inv: Investigatore, azione: Dictionary = {}) -> int:
 	return 0
 
 
+## GURPS: i tratti che questo testo scatena.
+func _tratti_scatenati(inv: Investigatore, tipo: String, testo: String) -> Array:
+	var t: String = testo.to_lower()
+	return inv.tratti_che_scattano().filter(func(v): return v["tipo"] == tipo and Array(v["parole"]).any(func(p): return t.contains(p)))
+
+
+## Il tiro di Autocontrollo (B120): uno al giorno per tratto e per luogo o
+## azione, poi vale quell'esito. Lo vede solo chi lo tira.
+func _si_controlla(inv: Investigatore, tratto: Dictionary, dove: String, se_riesce: String, se_fallisce: String) -> bool:
+	var fatti_oggi: Dictionary = autocontrollo.get(inv.nome, {})
+	var chiave: String = "%s|%s" % [tratto["nome"], dove]
+	if not fatti_oggi.has(chiave):
+		var r: Dictionary = GurpsTiri.prova(dadi, int(tratto["soglia"]))
+		fatti_oggi[chiave] = r["riuscito"]
+		autocontrollo[inv.nome] = fatti_oggi
+		_scrivi("tiro", "%s, Autocontrollo: %d su %d. %s" % [tratto["nome"], r["tiro"], tratto["soglia"], se_riesce if r["riuscito"] else se_fallisce], {"chi": inv.nome, "privato": inv.nome})
+	return fatti_oggi[chiave]
+
+
+func _fobia_qui(inv: Investigatore, v: Dictionary, dove: String) -> int:
+	return 1 if _si_controlla(inv, v, dove, "Ti fai forza, ma qui hai -2 a ogni tiro.", "La paura ti stringe: qui hai -4 a ogni tiro.") else 2
+
+
+func _tentato_qui(inv: Investigatore, v: Dictionary, dove: String) -> bool:
+	return not _si_controlla(inv, v, dove, "Resisti.", "Non riesci a pensare ad altro: qui hai -2 a tutto ciò che non la asseconda.")
+
+
+## Quanti -2 costano adesso gli svantaggi del personaggio (al massimo due).
+func _malus_tratti(inv: Investigatore, azione: Dictionary) -> int:
+	var id_qui: String = luogo_di(inv)
+	var qui: String = _testo_luogo(id_qui)
+	var fare: String = str(azione.get("etichetta", ""))
+	var malus: int = 0
+	for v in _tratti_scatenati(inv, "fobia", qui):
+		malus = maxi(malus, _fobia_qui(inv, v, id_qui))
+	if fare.is_empty():
+		return malus
+	for v in _tratti_scatenati(inv, "fobia", fare):
+		malus = maxi(malus, _fobia_qui(inv, v, id_qui))
+	var assecondate: Array = _tratti_scatenati(inv, "tentazione", fare).map(func(v): return v["nome"])
+	for v in _tratti_scatenati(inv, "tentazione", qui):
+		if not assecondate.has(v["nome"]) and _tentato_qui(inv, v, id_qui):
+			malus = maxi(malus, 1)
+	for v in _tratti_scatenati(inv, "scrupolo", fare):
+		if not _si_controlla(inv, v, str(azione.get("id", fare)), "Metti a tacere la coscienza.", "La coscienza ti frena: -2 a questo tiro."):
+			malus = maxi(malus, 1)
+	return malus
+
+
 ## Arrivando in un luogo: fobie e manie che si risvegliano, e per chi e'
 ## pazzo, a volte, qualcosa che non c'e'. Lo sa solo lui.
 func _mente_all_arrivo(inv: Investigatore, id_luogo: String) -> void:
+	if inv.gurps:
+		for v in _tratti_scatenati(inv, "fobia", _testo_luogo(id_luogo)):
+			_fobia_qui(inv, v, id_luogo)
+		for v in _tratti_scatenati(inv, "tentazione", _testo_luogo(id_luogo)):
+			_tentato_qui(inv, v, id_luogo)
 	for voce in turbe_scatenate(inv, _testo_luogo(id_luogo)):
 		var nome: String = str(voce).get_slice(":", 0)
 		if inv.fobie.has(voce):

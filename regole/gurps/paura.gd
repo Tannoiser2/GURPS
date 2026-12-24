@@ -33,10 +33,13 @@ static func tiro(dadi: Dadi, inv: Investigatore, formula: String) -> Dictionary:
 	var volonta: int = mini(inv.car("Vol") if inv.car("Vol") > 0 else inv.car("IQ"), 13)
 	var mod: int = penalita(formula) + inv.effetto("paura")
 	var r: Dictionary = GurpsTiri.prova(dadi, volonta, mod)
+	var primo: int = r["tiro"]
+	var fortunato: bool = not r["riuscito"] and inv.fortuna_pronta()
+	r = inv.ritira_con_fortuna(dadi, r, volonta, mod)
 	var e: Dictionary = {"tiro": r["tiro"], "volonta": volonta, "modificatore": mod, "riuscito": r["riuscito"], "margine": r["margine"],
 		"gravita": 0, "esito": "", "pa": 0, "minuti": 0, "stordito": false, "svenuto": false, "tic": false}
 	if r["riuscito"]:
-		e["esito"] = "mantiene il sangue freddo"
+		e["esito"] = "mantiene il sangue freddo" if not fortunato else "mantiene il sangue freddo grazie alla Fortuna (il primo tiro era %d)" % primo
 		return e
 	# Tabella della Paura: 3d6 + margine di fallimento.
 	var g: int = GurpsTiri.tre_d6(dadi) + maxi(-int(r["margine"]), 0)

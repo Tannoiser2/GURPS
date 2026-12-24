@@ -116,6 +116,9 @@ func _ready() -> void:
 			["Punti Magia", "%d/%d" % [inv.pm, inv.pm_max]], ["Fortuna", str(inv.fortuna)], ["Movimento", str(inv.movimento)],
 			["Bonus al danno", inv.bonus_danno], ["Struttura", str(inv.struttura)]]):
 		derivati.add_child(_riquadro(voce[0].to_upper(), voce[1], []))
+	if inv.gurps and not inv.tratti.is_empty():
+		var tratti: Label = Stile.a_capo(_dattilo("Vantaggi e svantaggi: " + ", ".join(inv.tratti.map(func(t): return str(t.get("nome", "")))), 13, INCHIOSTRO, 300))
+		destra.add_child(tratti)
 	var stati: Array = []
 	if inv.ferita_grave: stati.append("Ferita grave")
 	if inv.svenuto: stati.append("Svenuto")

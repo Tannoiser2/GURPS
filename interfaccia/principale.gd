@@ -1611,7 +1611,9 @@ func _aggiorna_azioni() -> void:
 		_guida.text = "Tiro fallito. Che cosa fai?"
 		if sospeso["forzabile"]:
 			voci.append({"titolo": "Forza il tiro", "sotto": "Secondo tentativo: se fallisce, conseguenze", "tipo": "normale", "fai": func(): _gioca(func(): partita.forza_sospeso())})
-		if sospeso["fortuna"]:
+		if sospeso["fortuna"] and inv.gurps:
+			voci.append({"titolo": "Usa la Fortuna", "sotto": "Ritiri due volte e tieni il migliore. Torna pronta dopo %d minuti di gioco" % partita._trova(sospeso["chi"]).fortuna_ogni(), "tipo": "primario", "fai": func(): _gioca(func(): partita.fortuna_sospeso())})
+		elif sospeso["fortuna"]:
 			voci.append({"titolo": "Spendi %d %s Fortuna" % [sospeso["prova"]["fortuna_necessaria"], "punto" if sospeso["prova"]["fortuna_necessaria"] == 1 else "punti"], "sotto": "Ne hai %d" % partita._trova(sospeso["chi"]).fortuna, "tipo": "normale", "fai": func(): _gioca(func(): partita.fortuna_sospeso())})
 		voci.append({"titolo": "Accetta il fallimento", "sotto": "", "tipo": "normale", "fai": func(): _gioca(func(): partita.accetta_sospeso())})
 	elif not inv.puo_agire():

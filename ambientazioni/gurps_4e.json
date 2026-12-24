@@ -888,28 +888,31 @@
   "Fortuna": {
    "tipo": "vantaggio",
    "punti": 15,
-   "note": "Una volta per ora di gioco può ritirare una valutazione negativa due volte e tenere il migliore.",
+   "note": "Una volta per ora di gioco: dopo un tiro fallito ritira due volte e tiene il migliore. Interviene anche da sola se sta per morire.",
    "altro": {
     "luck_rerolls": 1
-   }
+   },
+   "fortuna": 60
   },
   "Fortuna Straordinaria": {
    "tipo": "vantaggio",
    "punti": 30,
-   "note": "Come Fortuna, ma utilizzabile ogni 30 minuti di gioco.",
+   "note": "Come Fortuna, ma ogni 30 minuti di gioco.",
    "altro": {
     "luck_rerolls": 1,
     "luck_cooldown_minutes": 30
-   }
+   },
+   "fortuna": 30
   },
   "Fortuna Smodata": {
    "tipo": "vantaggio",
    "punti": 60,
-   "note": "Come Fortuna, ma utilizzabile ogni 10 minuti di gioco.",
+   "note": "Come Fortuna, ma ogni 10 minuti di gioco.",
    "altro": {
     "luck_rerolls": 1,
     "luck_cooldown_minutes": 10
-   }
+   },
+   "fortuna": 10
   },
   "Spericolato": {
    "tipo": "vantaggio",
@@ -1071,6 +1074,9 @@
     "resistance_bonus": {
      "veleni": 3
     }
+   },
+   "effetti": {
+    "veleno": 3
    }
   },
   "Udito Acuto": {
@@ -1165,12 +1171,15 @@
   "Animo Sanguinario": {
    "tipo": "svantaggio",
    "punti": -10,
-   "note": "Continua ad attaccare anche quando sarebbe saggio ritirarsi. Morale check per ogni tentativo di fuga.",
+   "note": "Per fuggire da uno scontro deve prima riuscire in un tiro di Autocontrollo.",
    "bonus_schivata": -1,
    "altro": {
     "self_control": 12,
     "villainous": true,
     "morale_check": true
+   },
+   "effetti": {
+    "non_fugge": 1
    }
   },
   "Codardo": {
@@ -1190,8 +1199,10 @@
    "punti": -5,
    "note": "−2 alle skill sociali. Difficile da convincere.",
    "bonus_abilita": {
-    "Diplomazia": 0,
-    "Psicologia": 0
+    "Diplomazia": -2,
+    "Seduzione": -2,
+    "Savoir-faire": -2,
+    "Raggirare": -2
    }
   },
   "Avidità": {
@@ -1201,6 +1212,10 @@
    "altro": {
     "self_control": 12,
     "will_penalty": -3
+   },
+   "scatena": {
+    "tipo": "tentazione",
+    "parole": "tesor|gioiell|monete|d'oro|denaro|gemm|argent"
    }
   },
   "Senso del Dovere": {
@@ -1249,8 +1264,10 @@
    "punti": -5,
    "note": "−1 ai tiri di reazione con chi non lo conosce; sfida il comando altrui",
    "bonus_abilita": {
-    "Diplomazia": 0,
-    "Psicologia": 0
+    "Diplomazia": -1,
+    "Seduzione": -1,
+    "Savoir-faire": -1,
+    "Raggirare": -1
    },
    "reazione": -1
   },
@@ -1264,9 +1281,9 @@
    "punti": -10,
    "note": "−2 alle skill di leadership; −1 Volontà nei momenti critici",
    "bonus_abilita": {
-    "Diplomazia": 0,
-    "Leadership": 0,
-    "Parlare in pubblico": 0
+    "Diplomazia": -1,
+    "Leadership": -2,
+    "Parlare in pubblico": -2
    },
    "altro": {
     "will_penalty": -1
@@ -1277,8 +1294,8 @@
    "punti": -10,
    "note": "Non ricorda parte del proprio passato; penalità alle skill di conoscenza pregressa",
    "bonus_abilita": {
-    "Storia": 0,
-    "Linguistica": 0
+    "Storia": -2,
+    "Linguistica": -1
    }
   },
   "Mancanza di Empatia": {
@@ -1286,8 +1303,9 @@
    "punti": -15,
    "note": "Non comprende le emozioni altrui; −3 Psicologia, −2 skill sociali empatiche",
    "bonus_abilita": {
-    "Psicologia": 0,
-    "Diplomazia": 0
+    "Psicologia": -3,
+    "Diplomazia": -2,
+    "Seduzione": -2
    }
   },
   "Curiosità Morbosa": {
@@ -1297,6 +1315,10 @@
    "altro": {
     "self_control": 12,
     "will_penalty": -2
+   },
+   "scatena": {
+    "tipo": "tentazione",
+    "parole": "cadaver|sangue|tomb|macabr|sepolt|teschi"
    }
   },
   "Smemoratezza": {
@@ -1304,8 +1326,9 @@
    "punti": -5,
    "note": "Dimentica dettagli importanti; può fallire il richiamo di informazioni critiche",
    "bonus_abilita": {
-    "Criminologia": 0,
-    "Criptografia": 0
+    "Criminologia": -1,
+    "Criptografia": -1,
+    "Ricerca": -1
    }
   },
   "Pessimismo": {
@@ -1313,8 +1336,7 @@
    "punti": -5,
    "note": "Si aspetta sempre il peggio; −2 Leadership, penalizza il morale del gruppo",
    "bonus_abilita": {
-    "Leadership": 0,
-    "Elettronica (Comunicazioni)": 0
+    "Leadership": -2
    },
    "altro": {
     "will_penalty": -1
@@ -1323,13 +1345,7 @@
   "Vista Imperfetta": {
    "tipo": "svantaggio",
    "punti": -10,
-   "note": "-6 alle valutazioni di Vista e -2 per colpire in combattimento se non corretta.",
-   "bonus_abilita": {
-    "Osservazione": 0,
-    "Armi da fuoco (Pistola)": 0,
-    "Seguire tracce": 0,
-    "Criminologia": 0
-   }
+   "note": "Senza occhiali vede male. Con gli occhiali non ha penalità: conta quando li perde."
   },
   "Codice d'Onore (Pirata)": {
    "tipo": "svantaggio",
@@ -1353,6 +1369,10 @@
    "altro": {
     "self_control": 12,
     "will_penalty": -2
+   },
+   "scatena": {
+    "tipo": "tentazione",
+    "parole": "strano|strana|misterios|sigillat|proibit|nascost|sconosciut"
    }
   },
   "Gelosia": {
@@ -1360,9 +1380,10 @@
    "punti": -10,
    "note": "Reagisce male a rivali piu capaci, attraenti o al centro dell'attenzione.",
    "bonus_abilita": {
-    "Diplomazia": 0,
-    "Psicologia": 0,
-    "Elettronica (Comunicazioni)": 0
+    "Diplomazia": -2,
+    "Seduzione": -2,
+    "Savoir-faire": -2,
+    "Raggirare": -2
    },
    "reazione": -2
   },
@@ -1372,21 +1393,35 @@
    "note": "Deve resistere per non indulgere in cibo o bevande desiderabili anche quando sarebbe imprudente.",
    "altro": {
     "self_control": 12
+   },
+   "scatena": {
+    "tipo": "tentazione",
+    "parole": "tavola imbandita|banchett|dolci|vino|cucina|dispensa|taverna|ristorant"
    }
   },
   "Illusione Minore": {
    "tipo": "svantaggio",
    "punti": -5,
    "note": "Crede in qualcosa di falso che influenza il comportamento; gli altri reagiscono a -1.",
-   "reazione": -1
+   "reazione": -1,
+   "bonus_abilita": {
+    "Diplomazia": -1,
+    "Seduzione": -1,
+    "Savoir-faire": -1,
+    "Raggirare": -1
+   }
   },
   "Illusione Maggiore": {
    "tipo": "svantaggio",
    "punti": -10,
    "note": "Falsa convinzione che condiziona notevolmente le scelte; gli altri reagiscono a -2.",
    "bonus_abilita": {
-    "Criminologia": 0,
-    "Psicologia": 0
+    "Diplomazia": -2,
+    "Seduzione": -2,
+    "Savoir-faire": -2,
+    "Raggirare": -2,
+    "Criminologia": -1,
+    "Psicologia": -1
    },
    "reazione": -2
   },
@@ -1395,9 +1430,12 @@
    "punti": -15,
    "note": "Falsa convinzione grave che compromette l'efficienza quotidiana; gli altri reagiscono a -3.",
    "bonus_abilita": {
-    "Criminologia": 0,
-    "Psicologia": 0,
-    "Elettronica (Comunicazioni)": 0
+    "Diplomazia": -3,
+    "Seduzione": -3,
+    "Savoir-faire": -3,
+    "Raggirare": -3,
+    "Criminologia": -2,
+    "Psicologia": -2
    },
    "reazione": -3
   },
@@ -1406,40 +1444,42 @@
    "punti": -10,
    "note": "Paura del sangue; quando presente subisce penalita e puo andare in panico.",
    "bonus_abilita": {
-    "Medicina": 0,
-    "Pronto soccorso": 0,
-    "Rissa": 0
+    "Medicina": -2,
+    "Pronto soccorso": -2
    },
    "altro": {
     "self_control": 12,
     "will_penalty": -4
+   },
+   "scatena": {
+    "tipo": "fobia",
+    "parole": "sangue|sanguin|cadaver|mutilat"
    }
   },
   "Fobia (Buio)": {
    "tipo": "svantaggio",
    "punti": -15,
    "note": "Paura del buio; in oscurita deve resistere o agire in panico.",
-   "bonus_abilita": {
-    "Osservazione": 0,
-    "Furtività": 0,
-    "Rissa": 0
-   },
    "altro": {
     "self_control": 12,
     "will_penalty": -4
+   },
+   "scatena": {
+    "tipo": "fobia",
+    "parole": "buio|buia|oscur|tenebr|cripta|cantina|senza luce|cunicol"
    }
   },
   "Fobia (Altezza)": {
    "tipo": "svantaggio",
    "punti": -10,
    "note": "Paura delle altezze; su precipizi o luoghi elevati subisce penalita e puo bloccarsi.",
-   "bonus_abilita": {
-    "Arrampicarsi": 0,
-    "Acrobazia": 0
-   },
    "altro": {
     "self_control": 12,
     "will_penalty": -4
+   },
+   "scatena": {
+    "tipo": "fobia",
+    "parole": "precipizi|scoglier|sul tetto|campanile|strapiomb|dirup|cornicion|baratro|ponte sospeso"
    }
   },
   "Fobia (Ragni)": {
@@ -1449,6 +1489,10 @@
    "altro": {
     "self_control": 12,
     "will_penalty": -4
+   },
+   "scatena": {
+    "tipo": "fobia",
+    "parole": "ragn|aracnid"
    }
   },
   "Intolleranza Totale": {
@@ -1456,9 +1500,10 @@
    "punti": -10,
    "note": "Pregiudizio totale verso chi non appartiene al proprio gruppo; reazioni e socialita peggiorano.",
    "bonus_abilita": {
-    "Diplomazia": 0,
-    "Psicologia": 0,
-    "Elettronica (Comunicazioni)": 0
+    "Diplomazia": -3,
+    "Seduzione": -3,
+    "Savoir-faire": -3,
+    "Raggirare": -3
    },
    "reazione": -3
   },
@@ -1467,9 +1512,10 @@
    "punti": -5,
    "note": "Pregiudizio verso un gruppo specifico; applica penalita quando quel gruppo e coinvolto.",
    "bonus_abilita": {
-    "Diplomazia": 0,
-    "Psicologia": 0,
-    "Elettronica (Comunicazioni)": 0
+    "Diplomazia": -1,
+    "Seduzione": -1,
+    "Savoir-faire": -1,
+    "Raggirare": -1
    },
    "reazione": -2
   },
@@ -1478,8 +1524,8 @@
    "punti": -10,
    "note": "In situazioni stressanti deve resistere per non insultare, attaccare o perdere il controllo.",
    "bonus_abilita": {
-    "Diplomazia": 0,
-    "Psicologia": 0
+    "Diplomazia": -2,
+    "Psicologia": -1
    },
    "altro": {
     "self_control": 12,
@@ -1491,8 +1537,7 @@
    "punti": -15,
    "note": "Forte desiderio di avventure passionali; deve resistere quando incontra qualcuno da cui e attratto.",
    "bonus_abilita": {
-    "Seduzione": 1,
-    "Diplomazia": 0
+    "Seduzione": 1
    },
    "altro": {
     "self_control": 12,
@@ -1504,12 +1549,15 @@
    "punti": -10,
    "note": "Obbedisce alla legge e tende a farla rispettare; deve resistere per infrangerla.",
    "bonus_abilita": {
-    "Raggirare": 0,
-    "Scassinare": 0,
-    "Borseggio": 0
+    "Raggirare": -1,
+    "Borseggio": -2
    },
    "altro": {
     "self_control": 12
+   },
+   "scatena": {
+    "tipo": "scrupolo",
+    "parole": "scassin|forz|ruba|rubare|intruf|corromp|falsific"
    }
   },
   "Ossessione Breve": {
@@ -1533,22 +1581,15 @@
   "Pacifismo (Riluttante a Uccidere)": {
    "tipo": "svantaggio",
    "punti": -5,
-   "note": "-4 per colpire persone con attacchi mortali; -2 se non vede il volto.",
-   "bonus_abilita": {
-    "Rissa": 0,
-    "Armi da fuoco (Pistola)": 0,
-    "Lanciare": 0
+   "note": "-4 per colpire le persone. Contro animali e mostri nessuna penalità.",
+   "effetti": {
+    "attacco_persone": -4
    }
   },
   "Pacifismo (Incapace di Fare del Male a Innocenti)": {
    "tipo": "svantaggio",
    "punti": -10,
-   "note": "Usa forza letale solo contro nemici che stanno per causare danni seri.",
-   "bonus_abilita": {
-    "Rissa": 0,
-    "Armi da fuoco (Pistola)": 0,
-    "Intimidire": 0
-   }
+   "note": "Usa forza letale solo contro nemici che stanno per causare danni seri."
   },
   "Presunzione": {
    "tipo": "svantaggio",
@@ -1558,6 +1599,12 @@
    "altro": {
     "self_control": 12,
     "will_penalty": -1
+   },
+   "bonus_abilita": {
+    "Diplomazia": -1,
+    "Seduzione": -1,
+    "Savoir-faire": -1,
+    "Raggirare": -1
    }
   },
   "Senso del Dovere (Individuo)": {
@@ -1598,12 +1645,15 @@
    "punti": -5,
    "note": "Detesta mentire; deve resistere per omettere verita scomode o dire falsita.",
    "bonus_abilita": {
-    "Raggirare": 0,
-    "Recitazione": 0,
-    "Diplomazia": 0
+    "Raggirare": -5,
+    "Recitazione": -2
    },
    "altro": {
     "self_control": 12
+   },
+   "scatena": {
+    "tipo": "scrupolo",
+    "parole": "menti|mentire|bugia|finge|fingi|fingersi|inganna|raggir"
    }
   },
   "Sordità Parziale": {
@@ -1611,9 +1661,8 @@
    "punti": -10,
    "note": "-4 alle valutazioni sull'udito e penalita quando comprendere qualcuno e importante.",
    "bonus_abilita": {
-    "Osservazione": 0,
-    "Elettronica (Comunicazioni)": 0,
-    "Interrogare": 0
+    "Osservazione": -2,
+    "Interrogare": -2
    },
    "altro": {
     "hearing_penalty": -4
@@ -1624,10 +1673,12 @@
    "punti": -25,
    "note": "-6 alle valutazioni di Vista e -2 per colpire; non correggibile al LT corrente.",
    "bonus_abilita": {
-    "Osservazione": 0,
-    "Armi da fuoco (Pistola)": 0,
-    "Seguire tracce": 0,
-    "Criminologia": 0
+    "Osservazione": -6,
+    "Seguire tracce": -4,
+    "Criminologia": -2
+   },
+   "effetti": {
+    "attacco": -2
    }
   },
   "Voto Minore": {

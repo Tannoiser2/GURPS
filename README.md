@@ -41,9 +41,10 @@ Le regole del Richiamo di Cthulhu (d100) vanno sostituite con quelle di GURPS
        creatura con "incantesimi" li lancia. Grimorio: `strumenti/grimorio_gurps.py`
 11. [x] Raffiche lunghe (bonus per i colpi, rinculo) e catalogo di 57 armi,
        scelte alla creazione. Catalogo: `strumenti/armi_gurps.py`
-12. [ ] Tratti: hanno effetto in gioco quelli numerici (Riflessi da
-       Combattimento, Difesa Migliorata, Soglia del Dolore...); molti svantaggi
-       restano da interpretare, la Fortuna non fa ancora ritirare
+12. [x] Tratti (`strumenti/tratti_gurps.py`): Fortuna (ritira due volte, vale il
+       migliore), malus degli svantaggi, tiri di Autocontrollo per fobie,
+       tentazioni e scrupoli secondo le parole di luoghi e azioni. Quelli solo di
+       ruolo (Segreto, Nemico, Voto, Codici, Senso del Dovere) li riceve il Master IA
 
 Modulo di prova: `python3 strumenti/demo_gurps.py` crea
 `moduli/la_cripta_di_san_galdino.zip`, una breve avventura originale per

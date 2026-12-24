@@ -87,6 +87,8 @@ var punti_liberi: int = 0
 var tratti: Array = []
 var extra: Dictionary = {}
 var punti_personaggio: int = 0
+## GURPS: minuti di gioco prima di poter usare di nuovo la Fortuna.
+var fortuna_attesa: int = 0
 var _catalogo_tratti: Dictionary = {}
 ## Effetti magici in corso (scudo, armatura, invisibilita'...): durano lo scontro.
 var magie: Dictionary = {}
@@ -206,6 +208,45 @@ func effetto(chiave: String, minimo: int = 0) -> int:
 		else:
 			totale += int(voce.get("effetti", {}).get(chiave, 0))
 	return totale
+
+
+## GURPS, Fortuna: ogni quanti minuti di gioco si ritira (0 = non ce l'ha).
+func fortuna_ogni() -> int:
+	var ogni: int = 0
+	for t in tratti:
+		var m: int = int(_catalogo_tratti.get(str(t.get("nome", "")), {}).get("fortuna", 0))
+		if m > 0 and (ogni == 0 or m < ogni):
+			ogni = m
+	return ogni
+
+
+func fortuna_pronta() -> bool:
+	return fortuna_ogni() > 0 and fortuna_attesa <= 0
+
+
+## Un tiro di 3d6 andato male si ritira due volte: vale il migliore. Senza
+## Fortuna, o se non e' ancora pronta, resta quello di prima.
+func ritira_con_fortuna(dadi: Dadi, prima: Dictionary, valore_base: int, modificatore: int = 0) -> Dictionary:
+	if prima["riuscito"] or not fortuna_pronta():
+		return prima
+	fortuna_attesa = fortuna_ogni()
+	var meglio: Dictionary = prima
+	for i in range(2):
+		var r: Dictionary = GurpsTiri.prova(dadi, valore_base, modificatore)
+		if int(r["tiro"]) < int(meglio["tiro"]):
+			meglio = r
+	return meglio
+
+
+## I tratti che si scatenano: [{nome, tipo, parole, soglia}].
+func tratti_che_scattano() -> Array:
+	var elenco: Array = []
+	for t in tratti:
+		var voce: Dictionary = _catalogo_tratti.get(str(t.get("nome", "")), {})
+		if voce.has("scatena"):
+			elenco.append({"nome": str(t["nome"]), "tipo": str(voce["scatena"]["tipo"]), "parole": str(voce["scatena"]["parole"]).split("|", false),
+				"soglia": int(voce.get("altro", {}).get("self_control", 12))})
+	return elenco
 
 
 ## GURPS: quanto i tratti aggiungono a un'abilita'.
@@ -356,12 +397,12 @@ func in_dizionario() -> Dictionary:
 		"creato": creato, "id": id, "archivio": archivio, "campagne": campagne, "foto": foto, "ritratto": ritratto, "pedina": pedina,
 		"pa": pm, "pa_max": pm_max, "punti_abilita": punti_abilita, "punti_liberi": punti_liberi, "shock": shock, "stordito": stordito, "a_terra": a_terra,
 	}.merged({} if tratti.is_empty() else {"tratti": tratti}).merged({} if extra.is_empty() else {"extra": extra}).merged(
-		{} if punti_personaggio == 0 else {"punti_personaggio": punti_personaggio})
+		{} if punti_personaggio == 0 else {"punti_personaggio": punti_personaggio}).merged({} if fortuna_attesa <= 0 else {"fortuna_attesa": fortuna_attesa})
 
 
 static func da_dizionario(d: Dictionary, ambientazione: Ambientazione = null) -> Investigatore:
 	var inv: Investigatore = crea(d, ambientazione)
-	for chiave in ["pf", "san", "san_iniziale", "san_inizio_giorno", "san_persa_giorno", "pm", "follia_fino", "episodi_miti", "calma_fino"]:
+	for chiave in ["pf", "san", "san_iniziale", "san_inizio_giorno", "san_persa_giorno", "pm", "follia_fino", "episodi_miti", "calma_fino", "fortuna_attesa"]:
 		if d.has(chiave):
 			inv.set(chiave, int(d[chiave]))
 	for chiave in ["ferita_grave", "svenuto", "morente", "morto", "follia_temporanea", "follia_indefinita", "follia_permanente"]:

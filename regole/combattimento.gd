@@ -419,7 +419,9 @@ static func bonus_raffica(colpi: int) -> int:
 ## chi attacca, bersaglio invisibile. Chi attacca smette di essere invisibile.
 static func _magie_attacco(attaccante: Investigatore, bersaglio: Investigatore) -> int:
 	attaccante.magie.erase("invisibile")
-	return attaccante.effetto("attacco") - int(attaccante.magie.get("malus", 0)) - (6 if bersaglio.magie.has("invisibile") else 0)
+	# Chi e' riluttante a uccidere esita davanti alle persone (non ai mostri).
+	var esita: int = attaccante.effetto("attacco_persone") if bersaglio.has_meta("persona") else 0
+	return esita + attaccante.effetto("attacco") - int(attaccante.magie.get("malus", 0)) - (6 if bersaglio.magie.has("invisibile") else 0)
 
 
 ## Una prova GURPS nella forma che il resto del gioco si aspetta.

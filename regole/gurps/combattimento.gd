@@ -165,6 +165,9 @@ static func ferisci(dadi: Dadi, p: Object, ferita: int) -> Array:
 		var soglia: int = -massimo * multiplo
 		if p.pf <= soglia and prima > soglia:
 			var r: Dictionary = GurpsTiri.prova(dadi, _ht(p), _tratto(p, "morte"))
+			if not r["riuscito"] and p is Investigatore and p.fortuna_pronta():
+				r = p.ritira_con_fortuna(dadi, r, _ht(p), _tratto(p, "morte"))
+				eventi.append("fortuna")
 			if r["riuscito"]:
 				eventi.append("tiro_morte_superato")
 			else:

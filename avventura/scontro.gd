@@ -125,6 +125,8 @@ static func avvia(p: Partita, id_scontro: String) -> Scontro:
 
 func _aggiungi(c: Investigatore, tipo: Dictionary, id_tipo: String) -> void:
 	creature.append(c)
+	if Prove.gurps() and bool(tipo.get("persona", c.car("IQ") >= 7 and not tipo.has("speciali"))):
+		c.set_meta("persona", true)
 	_tipi[c.nome] = tipo
 	_id_tipi[c.nome] = id_tipo
 
@@ -450,7 +452,7 @@ func _spina(c: Investigatore, bersaglio: Investigatore, regola: Dictionary) -> v
 	if grado_att <= Prove.FALLIMENTO or grado_att <= grado_dif:
 		_nota("Le spine si piantano nel legno e nel muro: %s le ha evitate." % bersaglio.nome)
 		return
-	var resistenza: Dictionary = Prove.tiro_abilita(partita.dadi, bersaglio.car("COS"), Prove.ESTREMO)
+	var resistenza: Dictionary = Prove.tiro_abilita(partita.dadi, bersaglio.car("COS") + bersaglio.effetto("veleno"), Prove.ESTREMO)
 	if resistenza["riuscito"]:
 		_nota("Una spina si pianta nel collo di %s, che la strappa via. Per un attimo la vista trema, poi torna nitida: il veleno non ha fatto presa." % bersaglio.nome)
 		return
@@ -1043,6 +1045,11 @@ func _libera(inv: Investigatore, nome_creatura: String) -> void:
 
 
 func _fuggi(inv: Investigatore) -> void:
+	if inv.effetto("non_fugge") > 0:
+		var a: Dictionary = GurpsTiri.prova(partita.dadi, 12)
+		if not a["riuscito"]:
+			_nota("%s vorrebbe ritirarsi, ma il sangue gli ribolle e resta a combattere (Autocontrollo: %d su 12)" % [inv.nome, a["tiro"]])
+			return
 	var inseguitore: Investigatore = creature_in_piedi()[0]
 	var r: Dictionary = Prove.contrastato(partita.dadi, inv.car("DES"), inseguitore.car("DES"), {"penalita": _limita(penalita_di(inv, false))})
 	if r["vincitore"] == "a":

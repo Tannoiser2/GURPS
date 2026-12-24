@@ -256,9 +256,11 @@ static func messaggi(partita: Partita, inv: Investigatore, testo: String) -> Arr
 	var abilita: Array = []
 	for n in nomi_abilita:
 		abilita.append("%s %d" % [n, inv.valore(n)])
-	for c in ["FOR", "COS", "DES", "INT", "POT", "FAS", "IST"]:
+	for c in (["ST", "DX", "IQ", "HT", "Vol", "Per"] if inv.gurps else ["FOR", "COS", "DES", "INT", "POT", "FAS", "IST"]):
 		abilita.append("%s %d" % [c, inv.car(c)])
 	righe.append("ABILITA': " + ", ".join(abilita))
+	if not inv.tratti.is_empty():
+		righe.append("VANTAGGI E SVANTAGGI: %s. Tienine conto quando racconti: gli svantaggi (Segreto, Nemico, Codice d'Onore, Voto, Senso del Dovere...) sono tentazioni e guai del personaggio, mai ordini al giocatore." % ", ".join(inv.tratti.map(func(t): return str(t.get("nome", "")))))
 	righe.append("OGGETTI: " + (", ".join(inv.oggetti) if not inv.oggetti.is_empty() else "nessuno"))
 	righe.append("INCANTESIMI CONOSCIUTI: " + (", ".join(inv.incantesimi) if not inv.incantesimi.is_empty() else "nessuno") + ". %s %d." % ["Punti Affaticamento" if inv.gurps else "Punti Magia", inv.pm])
 	var indizi: Array = []
