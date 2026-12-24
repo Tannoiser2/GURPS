@@ -1518,6 +1518,10 @@ func _prove_scena_privata() -> void:
 	p2.scontro_richiesto = "agguato"
 	p2.chiudi_scontro("sconfitta", p2.gruppo)
 	uguale(str(p2.diario.back().get("privato", "")), "", "catturati tutti: niente da nascondere")
+	av["scontri"]["bottino"] = {"vittoria": [{"oggetto": "Chiave"}]}
+	p2.scontro_richiesto = "bottino"
+	p2.chiudi_scontro("vittoria", p2.gruppo)
+	uguale(p2.gruppo[0].oggetti.has("Chiave") or p2.gruppo[1].oggetti.has("Chiave"), true, "il bottino di uno scontro vinto lo raccoglie qualcuno")
 
 
 func _prove_sonno() -> void:
