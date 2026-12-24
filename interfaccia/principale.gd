@@ -1555,16 +1555,11 @@ func _aggiorna_mappa() -> void:
 			nome_luogo += ", " + Partita.durata(raggiungibili[id])
 		segnaposti.append({"id": id, "nome": nome_luogo, "pos": Vector2(dove[id_mappa][0], dove[id_mappa][1]), "stato": stato})
 	# Le uscite verso luoghi che su questa mappa non ci sono (la casa di fronte
-	# sta sulla mappa del quartiere, non su quella della citta'): segnaposti
-	# attorno al luogo dove si e', perche' si possano sempre toccare.
-	var centro := Vector2(0.5, 0.5)
-	var qui_mappa: Dictionary = partita.luogo(qui).get("mappa", {})
-	if qui_mappa.has(id_mappa):
-		centro = Vector2(qui_mappa[id_mappa][0], qui_mappa[id_mappa][1])
+	# sta sulla mappa del quartiere, non su quella della citta'): segnaposti sul
+	# bordo, dove c'e' piu' spazio, perche' le etichette non si coprano.
 	var fuori_mappa: Array = raggiungibili.keys().filter(func(id): return not partita.luogo(id).get("mappa", {}).has(id_mappa) and partita.appare(id))
 	for k in range(fuori_mappa.size()):
-		var angolo: float = k * TAU / maxi(fuori_mappa.size(), 6)
-		var pos: Vector2 = (centro + Vector2(cos(angolo), sin(angolo)) * 0.16).clamp(Vector2(0.06, 0.06), Vector2(0.94, 0.94))
+		var pos: Vector2 = _bordo_libero(segnaposti)
 		var id_f: String = fuori_mappa[k]
 		var nome_f: String = partita.luogo(id_f).get("nome", id_f)
 		if anonime and not partita.visitati.has(id_f):
@@ -1578,6 +1573,25 @@ func _aggiorna_mappa() -> void:
 	_mappa.riempi = bool(scelta.get("riempi", false)) or _telefono
 	# Ogni mappa e' coperta finche' non la si esplora, salvo "velo": false.
 	_mappa.mostra(immagine, segnaposti, pedine, scelta.get("etichette", "sotto"), partita.nebbie(id_mappa), scelta.get("velo", true), partita.stanze_svelate(id_mappa))
+
+
+## Il punto del bordo della mappa piu' lontano dai segnaposti gia' messi. Le
+## etichette sono larghe e basse: la distanza in verticale vale il doppio.
+func _bordo_libero(segnaposti: Array) -> Vector2:
+	var meglio := Vector2(0.5, 0.9)
+	var lontano: float = -1.0
+	for y in [0.9, 0.06, 0.5]:
+		for x in [0.14, 0.86, 0.5]:
+			if x == 0.5 and y == 0.5:
+				continue
+			var vicino: float = 9.0
+			for s in segnaposti:
+				var d: Vector2 = Vector2(x, y) - s["pos"]
+				vicino = minf(vicino, Vector2(d.x, d.y * 2.0).length())
+			if vicino > lontano + 0.001:
+				lontano = vicino
+				meglio = Vector2(x, y)
+	return meglio
 
 
 func _sigla(nome: String) -> String:
