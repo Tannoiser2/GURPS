@@ -110,6 +110,10 @@ func _riscala() -> void:
 		if figlio.has_meta("centro"):
 			figlio.scale = Vector2(inverso, inverso)
 			figlio.position = Vector2(figlio.get_meta("centro")) + Vector2(figlio.get_meta("scarto")) * inverso
+			if figlio.has_meta("etichetta"):
+				# Un nome vicino al bordo rientra nella mappa invece di uscirne tagliato.
+				var largo: float = figlio.get_minimum_size().x * inverso
+				figlio.position.x = clampf(figlio.position.x, 0.0, maxf(0.0, _dimensione.x - largo))
 
 
 func _segnaposto(s: Dictionary, centro: Vector2) -> Button:
@@ -139,6 +143,7 @@ func _segnaposto(s: Dictionary, centro: Vector2) -> Button:
 func _etichetta(s: Dictionary, centro: Vector2, dove: String) -> Control:
 	var l := Label.new()
 	l.text = s["nome"]
+	l.set_meta("etichetta", true)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", 13)
 	l.add_theme_color_override("font_color", Stile.SU_ACCENTO if s["stato"] == "qui" else Stile.TESTO)

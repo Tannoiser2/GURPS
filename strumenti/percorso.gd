@@ -44,12 +44,18 @@ func _init() -> void:
 		var fatto := false
 		for tentativo in (1 if una else 8):
 			var dispon := false
+			var migliore: int = -1
 			for g in gruppo:
 				if g.puo_agire():
 					for a in p.azioni_disponibili(g):
 						if a["id"] == id:
-							inv = g; dispon = true; break
-				if dispon: break
+							# La fa chi e' piu' bravo.
+							var bravo: int = 0
+							for ab in a.get("prova", {}).get("abilita", []):
+								bravo = maxi(bravo, g.valore(ab))
+							if bravo > migliore:
+								migliore = bravo
+								inv = g; dispon = true
 			if not dispon: break
 			var r: Dictionary = p.esegui(id, inv)
 			if not p.in_sospeso.is_empty(): p.accetta_sospeso()
@@ -64,7 +70,8 @@ func _init() -> void:
 			if una: break
 			# riprova solo se l'azione e' ancora disponibile
 		print(("OK  " if fatto else "--  ") + passo + "  [g%d %s] %s" % [p.giorno(), p.ora(), p.luogo_di(inv)])
+	print("GRUPPO: ", gruppo.map(func(g): return "%s pf %d a %s" % [g.nome, g.pf, p.luogo_di(g)]))
 	print("FINALE: ", p.finale, "  fatti: ", p.fatti.keys().size())
-	for v in p.diario.slice(maxi(0, p.diario.size() - 4)):
+	for v in p.diario.slice(maxi(0, p.diario.size() - (int(arg[3]) if arg.size() > 3 else 4))):
 		print("   ", str(v["testo"]).substr(0, 140))
 	quit()

@@ -48,7 +48,9 @@ Le regole del Richiamo di Cthulhu (d100) vanno sostituite con quelle di GURPS
 
 Modulo di prova: `python3 strumenti/demo_gurps.py` crea
 `moduli/la_cripta_di_san_galdino.zip`, una breve avventura originale per
-provare prove, Tiro di Paura e scontro.
+provare prove, Tiro di Paura e scontro. `python3 strumenti/avventura_valombra.py`
+(serve cairocffi) crea «L'ultima candela di Valombra», fantasy originale con
+magia, mana, tratti, orologio, due mappe e quattro personaggi pronti.
 
 ## Riferimenti
 
