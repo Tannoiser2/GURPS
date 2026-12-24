@@ -97,7 +97,11 @@ static func avvia(p: Partita, id_scontro: String) -> Scontro:
 				var dati: Dictionary = tipo.duplicate(true)
 				dati["nome"] = str(tipo.get("nome", "Creatura")) if quante == 1 and numero_dichiarato else "%s %d" % [tipo.get("nome", "Creatura"), i + 1]
 				s._aggiungi(Investigatore.crea(dati, p.ambientazione), tipo, id_tipo)
-	for id_png in s.definizione.get("alleati", []):
+	# Un alleato puo' avere una condizione: {"png": id, "se": condizione}.
+	for voce in s.definizione.get("alleati", []):
+		if typeof(voce) == TYPE_DICTIONARY and voce.has("se") and not p.valuta(voce["se"]):
+			continue
+		var id_png: String = str(voce["png"]) if typeof(voce) == TYPE_DICTIONARY else str(voce)
 		var scheda: Dictionary = p.avventura.get("png", {}).get(id_png, {})
 		if not scheda.is_empty():
 			var alleato: Investigatore = Investigatore.crea(scheda, p.ambientazione)
