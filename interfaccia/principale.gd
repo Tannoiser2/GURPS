@@ -1825,7 +1825,7 @@ func _voci_scontro() -> Array:
 				if o.get("mirato", false):
 					peso += 1
 			"ricarica":
-				titolo = "Ricarica: %s" % scontro._arma(inv, o["arma"]).get("nome", o["arma"])
+				titolo = "Ricarica: %s" % partita.arma_di(o["arma"]).get("nome", o["arma"])
 				sotto = "%d in canna, %d di scorta. Costa il turno" % [scontro.colpi_rimasti(inv, o["arma"]), scontro.riserva(inv, o["arma"])]
 				peso = 3 if scontro.colpi_rimasti(inv, o["arma"]) == 0 else 6
 			"mira":
