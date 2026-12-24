@@ -114,6 +114,7 @@ func _riscala() -> void:
 				# Un nome vicino al bordo rientra nella mappa invece di uscirne tagliato.
 				var largo: float = figlio.get_minimum_size().x * inverso
 				figlio.position.x = clampf(figlio.position.x, 0.0, maxf(0.0, _dimensione.x - largo))
+				figlio.position.y = minf(figlio.position.y, _dimensione.y - figlio.get_minimum_size().y * inverso)
 
 
 func _segnaposto(s: Dictionary, centro: Vector2) -> Button:

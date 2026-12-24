@@ -45,6 +45,9 @@ Le regole del Richiamo di Cthulhu (d100) vanno sostituite con quelle di GURPS
        migliore), malus degli svantaggi, tiri di Autocontrollo per fobie,
        tentazioni e scrupoli secondo le parole di luoghi e azioni. Quelli solo di
        ruolo (Segreto, Nemico, Voto, Codici, Senso del Dovere) li riceve il Master IA
+13. [x] Munizioni: quattro ricariche di scorta per arma, "Ricarica" costa un turno,
+       fuori dagli scontri si ricarica da soli; effetto {"pf": n} per le cure della
+       storia. `strumenti/bilancia.gd` misura quanto sono duri gli scontri di un modulo
 
 Modulo di prova: `python3 strumenti/demo_gurps.py` crea
 `moduli/la_cripta_di_san_galdino.zip`, una breve avventura originale per

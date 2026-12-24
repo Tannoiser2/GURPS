@@ -166,6 +166,30 @@ func colpi_rimasti(inv: Investigatore, oggetto: String) -> int:
 	return partita.munizioni[chiave]
 
 
+## GURPS: caricatori di scorta. Ognuno parte con quattro ricariche per arma, che
+## tornano ogni nuovo giorno ("ricariche" sull'arma per cambiarle; armi come
+## la dinamite hanno 0). Fuori dagli scontri si ricarica da soli.
+func riserva(inv: Investigatore, oggetto: String) -> int:
+	var arma: Dictionary = partita.arma_di(oggetto)
+	return int(partita.munizioni.get(inv.nome + "|" + oggetto + "|scorta", int(arma.get("munizioni", 0)) * int(arma.get("ricariche", 4))))
+
+
+func _ricarica(inv: Investigatore, oggetto: String) -> int:
+	var chiave: String = inv.nome + "|" + oggetto
+	var presi: int = mini(int(partita.arma_di(oggetto).get("munizioni", 0)) - colpi_rimasti(inv, oggetto), riserva(inv, oggetto))
+	if presi <= 0:
+		return 0
+	partita.munizioni[chiave + "|scorta"] = riserva(inv, oggetto) - presi
+	partita.munizioni[chiave] = colpi_rimasti(inv, oggetto) + presi
+	return presi
+
+
+func _armi_da_ricaricare(inv: Investigatore) -> Array:
+	return inv.oggetti.filter(func(o):
+		var arma: Dictionary = partita.arma_di(o)
+		return not arma.is_empty() and not arma.get("mischia", true) and colpi_rimasti(inv, o) < int(arma.get("munizioni", 0)) and riserva(inv, o) > 0)
+
+
 func conosce_punti_deboli(c: Investigatore = null) -> bool:
 	var speciale: Dictionary = _tipo_di(c).get("speciali", {}).get("tiro_mirato", {})
 	return not speciale.is_empty() and partita.indizi.has(speciale.get("richiede_indizio", ""))
@@ -221,6 +245,10 @@ func opzioni() -> Array:
 	for nome_creatura in avvinghiati:
 		elenco.append({"azione": "libera", "creatura": nome_creatura})
 	if Prove.gurps():
+		for oggetto in _armi_da_ricaricare(inv):
+			# Finche' il caricatore e' pieno a meta' non vale un turno.
+			if colpi_rimasti(inv, oggetto) * 2 <= int(partita.arma_di(oggetto).get("munizioni", 0)):
+				elenco.append({"azione": "ricarica", "arma": oggetto})
 		elenco.append_array(_opzioni_magia_gurps(inv))
 	for nome_inc in ([] if Prove.gurps() else inv.incantesimi):
 		var inc: Dictionary = partita.incantesimo(nome_inc)
@@ -306,6 +334,9 @@ func scegli(opzione: Dictionary) -> void:
 				_nota("%s prende la mira su %s." % [inv.nome, opzione["bersaglio"]])
 			"raffica":
 				_raffica(inv, opzione)
+			"ricarica":
+				_ricarica(inv, str(opzione["arma"]))
+				_nota("%s ricarica: %s, %d colpi." % [inv.nome, partita.arma_di(str(opzione["arma"])).get("nome", opzione["arma"]), colpi_rimasti(inv, str(opzione["arma"]))])
 			"libera":
 				_libera(inv, opzione["creatura"])
 			"incantesimo":
@@ -395,6 +426,9 @@ func _chiudi(come: String) -> void:
 	for inv in investigatori:
 		inv.in_copertura = false
 		inv.salta_prossimo_attacco = false
+		if Prove.gurps() and not inv.morto:
+			for oggetto in _armi_da_ricaricare(inv):
+				_ricarica(inv, oggetto)
 	immobili = {}
 	tormenti = {}
 	for chi in investigatori + creature + alleati:

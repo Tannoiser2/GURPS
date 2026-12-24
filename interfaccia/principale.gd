@@ -1824,6 +1824,10 @@ func _voci_scontro() -> Array:
 				peso = 2 if o["colpi"] == 1 else 7 + o["colpi"]
 				if o.get("mirato", false):
 					peso += 1
+			"ricarica":
+				titolo = "Ricarica: %s" % scontro._arma(inv, o["arma"]).get("nome", o["arma"])
+				sotto = "%d in canna, %d di scorta. Costa il turno" % [scontro.colpi_rimasti(inv, o["arma"]), scontro.riserva(inv, o["arma"])]
+				peso = 3 if scontro.colpi_rimasti(inv, o["arma"]) == 0 else 6
 			"mira":
 				if o["bersaglio"] != _bersaglio:
 					continue
@@ -2223,10 +2227,13 @@ func _aggiorna_scheda() -> void:
 ## Toccare un ritratto fa agire quell'investigatore; toccare quello di chi
 ## agisce gia' apre la scheda.
 func _striscia_ritratti() -> void:
+	# In tanti i ritratti si abbassano, cosi' Scheda, Indizi, Oggetti e Persone
+	# restano sempre nella finestra.
+	var alto: float = clampf((get_viewport_rect().size.y - 330.0) / maxi(partita.gruppo.size(), 1) - 9.0, 50.0, 92.0)
 	for i in range(partita.gruppo.size()):
 		var membro: Investigatore = partita.gruppo[i]
 		var tasto := Button.new()
-		tasto.custom_minimum_size = Vector2(96, 92)
+		tasto.custom_minimum_size = Vector2(96, alto)
 		tasto.focus_mode = Control.FOCUS_NONE
 		tasto.add_theme_stylebox_override("normal", Stile.riquadro(Stile.PANNELLO, Stile.ACCENTO if i == attivo else Stile.BORDO, 6, 2 if i == attivo else 1))
 		tasto.add_theme_stylebox_override("hover", Stile.riquadro(Stile.PANNELLO, Stile.ACCENTO, 6, 2))
@@ -2239,7 +2246,7 @@ func _striscia_ritratti() -> void:
 		dentro.add_theme_constant_override("separation", 2)
 		tasto.add_child(dentro)
 		var faccia := Volto.new(_volto_di(membro), membro.nome, Stile.PEDINE[i % Stile.PEDINE.size()])
-		faccia.custom_minimum_size = Vector2(40, 50)
+		faccia.custom_minimum_size = Vector2(minf(40, (alto - 26) * 0.9), minf(50, alto - 26))
 		faccia.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		faccia.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dentro.add_child(faccia)

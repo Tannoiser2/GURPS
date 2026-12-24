@@ -254,6 +254,15 @@ func _svantaggi(amb: Ambientazione, base: Dictionary) -> void:
 	uguale(int(o.esegui("s", o.gruppo[0])["prova"]["soglia"]), 10, "Onesta': la coscienza frena chi scassina")
 	o.dadi.prepara([3, 3, 3])
 	uguale(int(o.esegui("g", o.gruppo[0])["prova"]["soglia"]), 12, "ma non chi guarda")
+	# Le cure della storia rimettono in piedi, non resuscitano.
+	var guarito: Investigatore = o.gruppo[0]
+	guarito.pf = -3
+	guarito.svenuto = true
+	o.applica([{"pf": 6}], guarito)
+	uguale([guarito.pf, guarito.svenuto], [3, false], "effetto pf: guarisce e fa rinvenire")
+	guarito.morto = true
+	o.applica([{"pf": 6}], guarito)
+	uguale(guarito.pf, 3, "chi e' morto resta morto")
 	# Riluttante a uccidere: esita con le persone, non coi mostri.
 	var mite: Investigatore = con.call(["Pacifismo (Riluttante a Uccidere)"])
 	var uomo: Investigatore = con.call([])
@@ -294,6 +303,15 @@ func _armi() -> void:
 				rimasti.append(s.colpi_rimasti(q.gruppo[0], "Mitra 9mm"))
 		if seme == 0:
 			uguale(rimasti, [30, 17, 4, 0], "colpi consumati dalle raffiche")
+			var ada: Investigatore = q.gruppo[0]
+			uguale(s._armi_da_ricaricare(ada), ["Mitra 9mm"], "a secco si puo' ricaricare")
+			s._ricarica(ada, "Mitra 9mm")
+			uguale([s.colpi_rimasti(ada, "Mitra 9mm"), s.riserva(ada, "Mitra 9mm")], [30, 90], "un caricatore dalla scorta")
+			q.munizioni["Ada|Mitra 9mm"] = 10
+			s._chiudi("vittoria")
+			uguale([s.colpi_rimasti(ada, "Mitra 9mm"), s.riserva(ada, "Mitra 9mm")], [30, 70], "finito lo scontro si ricarica")
+			q.avanza_tempo(1440)
+			uguale(s.riserva(ada, "Mitra 9mm"), 120, "il giorno dopo la scorta e' piena")
 		for v in q.diario:
 			for n in range(2, 14):
 				piu_colpi = piu_colpi or str(v).contains("%d a segno" % n)

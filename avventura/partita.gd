@@ -876,6 +876,10 @@ func avanza_tempo(quanti: int, inv: Investigatore = null) -> void:
 				membro.nuovo_giorno()
 				abituati.erase(membro.nome)
 				autocontrollo.erase(membro.nome)
+				# GURPS: un giorno nuovo, tasche di nuovo piene di munizioni.
+				for chiave in munizioni.keys():
+					if membro.gurps and str(chiave).begins_with(membro.nome + "|"):
+						munizioni.erase(chiave)
 		for membro in gruppo:
 			if membro.follia_temporanea and membro.follia_fino >= 0 and minuti >= membro.follia_fino:
 				Sanita.rinsavisci(membro)
@@ -1320,6 +1324,7 @@ func impressioni(inv: Investigatore) -> Array:
 ## {"sanita": "1/1D4", "chi": "presenti"|"attivo"|"tutti"}, {"orologio": [id, n]},
 ## {"tempo": minuti}, {"sposta": luogo}, {"danno": "1D6"}, {"scontro": id},
 ## {"fortuna_gruppo": {"successo": [...], "fallimento": [...]}}, {"finale": id},
+## {"pf": n, "chi": ...} (Punti Ferita ripresi, predefinito tutti),
 ## {"rinvieni": true} (chi e' a terra si riprende con almeno 1 PF),
 ## {"svela": zona_di_nebbia}, {"copri": zona_di_nebbia},
 ## {"aspetta_fino": [giorno, "hh:mm"]} (il tempo passa fino a quel momento),
@@ -1478,6 +1483,20 @@ func applica(effetti: Array, inv: Investigatore = null) -> void:
 				if delta < 0 and bersaglio.pm < -delta:
 					bersaglio.pf = maxi(bersaglio.pf - (-delta - bersaglio.pm), 0)
 				bersaglio.pm = clampi(bersaglio.pm + delta, 0, bersaglio.pm_max)
+		if e.has("pf"):
+			# Punti Ferita ripresi tra una parte e l'altra della storia (cure, giorni di viaggio).
+			for bersaglio in _bersagli(e.get("chi", "tutti"), inv):
+				if bersaglio.morto:
+					continue
+				bersaglio.pf = mini(bersaglio.pf + int(e["pf"]), bersaglio.pf_max)
+				if bersaglio.pf > 0:
+					bersaglio.svenuto = false
+					bersaglio.morente = false
+					bersaglio.stordito = false
+					bersaglio.a_terra = false
+					bersaglio.shock = 0
+				if bersaglio.pf >= bersaglio.pf_max:
+					bersaglio.ferita_grave = false
 		if e.has("letto") and inv != null:
 			# Un tomo letto da un'azione dell'avventura: si puo' poi studiarlo a fondo.
 			if not inv.letture.has(str(e["letto"])):

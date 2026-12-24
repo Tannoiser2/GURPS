@@ -3,13 +3,31 @@ extends SceneTree
 ## Gioca un percorso fisso: argomenti zip, poi passi separati da virgola.
 ## ">luogo" sposta il gruppo; "id" esegue l'azione (riprova se fallisce, fino a 8 volte);
 ## "~id" esegue una volta sola.
+## Una mossa sensata: la raffica, poi piu' colpi possibile, poi l'arma in mano.
+func _mossa(o: Array) -> Dictionary:
+	var meglio: Dictionary = o[0] if not o.is_empty() else {}
+	var voto: float = -1.0
+	for m in o:
+		var v: float = 0.0
+		match str(m.get("azione", "")):
+			"raffica": v = 5.0
+			"ricarica": v = 2.5
+			"spara": v = 3.0 + 0.1 * int(m.get("colpi", 1))
+			"attacca": v = 2.0 if not str(m.get("arma", "")) in ["", "disarmato"] and not str(m.get("arma", "")).to_lower().contains("pugn") and m.get("arma") != "mani" else 1.0
+		if v > voto:
+			voto = v
+			meglio = m
+	return meglio
+
+
 func _init() -> void:
 	var arg := OS.get_cmdline_user_args()
 	var avv: Dictionary = Pacchetto.leggi(FileAccess.get_file_as_bytes(arg[0])).avventura
 	var amb := Ambientazione.carica("res://ambientazioni/gurps_4e.json")
 	var dadi := Dadi.new(int(arg[2]) if arg.size() > 2 else 7)
 	var gruppo: Array = []
-	for s in avv["investigatori"]:
+	# Il quinto argomento: quanti personaggi (predefinito tutti).
+	for s in avv["investigatori"].slice(0, int(arg[4]) if arg.size() > 4 else 99):
 		var d: Dictionary = s.duplicate(true); d["fortuna"] = 60
 		gruppo.append(Investigatore.crea(d, amb))
 	var p := Partita.nuova(avv, amb, gruppo, dadi)
@@ -22,7 +40,7 @@ func _init() -> void:
 			while not sc.finito and mm < 200:
 				mm += 1
 				var oo: Array = sc.opzioni()
-				sc.scegli(oo[0] if not oo.is_empty() else {})
+				sc.scegli(_mossa(oo))
 			print("    (scontro risolto)")
 		if passo == "?":
 			print("    fatti: ", p.fatti.keys())
@@ -65,7 +83,7 @@ func _init() -> void:
 				while not s.finito and m < 200:
 					m += 1
 					var op: Array = s.opzioni()
-					s.scegli(op[0] if not op.is_empty() else {})
+					s.scegli(_mossa(op))
 			fatto = true
 			if una: break
 			# riprova solo se l'azione e' ancora disponibile
