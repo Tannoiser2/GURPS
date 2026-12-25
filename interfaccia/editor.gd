@@ -7,6 +7,11 @@ extends Control
 
 signal chiudi
 ## Dentro il traduttore: al posto della biblioteca c'e' la pagina.
+## Provare a giocare il modulo com'e' adesso, da un punto a scelta.
+signal prova(partenza: Dictionary)
+## Dentro il traduttore: chiede la rilettura con l'IA, o di vedere una pagina.
+signal rileggi(avventura_json: String)
+signal pagina_pdf(numero: int)
 signal salvato(zip: PackedByteArray)
 ## Che cosa si sta guardando, per mostrare accanto la pagina del PDF.
 signal mostrato(sezione: String, nome: String)
@@ -57,6 +62,14 @@ var _pagina_controllo: int = 0
 var _passato: Array = []             # gli stati di prima, per Annulla
 var _adesso: String = ""
 var _da_registrare: bool = false
+## Rilettura con l'IA: le proposte da decidere, quelle accettate (con lo stato
+## di prima, per rimetterle in lista con Annulla) e quelle rifiutate.
+var _proposte: Array = []
+var _accettate: Array = []
+var _rifiutate: Dictionary = {}
+var _rilettura: String = ""          # a che punto e', "" se non e' in corso
+var _dopo_rilettura: String = ""     # com'e' andata l'ultima
+var _partenza: Dictionary = {}        # l'ultima prova giocata
 var _annulla: Button
 ## Nelle azioni: solo quelle di un luogo ("" = tutte).
 var _filtro_luogo: String = ""
@@ -88,17 +101,20 @@ func _ready() -> void:
 	var testa := HBoxContainer.new()
 	testa.add_theme_constant_override("separation", 8)
 	tutto.add_child(testa)
-	_titolo_finestra = Stile.titolo("", 24, Stile.ACCENTO, 200)
+	_titolo_finestra = Stile.titolo("", 24, Stile.ACCENTO, 120)
 	_titolo_finestra.clip_text = true
 	_titolo_finestra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	testa.add_child(_titolo_finestra)
 	_annulla = Stile.bottone("Annulla", "normale", Vector2(100, 44))
 	_annulla.pressed.connect(_torna_indietro)
 	testa.add_child(_annulla)
+	var gioca: Button = Stile.bottone("Prova a giocare", "normale", Vector2(140, 44))
+	gioca.pressed.connect(_prova_a_giocare)
+	testa.add_child(gioca)
 	var salva: Button = Stile.bottone("Salva" if nella_pagina else "Salva nella biblioteca", "primario", Vector2(110 if nella_pagina else 200, 44))
 	salva.pressed.connect(_salva)
 	testa.add_child(salva)
-	var scarica: Button = Stile.bottone("Scarica zip", "normale", Vector2(130, 44))
+	var scarica: Button = Stile.bottone("Scarica zip", "normale", Vector2(110, 44))
 	scarica.pressed.connect(func(): _stato.text = "Zip scaricato: %s" % SceltaFile.scarica(_zip(), pacchetto.id() + ".zip"))
 	testa.add_child(scarica)
 	var esci: Button = Stile.bottone("Chiudi", "piatto", Vector2(100, 44))
@@ -127,6 +143,20 @@ func _ready() -> void:
 	pacchetto.avventura = avventura
 	_adesso = JSON.stringify(avventura, "", false)
 	_disegna()
+
+
+## Si parte dal luogo che si guarda, o da quello dell'azione aperta.
+func _prova_a_giocare() -> void:
+	_registra()
+	var luogo: String = str(avventura.get("inizio", {}).get("luogo", ""))
+	if _sezione == "luoghi" and not _scelto.is_empty():
+		luogo = _scelto
+	elif _sezione == "azioni" and not _scelto.is_empty() and not str(_elemento(_scelto).get("luogo", "")).is_empty():
+		luogo = str(_elemento(_scelto)["luogo"])
+	if not avventura.get("luoghi", {}).has(luogo):
+		_stato.text = "Prima scegli un luogo di partenza che esista."
+		return
+	PannelloProva.apri(self, _controllato(), luogo, _partenza).gioca.connect(func(p): _partenza = p; prova.emit(p))
 
 
 # --- Annulla ----------------------------------------------------------------
@@ -160,6 +190,8 @@ func _torna_indietro() -> void:
 		return
 	_adesso = _passato.pop_back()
 	avventura = interi(JSON.parse_string(_adesso))
+	if not _accettate.is_empty() and _accettate[-1]["prima"] == _adesso:
+		_proposte.push_front(_accettate.pop_back()["proposta"])
 	pacchetto.avventura = avventura
 	_verificatore = null
 	_disegna()
@@ -1645,14 +1677,17 @@ func _controllo() -> void:
 	var testa := HBoxContainer.new()
 	testa.add_theme_constant_override("separation", 6)
 	_dettaglio.add_child(testa)
-	for f in [["tutti", "Tutto (%d)" % v.problemi.size()], ["0", "Errori (%d)" % v.quanti(0)], ["1", "Da guardare (%d)" % v.quanti(1)], ["2", "Note (%d)" % v.quanti(2)], ["prove", "Partite di prova"]]:
-		var b: Button = Stile.bottone(f[1], "primario" if _vista_controllo == f[0] else "piatto", Vector2(120, 42))
+	for f in [["tutti", "Tutto (%d)" % v.problemi.size()], ["0", "Errori (%d)" % v.quanti(0)], ["1", "Da guardare (%d)" % v.quanti(1)], ["2", "Note (%d)" % v.quanti(2)], ["prove", "Partite di prova"]] + ([["rilettura", "Rilettura" + ("" if _proposte.is_empty() else " (%d)" % _proposte.size())]] if nella_pagina else []):
+		var b: Button = Stile.bottone(f[1], "primario" if _vista_controllo == f[0] else "piatto", Vector2(100, 42))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var quale: String = f[0]
 		b.pressed.connect(func(): _vista_controllo = quale; _pagina_controllo = 0; _disegna())
 		testa.add_child(b)
 	if _vista_controllo == "prove":
 		_partite_di_prova()
+		return
+	if _vista_controllo == "rilettura":
+		_vista_rilettura()
 		return
 	var visti: Array = v.problemi.filter(func(p): return _vista_controllo == "tutti" or str(p["livello"]) == _vista_controllo)
 	if visti.is_empty():
@@ -1685,6 +1720,222 @@ func _controllo() -> void:
 			b.pressed.connect(func(): _pagina_controllo += passo; _disegna())
 			piede.add_child(b)
 		piede.add_child(Stile.etichetta("%d di %d" % [_pagina_controllo + 1, pagine], 13, Stile.TENUE, 60))
+
+
+# --- Rilettura con l'IA --------------------------------------------------------
+
+const PROPOSTE_PER_PAGINA := 3
+
+func _vista_rilettura() -> void:
+	if not _rilettura.is_empty():
+		_dettaglio.add_child(Stile.titolo("L'IA rilegge il PDF", 22, Stile.ACCENTO, 300))
+		_dettaglio.add_child(Stile.a_capo(Stile.etichetta(_rilettura + ". Intanto puoi continuare a correggere: le proposte compaiono qui.", 15, Stile.TENUE, 300)))
+		return
+	if _proposte.is_empty():
+		_dettaglio.add_child(Stile.titolo("Seconda lettura", 22, Stile.ACCENTO, 300))
+		_dettaglio.add_child(Stile.a_capo(Stile.etichetta(_dopo_rilettura if not _dopo_rilettura.is_empty() else "L'IA rilegge il PDF e lo confronta col modulo com'è adesso: indizi legati alla persona sbagliata, pezzi saltati, date e nomi che non tornano, segreti finiti nei testi dei giocatori. Ogni differenza diventa una proposta che accetti o rifiuti: da sola non cambia niente.", 15, Stile.TENUE, 300)))
+	else:
+		var pagine: int = ceili(float(_proposte.size()) / PROPOSTE_PER_PAGINA)
+		_pagina_controllo = clampi(_pagina_controllo, 0, pagine - 1)
+		if not _dopo_rilettura.is_empty():
+			_dettaglio.add_child(Stile.a_capo(Stile.etichetta(_dopo_rilettura, 13, Stile.TENUE, 300)))
+		for p in _proposte.slice(_pagina_controllo * PROPOSTE_PER_PAGINA, (_pagina_controllo + 1) * PROPOSTE_PER_PAGINA):
+			_riga_proposta(p)
+		var riempi := Control.new()
+		riempi.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		riempi.size_flags_stretch_ratio = 0.001
+		_dettaglio.add_child(riempi)
+	var piede := HBoxContainer.new()
+	piede.add_theme_constant_override("separation", 8)
+	_dettaglio.add_child(piede)
+	var via: Button = Stile.bottone("Rileggi col PDF", "primario" if _proposte.is_empty() else "piatto", Vector2(160, 42))
+	via.pressed.connect(func(): rileggi.emit(JSON.stringify(avventura, "", false)))
+	piede.add_child(via)
+	if _proposte.size() > PROPOSTE_PER_PAGINA:
+		var vuoto := Control.new()
+		vuoto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		piede.add_child(vuoto)
+		var quante: int = ceili(float(_proposte.size()) / PROPOSTE_PER_PAGINA)
+		for d in [[-1, "Indietro"], [1, "Avanti"]]:
+			var b: Button = Stile.bottone(d[1], "normale", Vector2(100, 42))
+			var passo: int = d[0]
+			b.disabled = _pagina_controllo + passo < 0 or _pagina_controllo + passo >= quante
+			b.pressed.connect(func(): _pagina_controllo += passo; _disegna())
+			piede.add_child(b)
+		piede.add_child(Stile.etichetta("%d di %d" % [_pagina_controllo + 1, quante], 13, Stile.TENUE, 60))
+
+
+func _titolo_proposta(p: Dictionary) -> String:
+	var v: Verificatore = _controllato()
+	match p["tipo"]:
+		"collega":
+			return "Manca il passaggio da %s a %s" % [v.nome("luogo", p["da"]), v.nome("luogo", p["a"])]
+		"aggiungi":
+			return "Manca %s «%s»%s" % [{"indizio": "l'indizio", "luogo": "il luogo", "png": "il personaggio"}[p["cosa"]], p["dati"]["nome"], (" vicino a %s" if p["cosa"] == "luogo" else " in %s") % v.nome("luogo", p["dati"]["luogo"])]
+		"togli":
+			return "%s nel PDF non c'è" % Verificatore.maiuscola(v.nome(p["cosa"], p["id"]))
+	if p["campo"] == "luogo":
+		return "%s sta nel luogo sbagliato" % Verificatore.maiuscola(v.nome("azione", p["id"]))
+	return "%s: %s" % [Verificatore.maiuscola(v.nome(p["cosa"], p["id"])), {"pf_max": "punti ferita", "rd": "protezione"}.get(p["campo"], str(p["campo"]).get_slice(".", 1) if str(p["campo"]).contains(".") else p["campo"])]
+
+
+func _riga_proposta(p: Dictionary) -> void:
+	var pannello := PanelContainer.new()
+	var fondo: StyleBoxFlat = Stile.riquadro(Stile.PANNELLO, Stile.OTTONE, 4, 0)
+	fondo.border_width_left = 5
+	fondo.set_content_margin_all(10)
+	fondo.content_margin_left = 14
+	pannello.add_theme_stylebox_override("panel", fondo)
+	pannello.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_dettaglio.add_child(pannello)
+	var colonna := VBoxContainer.new()
+	colonna.add_theme_constant_override("separation", 5)
+	pannello.add_child(colonna)
+	var testa := HBoxContainer.new()
+	testa.add_theme_constant_override("separation", 6)
+	colonna.add_child(testa)
+	var titolo: Label = Stile.a_capo(Stile.etichetta(_titolo_proposta(p), 15, Stile.TESTO, 200))
+	titolo.max_lines_visible = 2
+	titolo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	testa.add_child(titolo)
+	for t in [["Accetta", "primario", 84, func(): _accetta(p)], ["Rifiuta", "normale", 76, func(): _rifiuta(p)], ["Pagina %d" % int(p["pagina"]), "piatto", 84, func(): pagina_pdf.emit(int(p["pagina"]))]]:
+		var b: Button = Stile.bottone(t[0], t[1], Vector2(t[2], 38))
+		b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		b.pressed.connect(t[3])
+		testa.add_child(b)
+	var perche: Label = Stile.a_capo(Stile.etichetta(p["perche"], 13, Stile.OTTONE, 200))
+	perche.max_lines_visible = 2
+	perche.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	perche.tooltip_text = p["perche"]
+	perche.mouse_filter = Control.MOUSE_FILTER_PASS
+	colonna.add_child(perche)
+	if p["tipo"] in ["collega", "togli"]:
+		return
+	var testi := HBoxContainer.new()
+	testi.add_theme_constant_override("separation", 14)
+	testi.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	colonna.add_child(testi)
+	var luogo: Callable = func(x): return str(avventura.get("luoghi", {}).get(x, {}).get("nome", x)) if p.get("campo", "") == "luogo" else str(x)
+	var coppie: Array = [["Adesso", luogo.call(p["ora"])], ["Diventa", luogo.call(p["proposta"])]] if p["tipo"] == "cambia" else [["Aggiunge", p["dati"]["testo"]]]
+	for c in coppie:
+		var meta := VBoxContainer.new()
+		meta.add_theme_constant_override("separation", 2)
+		meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		testi.add_child(meta)
+		meta.add_child(Stile.etichetta(c[0], 12, Stile.TENUE, 60))
+		var l: Label = Stile.a_capo(Stile.etichetta(c[1], 13, Stile.TENUE if c[0] == "Adesso" else Stile.TESTO, 150))
+		l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		l.custom_minimum_size.y = 40
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.tooltip_text = c[1]
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		meta.add_child(l)
+
+
+func _rifiuta(p: Dictionary) -> void:
+	_rifiutate[_firma(p)] = true
+	_proposte.erase(p)
+	_disegna()
+
+
+static func _firma(p: Dictionary) -> String:
+	return JSON.stringify([p["tipo"], p.get("cosa"), p.get("id"), p.get("campo"), p.get("da"), p.get("a"), p.get("proposta"), p.get("dati", {}).get("nome")])
+
+
+## Applica una proposta al modulo. Restituisce "" o perche' non si puo' piu'.
+func applica_proposta(p: Dictionary) -> String:
+	var v := Verificatore.new(avventura, amb)
+	var luoghi: Dictionary = avventura.get("luoghi", {})
+	match p["tipo"]:
+		"collega":
+			if not luoghi.has(p["da"]) or not luoghi.has(p["a"]):
+				return "uno dei due luoghi non c'è più"
+			v._uscita(p["da"], p["a"])
+			v._uscita(p["a"], p["da"])
+		"togli":
+			var tabella: Dictionary = avventura.get(Verificatore.TABELLE[p["cosa"]], {})
+			tabella.erase(p["id"])
+			Verificatore.togli(avventura, p["cosa"], p["id"])
+		"cambia":
+			var voce: Dictionary = {}
+			var dove: Variant = avventura.get("azioni" if p["cosa"] == "azione" else Verificatore.TABELLE[p["cosa"]], {})
+			if typeof(dove) == TYPE_DICTIONARY:
+				voce = dove.get(p["id"], {})
+			else:
+				for x in dove:
+					if str(x.get("id", "")) == p["id"]:
+						voce = x
+			if voce.is_empty():
+				return "non c'è più"
+			if str(p["campo"]).begins_with("caratteristiche."):
+				voce["caratteristiche"][str(p["campo"]).get_slice(".", 1)] = p["proposta"]
+			else:
+				voce[p["campo"]] = p["proposta"]
+		"aggiungi":
+			var d: Dictionary = p["dati"]
+			if not luoghi.has(d["luogo"]):
+				return "il luogo non c'è più"
+			var tabella: String = Verificatore.TABELLE[p["cosa"]]
+			var voci: Dictionary = avventura.get(tabella, {})
+			avventura[tabella] = voci
+			var id: String = v._libero(tabella, _id_da_nome(d["nome"]))
+			match p["cosa"]:
+				"indizio":
+					voci[id] = {"titolo": d["nome"], "testo": d["testo"]}
+					var nuova: Array = v._azione_nuova(d["luogo"], d["come"], [{"indizio": id}])
+					if d.has("abilita"):
+						var a: Dictionary = v._azione(nuova[1])
+						a["prova"] = {"abilita": [d["abilita"]], "difficolta": "normale"}
+						a["esiti"] = {"successo": a["esiti"]["sempre"]}
+				"luogo":
+					voci[id] = {"nome": d["nome"], "zona": str(luoghi[d["luogo"]].get("zona", "")), "descrizione": d["testo"], "breve": "", "uscite": []}
+					for coppia in [[id, d["luogo"]], [d["luogo"], id]]:
+						v._uscita(coppia[0], coppia[1])
+						voci[coppia[0]]["uscite"][-1]["minuti"] = int(d.get("minuti", 5))
+				"png":
+					voci[id] = {"nome": d["nome"], "ruolo": d.get("ruolo", ""), "descrizione": d["testo"]}
+					v._azione_nuova(d["luogo"], "Parla con %s" % d["nome"], [{"incontra": id}])
+	return ""
+
+
+static func _id_da_nome(n: String) -> String:
+	var id: String = "_".join(Verificatore.parole(n))
+	return "voce" if id.is_empty() else id.left(32)
+
+
+func _accetta(p: Dictionary) -> void:
+	_registra()
+	var prima: String = _adesso
+	var no: String = applica_proposta(p)
+	_proposte.erase(p)
+	if no.is_empty():
+		_accettate.append({"proposta": p, "prima": prima})
+		_segna_modificato()
+	_disegna()
+	_stato.text = "Fatto. Annulla la rimette in lista." if no.is_empty() else "Non si può più applicare: %s." % no
+
+
+## Dalla pagina: {"passo": "..."} mentre legge, {"fermo": "..."} se non parte,
+## o {"proposte", "saltate", "errore"} alla fine.
+func ricevi_rilettura(d: Dictionary) -> void:
+	if d.has("passo"):
+		_rilettura = d["passo"]
+	elif d.has("fermo"):
+		_rilettura = ""
+		_dopo_rilettura = d["fermo"]
+	else:
+		_rilettura = ""
+		_proposte = interi(d.get("proposte", [])).filter(func(p): return not _rifiutate.has(_firma(p)))
+		_dopo_rilettura = "Nessuna differenza: quello che c'è nel modulo corrisponde al PDF." if _proposte.is_empty() else "Controlla la pagina prima di accettare: anche l'IA può sbagliarsi."
+		if not d.get("saltate", []).is_empty():
+			_dopo_rilettura = "Non sono state confrontate le pagine %s%s. Premi di nuovo Rileggi: riparte da lì." % [", ".join(d["saltate"]), " (l'IA è occupata o la quota è finita)" if not str(d.get("errore", "")).is_empty() else ""]
+		_sezione = "controllo"
+		_vista_controllo = "rilettura"
+		_pagina_controllo = 0
+	if _sezione == "controllo" and _vista_controllo == "rilettura":
+		_disegna()
 
 
 func _riga_problema(v: Verificatore, p: Dictionary) -> void:

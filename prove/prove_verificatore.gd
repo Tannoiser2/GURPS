@@ -112,6 +112,21 @@ func esegui() -> void:
 	Verificatore.togli(a, "luogo", "cripta")
 	_p.uguale(a["luoghi"]["atrio"]["uscite"].size(), 1, "tolto un luogo, sparisce l'uscita che ci portava")
 	_p.uguale(EditorAvventura.interi({"a": 5.0, "b": [1.5, 2.0]}), {"a": 5, "b": [1.5, 2]}, "numeri interi senza decimali")
+	# Le proposte della rilettura: si applicano, si annullano, restano giocabili.
+	a = pulito.duplicate(true)
+	var pacco := Pacchetto.new()
+	pacco.avventura = a
+	pacco.manifesto = {"id": "prova", "titolo": "Prova", "sistema": "x"}
+	var ed := EditorAvventura.new(pacco, null, _amb)
+	for prop in [{"tipo": "aggiungi", "cosa": "indizio", "dati": {"nome": "Macchia di sangue", "testo": "Una macchia scura sul pavimento.", "luogo": "studio", "come": "Alza il tappeto", "abilita": abilita}},
+			{"tipo": "aggiungi", "cosa": "luogo", "dati": {"nome": "La soffitta", "testo": "Travi basse, casse e un baule aperto.", "luogo": "studio", "minuti": 3}},
+			{"tipo": "aggiungi", "cosa": "png", "dati": {"nome": "Il custode", "testo": "Un vecchio con un mazzo di chiavi.", "luogo": "atrio"}},
+			{"tipo": "collega", "da": "studio", "a": "cripta"}, {"tipo": "cambia", "cosa": "azione", "id": "cerca", "campo": "luogo", "ora": "studio", "proposta": "atrio"}]:
+		_p.uguale(ed.applica_proposta(prop), "", "proposta applicata: %s" % prop["tipo"])
+	_p.uguale(_guarda(a).problemi.filter(func(x): return x["livello"] < 2).size(), 0, "dopo le proposte il modulo è ancora a posto")
+	_p.uguale([a["azioni"][0]["luogo"], a["luoghi"]["soffitta"]["uscite"], a["png"].has("custode")], ["atrio", [{"verso": "studio", "minuti": 3}], true], "le proposte finiscono al loro posto")
+	_p.uguale(ed.applica_proposta({"tipo": "cambia", "cosa": "indizio", "id": "boh", "campo": "testo", "proposta": "x"}), "non c'è più", "una proposta su una voce tolta non rompe niente")
+	ed.free()
 	# La bacchetta: due stanze con una porta aperta fra loro.
 	var im := Image.create(400, 300, false, Image.FORMAT_RGB8)
 	im.fill(Color("eeeeee"))

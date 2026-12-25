@@ -169,6 +169,14 @@ func _ready() -> void:
 			sviluppo_di_prova = argomento.trim_prefix("--sviluppo=")
 	if OS.get_cmdline_user_args().has("--editor"):
 		# Niente rete, ne' stanze, ne' voce: solo l'editor.
+		rete = Rete.new({"api_key": "", "database_url": ""})
+		add_child(rete)
+		ia = CustodeIA.new()
+		add_child(ia)
+		_voce_ia = VoceIA.new()
+		add_child(_voce_ia)
+		_lettore = AudioStreamPlayer.new()
+		add_child(_lettore)
 		_editor_nella_pagina()
 		return
 	if rete_di_prova.is_empty() and OS.has_feature("web"):
@@ -249,7 +257,7 @@ func _leggi_json(percorso: String) -> Dictionary:
 
 func _pulisci() -> void:
 	for figlio in get_children():
-		if (figlio is ColorRect and figlio.get_index() == 0) or figlio is Rete or figlio == ia or figlio == _tastiera or figlio == _sorveglianza or figlio == _voce_ia or figlio == _lettore:
+		if (figlio is ColorRect and figlio.get_index() == 0) or figlio is Rete or figlio == ia or figlio == _tastiera or figlio == _sorveglianza or figlio == _voce_ia or figlio == _lettore or (_editor_da_parte != null and figlio == _editor_da_parte):
 			continue
 		remove_child(figlio)
 		figlio.queue_free()
@@ -261,6 +269,9 @@ const LARGO_MENU := 400.0
 
 
 func _mostra_menu() -> void:
+	if _editor_da_parte != null:
+		_fine_prova()
+		return
 	_zittisci()
 	_ultimo_letto = ""
 	# Il telefono non ha menu iniziale: si torna all'ingresso della stanza.
@@ -358,7 +369,7 @@ func _nuova_partita(percorso: String, seme: int, dati: Dictionary = {}) -> void:
 	_avvia(dati if not dati.is_empty() else _leggi_json(percorso), seme)
 
 
-func _avvia(dati: Dictionary, seme: int) -> void:
+func _avvia(dati: Dictionary, seme: int, gia: Dictionary = {}) -> void:
 	_immagini = {}
 	var dadi := Dadi.new(seme)
 	var gruppo: Array = []
@@ -372,7 +383,7 @@ func _avvia(dati: Dictionary, seme: int) -> void:
 		for nome in ["Ada", "Bruno"]:
 			gruppo.append(Investigatore.crea({"nome": nome, "caratteristiche": {"FOR": 60, "COS": 55, "TAG": 60, "DES": 60, "FAS": 50, "INT": 65, "POT": 60, "IST": 70}, "fortuna": 50, "oggetti": ["Torcia", "Randello"],
 				"abilita": {"Individuare": 55, "Combattere (Rissa)": 50, "Schivare": 40, "Primo Soccorso": 45, "Ascoltare": 40, "Seguire Tracce": 30}}, amb))
-	partita = Partita.nuova(dati, amb, gruppo, dadi)
+	partita = Partita.nuova(dati, amb, gruppo, dadi, gia)
 	partita.indagine_libera = bool(dati.get("indagine_libera", false))
 	partita.tiri_a_voce = bool(dati.get("tiri_a_voce", false))
 	_veterani_a = -1
@@ -386,6 +397,49 @@ func _avvia(dati: Dictionary, seme: int) -> void:
 ## Un modulo zip giocato in solitaria, senza stanza: mappe e documenti
 ## vengono direttamente dal pacchetto.
 var _pacchetto_locale: Pacchetto
+
+
+# --- Prova dall'editor -----------------------------------------------------
+
+## L'editor resta da parte mentre si prova il modulo; la prova non salva
+## niente e non tocca la partita in solitaria di chi gioca.
+var _editor_da_parte: EditorAvventura
+var _scala_editor: Vector2i
+
+
+func _collega_prova(editor: EditorAvventura) -> void:
+	editor.prova.connect(func(partenza: Dictionary):
+		_editor_da_parte = editor
+		_scala_editor = get_window().content_scale_size
+		get_window().content_scale_size = Vector2i(1180, 820)
+		editor.visible = false
+		stanza = ""
+		percorso_avventura = ""
+		_pacchetto_locale = editor.pacchetto
+		var dati: Dictionary = editor.avventura.duplicate(true)
+		dati["inizio"]["luogo"] = partenza["luogo"]
+		if partenza["luogo"] != editor.avventura.get("inizio", {}).get("luogo", ""):
+			dati["inizio"]["testo"] = str(dati["luoghi"][partenza["luogo"]].get("descrizione", ""))
+			dati["inizio"].erase("scena")
+		dati["investigatori"] = dati.get("investigatori", []).slice(0, partenza["quanti"])
+		_avvia(dati, randi(), partenza))
+
+
+func _fine_prova() -> void:
+	var editor: EditorAvventura = _editor_da_parte
+	var qui: String = str(partita.posizioni.get(_inv().nome, "")) if partita != null else ""
+	_editor_da_parte = null
+	partita = null
+	scontro = null
+	inseguimento = null
+	_pacchetto_locale = null
+	remove_child(editor)
+	_pulisci()
+	add_child(editor)
+	get_window().content_scale_size = _scala_editor
+	editor.visible = true
+	if editor.avventura.get("luoghi", {}).has(qui):
+		editor._apri("luoghi", qui)
 
 
 func gioca_pacchetto(pacchetto: Pacchetto) -> void:
@@ -449,7 +503,7 @@ func _mostra_riassunto() -> void:
 
 
 func _salva() -> void:
-	if partita == null or _senza_salvare:
+	if partita == null or _senza_salvare or _editor_da_parte != null:
 		return
 	_salva_veterani()
 	if not stanza.is_empty():
@@ -499,7 +553,7 @@ func _sincronizza(aggiorna_vista: bool) -> void:
 
 ## Alla fine dell'avventura gli investigatori creati tornano nello schedario.
 func _salva_veterani() -> void:
-	if partita == null or partita.finale.is_empty() or _veterani_a == partita.diario.size():
+	if _editor_da_parte != null or partita == null or partita.finale.is_empty() or _veterani_a == partita.diario.size():
 		return
 	_veterani_a = partita.diario.size()
 	# I pregenerati di una campagna li salva solo chi gioca da solo o chi fa
@@ -789,11 +843,14 @@ func _mostra_editor(p: Pacchetto) -> void:
 	_pulisci()
 	var editor := EditorAvventura.new(p, rete, amb)
 	editor.chiudi.connect(_mostra_biblioteca)
+	_collega_prova(editor)
 	add_child(editor)
 
 
 ## L'editor da solo, dentro la pagina del traduttore: lo zip arriva dalla
 ## pagina (window.moduloDaAprire) e ci torna quando si salva.
+var _dalla_pagina: JavaScriptObject   # va tenuta viva finche' serve
+
 func _editor_nella_pagina() -> void:
 	_pulisci()
 	var finestra: JavaScriptObject = JavaScriptBridge.get_interface("window")
@@ -804,11 +861,16 @@ func _editor_nella_pagina() -> void:
 	amb = Ambientazione.carica("res://ambientazioni/%s.json" % p.sistema())
 	var editor := EditorAvventura.new(p, rete, amb)
 	editor.nella_pagina = true
+	_collega_prova(editor)
 	# Accanto puo' esserci il PDF: l'editor si accontenta di meno spazio.
 	get_tree().root.content_scale_size = Vector2i(960, 800)
 	editor.mostrato.connect(func(sezione, nome): finestra.editorDice("mostrato", JSON.stringify([sezione, nome])))
 	editor.salvato.connect(func(zip): finestra.editorDice("salvato", Marshalls.raw_to_base64(zip)))
 	editor.chiudi.connect(func(): finestra.editorDice("chiudi", ""))
+	editor.rileggi.connect(func(a): finestra.editorDice("rileggi", a))
+	editor.pagina_pdf.connect(func(n): finestra.editorDice("pagina", str(n)))
+	_dalla_pagina = JavaScriptBridge.create_callback(func(argomenti): editor.ricevi_rilettura(JSON.parse_string(str(argomenti[0]))))
+	finestra.riceviRilettura = _dalla_pagina
 	add_child(editor)
 	editor._apri("controllo", "")
 	finestra.editorDice("pronto", "")
@@ -1140,6 +1202,11 @@ func _mostra_gioco() -> void:
 	riga.add_child(spazio)
 	var menu: Button = Stile.bottone("Menu", "piatto", Vector2(96, 40))
 	menu.pressed.connect(_apri_menu)
+	if _editor_da_parte != null:
+		menu.text = "Torna all'editor"
+		menu.custom_minimum_size.x = 170
+		menu.pressed.disconnect(_apri_menu)
+		menu.pressed.connect(_fine_prova)
 	riga.add_child(menu)
 	# Corpo a tre colonne.
 	var corpo := HBoxContainer.new()
@@ -3034,6 +3101,9 @@ func _combatti(scelta: Dictionary) -> void:
 
 
 func _fine_partita() -> void:
+	if _editor_da_parte != null:
+		_fine_prova()
+		return
 	_salva_veterani()
 	if stanza.is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SALVATAGGIO))

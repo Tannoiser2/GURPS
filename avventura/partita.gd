@@ -73,16 +73,27 @@ var scoperte: Dictionary = {}
 var suggerite: Dictionary = {}
 
 
-static func nuova(dati_avventura: Dictionary, amb: Ambientazione, investigatori: Array, dadi_partita: Dadi = null) -> Partita:
+## "gia" fa cominciare una prova a meta' storia: {giorno, ora, indizi, fatti,
+## oggetti}, cose che il gruppo ha gia'.
+static func nuova(dati_avventura: Dictionary, amb: Ambientazione, investigatori: Array, dadi_partita: Dadi = null, gia: Dictionary = {}) -> Partita:
 	var p := Partita.new()
 	p.avventura = dati_avventura
 	p.ambientazione = amb
 	p.dadi = dadi_partita if dadi_partita != null else Dadi.new()
 	p.gruppo = investigatori
 	var inizio: Dictionary = dati_avventura.get("inizio", {})
+	if gia.has("giorno"):
+		p.minuti = maxi(0, _momento([gia["giorno"], gia["ora"]]) - p._assoluti())
+	for id in gia.get("indizi", []):
+		p.indizi[id] = {"chi": investigatori[0].nome if not investigatori.is_empty() else "", "minuti": p.minuti}
+	for id in gia.get("fatti", []):
+		p.fatti[id] = true
+	for o in gia.get("oggetti", []):
+		if not investigatori.is_empty() and not investigatori[0].oggetti.has(o):
+			investigatori[0].oggetti.append(o)
 	for inv in investigatori:
 		p.posizioni[inv.nome] = inizio.get("luogo", "")
-		p.tempo_personale[inv.nome] = 0
+		p.tempo_personale[inv.nome] = p.minuti
 		# Svegli dalle 7 del mattino (o da quando comincia, se prima).
 		p.sveglia[inv.nome] = -maxi(p._assoluti() % 1440 - 7 * 60, 0)
 	p.visitati[inizio.get("luogo", "")] = true
