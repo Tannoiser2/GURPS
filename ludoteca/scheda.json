@@ -1,0 +1,13 @@
+{
+  "titolo": "GURPS",
+  "sottotitolo": "avventure con il Master digitale",
+  "descrizione": "Gioco di ruolo con le regole GURPS 4a edizione Lite: il programma fa da Master, con personaggi a punti, combattimento con difese attive, magia, mappe coperte dalla nebbia e stanze online. Le avventure si caricano dalla Biblioteca.",
+  "online": true,
+  "smartphone": true,
+  "sezione": "conversione",
+  "ordine": 177.6,
+  "generi": [
+    "Avventura",
+    "Cooperativi"
+  ]
+}
