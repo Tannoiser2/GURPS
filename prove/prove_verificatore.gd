@@ -133,6 +133,26 @@ func esegui() -> void:
 	_p.uguale([ed.applica_proposta(pezzo), ed.applica_proposta(pezzo), a["azioni"].size() - azioni_prima, a["luoghi"]["torre"]["uscite"], a["azioni"][-1]["id"]], ["", "", 1, [{"verso": "atrio", "minuti": 2}], "cerca_2"], "un luogo nuovo si innesta una volta sola")
 	_p.uguale(_guarda(a).problemi.filter(func(x): return x["livello"] < 1).map(func(x): return x["testo"]), [], "il modulo con l'innesto sta in piedi")
 	ed.free()
+	# I gruppi che ragionano: arrivano in fondo da soli, e se una strada manca lo dicono.
+	a = pulito.duplicate(true)
+	a["azioni"][0]["prova"]["bonus"] = 9
+	var gioco := Collaudo.new(a, _amb)
+	gioco.ragionano = true
+	for n in range(12):
+		gioco.gioca(n + 1)
+	var g: Dictionary = gioco.giudizio()
+	_p.uguale([gioco._chiusure.keys().all(func(x): return x.begins_with("finale: ")), g["fermi"].filter(func(x): return x["livello"] == 0)], [true, []], "un modulo pulito si finisce ragionando")
+	a = pulito.duplicate(true)
+	a["luoghi"]["atrio"]["uscite"] = a["luoghi"]["atrio"]["uscite"].filter(func(u): return u["verso"] != "cripta")
+	for x in a["azioni"]:
+		if x["luogo"] == "atrio":
+			x["condizione"] = {"ora_tra": ["03:00", "03:10"]}
+	gioco = Collaudo.new(a, _amb)
+	gioco.ragionano = true
+	for n in range(6):
+		gioco.gioca(n + 1)
+	g = gioco.giudizio()
+	_p.uguale([g["fermi"].size() > 0 and g["fermi"][0]["livello"] == 0, g["fine"][0]["livello"]], [true, 0], "senza la strada per la cripta i gruppi si bloccano e si vede")
 	# La bacchetta: due stanze con una porta aperta fra loro.
 	var im := Image.create(400, 300, false, Image.FORMAT_RGB8)
 	im.fill(Color("eeeeee"))

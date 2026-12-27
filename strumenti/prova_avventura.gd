@@ -24,6 +24,7 @@ func _init() -> void:
 	for riga in problemi:
 		print("PROBLEMA  " + riga)
 	var collaudo := Collaudo.new(avventura, amb)
+	collaudo.ragionano = argomenti.size() <= 3 or argomenti[3] != "caso"
 	for i in range(int(argomenti[1]) if argomenti.size() > 1 else 300):
 		collaudo.gioca(i + 1)
 	var esito: Dictionary = collaudo.riassunto()

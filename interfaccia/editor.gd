@@ -2441,62 +2441,138 @@ func _ripara(v: Verificatore, rimedio: Dictionary, scelta: String) -> void:
 	_stato.text = "Corretto. Se non va bene, premi Annulla."
 
 
+var _ragionano: bool = true
+var _vista_prove: String = "fermi"
+var _prove_in_corso: Dictionary = {}     # {"quante", "fatte", "ferma"}
+var _scritta_prove: Label
+var _giudizio: Dictionary = {}
+
+const GIUDIZI_PER_PAGINA := 5
+
 func _partite_di_prova() -> void:
-	_dettaglio.add_child(Stile.a_capo(Stile.etichetta("Il gioco fa molte partite con scelte a caso: dice come finiscono, che cosa non si raggiunge mai o quasi mai, dove le partite si fermano. Il rapporto completo si scarica in JSON, da dare a Claude per correggere l'avventura.", 14, Stile.TENUE, 300)))
-	var esito: Label = Stile.a_capo(Stile.etichetta("", 14, Stile.TESTO, 300))
-	esito.max_lines_visible = 12
-	esito.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var tasti := HBoxContainer.new()
-	tasti.add_theme_constant_override("separation", 8)
-	_dettaglio.add_child(tasti)
-	var scarica: Button = Stile.bottone("Scarica il rapporto (JSON)", "normale", Vector2(240, 44))
-	var copia: Button = Stile.bottone("Copia il rapporto", "piatto", Vector2(170, 44))
-	scarica.disabled = _collaudo == null
-	copia.disabled = _collaudo == null
-	var avvii: Array = []
-	for n in [100, 500, 1000]:
-		var avvia: Button = Stile.bottone("%d partite" % n, "primario" if n == 500 else "normale", Vector2(130, 44))
-		avvii.append(avvia)
-		var quante: int = n
-		avvia.pressed.connect(func():
-			for x in avvii:
-				x.disabled = true
-			scarica.disabled = true
-			copia.disabled = true
-			var c := Collaudo.new(avventura, amb)
-			var inizio: int = Time.get_ticks_msec()
-			for i in range(quante):
-				c.gioca(i + 1)
-				# Una pausa ogni tanto, perche' la finestra resti viva.
-				if Time.get_ticks_msec() - inizio > 120:
-					esito.text = "Partita %d di %d" % [i + 1, quante]
-					await get_tree().process_frame
-					inizio = Time.get_ticks_msec()
-					if not is_inside_tree():
-						return
-			_collaudo = c
-			esito.text = _testo_collaudo(c)
-			for x in avvii:
-				x.disabled = false
-			scarica.disabled = false
-			copia.disabled = false)
-		tasti.add_child(avvia)
-	var tasti_rapporto := HBoxContainer.new()
-	tasti_rapporto.add_theme_constant_override("separation", 8)
-	_dettaglio.add_child(tasti_rapporto)
+	var testa := HBoxContainer.new()
+	testa.add_theme_constant_override("separation", 6)
+	_dettaglio.add_child(testa)
+	var corre: bool = not _prove_in_corso.is_empty()
+	for t in [[true, "Gruppi che ragionano", 176], [false, "Scelte a caso", 124]]:
+		var b: Button = Stile.bottone(t[1], "primario" if _ragionano == t[0] else "piatto", Vector2(t[2], 42))
+		b.disabled = corre
+		var si: bool = t[0]
+		b.pressed.connect(func(): _ragionano = si; _pagina_controllo = 0; _disegna())
+		testa.add_child(b)
+	var spazio := Control.new()
+	spazio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testa.add_child(spazio)
+	if corre:
+		var ferma: Button = Stile.bottone("Basta così", "normale", Vector2(110, 42))
+		ferma.pressed.connect(func(): _prove_in_corso["ferma"] = true)
+		testa.add_child(ferma)
+	else:
+		for n in ([30, 100, 300] if _ragionano else [100, 500, 1000]):
+			var avvia: Button = Stile.bottone("%d partite" % n if n == 30 or not _ragionano else str(n), "primario" if n == 100 and _ragionano or n == 500 else "normale", Vector2(100 if n == 30 or not _ragionano else 64, 42))
+			var quante: int = n
+			avvia.pressed.connect(func(): _gioca_prove(quante))
+			testa.add_child(avvia)
+	var pronto: bool = _collaudo != null and _collaudo.ragionano == _ragionano and not corre
+	_scritta_prove = Stile.a_capo(Stile.etichetta("", 14, Stile.TENUE, 300))
+	_dettaglio.add_child(_scritta_prove)
+	if corre:
+		_scritta_prove.text = "Partita %d di %d" % [_prove_in_corso["fatte"], _prove_in_corso["quante"]]
+	elif not pronto:
+		_scritta_prove.text = "Il gioco fa giocare dei gruppi che ragionano: vedono solo quello che vedrebbe chi gioca, provano le cose nuove, seguono gli indizi che nominano un posto, si curano e dormono. Dopo 40 mosse senza sapere che fare si arrendono. Così si vede dove un gruppo vero si blocca, e che cosa gli sfugge." if _ragionano else "Il gioco fa molte partite con scelte a caso: serve a scoprire che cosa non si raggiunge mai e gli errori che capitano di rado."
+	if pronto and _ragionano:
+		_mostra_giudizio()
+	elif pronto:
+		_scritta_prove.text = _testo_collaudo(_collaudo)
+		_scritta_prove.add_theme_color_override("font_color", Stile.TESTO)
+		_scritta_prove.max_lines_visible = 14
+		_scritta_prove.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var riempi := Control.new()
+	riempi.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	riempi.size_flags_stretch_ratio = 0.001
+	_dettaglio.add_child(riempi)
+	if not pronto:
+		return
+	var piede := HBoxContainer.new()
+	piede.add_theme_constant_override("separation", 8)
+	_dettaglio.add_child(piede)
+	var scarica: Button = Stile.bottone("Scarica il rapporto", "normale", Vector2(160, 42))
 	scarica.pressed.connect(func():
 		var nome: String = "collaudo_%s.json" % pacchetto.id()
 		_stato.text = "Rapporto scaricato: %s" % SceltaFile.scarica(JSON.stringify(_collaudo.rapporto(), "\t").to_utf8_buffer(), nome, "application/json"))
-	tasti_rapporto.add_child(scarica)
+	piede.add_child(scarica)
+	var copia: Button = Stile.bottone("Copia il rapporto", "piatto", Vector2(150, 42))
 	copia.pressed.connect(func():
 		DisplayServer.clipboard_set(JSON.stringify(_collaudo.rapporto(), "\t"))
 		_stato.text = "Rapporto copiato: incollalo nella chat con Claude.")
-	tasti_rapporto.add_child(copia)
-	if _collaudo != null:
-		esito.text = _testo_collaudo(_collaudo)
-	esito.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	esito.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_dettaglio.add_child(esito)
+	piede.add_child(copia)
+	var righe: Array = _giudizio.get(_vista_prove, []) if _ragionano else []
+	if righe.size() > GIUDIZI_PER_PAGINA:
+		var vuoto := Control.new()
+		vuoto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		piede.add_child(vuoto)
+		var pagine: int = ceili(float(righe.size()) / GIUDIZI_PER_PAGINA)
+		for d in [[-1, "Indietro"], [1, "Avanti"]]:
+			var b: Button = Stile.bottone(d[1], "normale", Vector2(90, 42))
+			var passo: int = d[0]
+			b.disabled = _pagina_controllo + passo < 0 or _pagina_controllo + passo >= pagine
+			b.pressed.connect(func(): _pagina_controllo += passo; _disegna())
+			piede.add_child(b)
+		piede.add_child(Stile.etichetta("%d di %d" % [_pagina_controllo + 1, pagine], 13, Stile.TENUE, 60))
+
+
+func _mostra_giudizio() -> void:
+	var finite: int = 0
+	for e in _collaudo._chiusure:
+		if e.begins_with("finale: "):
+			finite += _collaudo._chiusure[e]
+	_scritta_prove.text = "%d gruppi: %d arrivano a un finale, in media dopo %s di storia." % [_collaudo.partite, finite, Collaudo.quanto_dura(_collaudo._minuti_totali / maxi(_collaudo.partite, 1))]
+	var viste := HBoxContainer.new()
+	viste.add_theme_constant_override("separation", 6)
+	_dettaglio.add_child(viste)
+	for t in [["fermi", "Dove si bloccano"], ["sfugge", "Che cosa sfugge"], ["fine", "Come finisce"]]:
+		var b: Button = Stile.bottone("%s (%d)" % [t[1], _giudizio[t[0]].size()], "primario" if _vista_prove == t[0] else "piatto", Vector2(120, 38))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var quale: String = t[0]
+		b.pressed.connect(func(): _vista_prove = quale; _pagina_controllo = 0; _disegna())
+		viste.add_child(b)
+	var righe: Array = _giudizio[_vista_prove]
+	if righe.is_empty():
+		_dettaglio.add_child(Stile.a_capo(Stile.etichetta({"fermi": "Nessun gruppo resta senza sapere che fare: la storia li porta avanti.", "sfugge": "Quasi tutti trovano quasi tutto."}.get(_vista_prove, ""), 15, Stile.TESTO, 300)))
+		return
+	_pagina_controllo = clampi(_pagina_controllo, 0, (righe.size() - 1) / GIUDIZI_PER_PAGINA)
+	for r in righe.slice(_pagina_controllo * GIUDIZI_PER_PAGINA, (_pagina_controllo + 1) * GIUDIZI_PER_PAGINA):
+		_riga_problema(_controllato(), r)
+
+
+## Le partite si giocano a pezzetti, cosi' la finestra resta viva; si puo'
+## smettere prima e tenere quelle fatte.
+func _gioca_prove(quante: int) -> void:
+	var c := Collaudo.new(avventura.duplicate(true), amb)
+	c.ragionano = _ragionano
+	_prove_in_corso = {"quante": quante, "fatte": 0, "ferma": false}
+	_pagina_controllo = 0
+	_disegna()
+	var inizio: int = Time.get_ticks_msec()
+	await get_tree().process_frame
+	for i in range(quante):
+		c.gioca(i + 1)
+		_prove_in_corso["fatte"] = i + 1
+		if Time.get_ticks_msec() - inizio > 120:
+			if is_instance_valid(_scritta_prove):
+				_scritta_prove.text = "Partita %d di %d" % [i + 1, quante]
+			await get_tree().process_frame
+			inizio = Time.get_ticks_msec()
+			if not is_inside_tree():
+				return
+		if _prove_in_corso["ferma"]:
+			break
+	_prove_in_corso = {}
+	_collaudo = c
+	_giudizio = c.giudizio() if c.ragionano else {}
+	_vista_prove = "fermi" if not _giudizio.get("fermi", []).is_empty() else "fine"
+	if _sezione == "controllo" and _vista_controllo == "prove":
+		_disegna()
 
 
 func _testo_collaudo(c: Collaudo) -> String:
