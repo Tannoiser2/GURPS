@@ -1469,20 +1469,20 @@ func _stanze_mappa(mappa: Dictionary) -> void:
 	var testa := HBoxContainer.new()
 	testa.add_theme_constant_override("separation", 8)
 	_dettaglio.add_child(testa)
-	testa.add_child(Stile.a_capo(Stile.etichetta("Tocca dentro una stanza: i muri li trovo io." if _bacchetta else "Tocca una stanza per sceglierla, trascina i punti per spostare i muri, tocca un + per aggiungerne. Trascina sul vuoto per una stanza nuova.", 13, Stile.ACCENTO if _bacchetta else Stile.TENUE, 200)))
+	testa.add_child(Stile.a_capo(Stile.etichetta("Tocca dentro una stanza: i muri li trovo io. Se la stanza c'è già, la scelgo." if _bacchetta else "Tocca una stanza per sceglierla, trascina i punti per spostare i muri, tocca un + per aggiungerne. Trascina sul vuoto per una stanza nuova.", 13, Stile.ACCENTO if _bacchetta else Stile.TENUE, 200)))
 	var magia: Button = Stile.bottone("Trova i muri", "primario" if _bacchetta else "normale", Vector2(110, 40))
 	magia.pressed.connect(func(): _bacchetta = not _bacchetta; _disegna())
 	testa.add_child(magia)
-	var incidi: Button = Stile.bottone("Disegna i muri", "piatto", Vector2(118, 40))
-	incidi.tooltip_text = "Disegna le stanze dentro l'immagine della mappa"
-	incidi.disabled = stanze.is_empty()
+	# I muri si disegnano su una copia: la mappa pulita resta, e si puo' tornare indietro.
+	var pulita: String = mappa_pulita(mappa)
+	var incidi: Button = Stile.bottone("Disegna i muri" if pulita.is_empty() else "Togli i muri", "piatto", Vector2(118, 40))
+	incidi.tooltip_text = "Disegna le stanze dentro l'immagine della mappa" if pulita.is_empty() else "Torna alla mappa senza i muri disegnati; le stanze restano"
+	incidi.disabled = stanze.is_empty() and pulita.is_empty()
 	incidi.pressed.connect(func():
-		var t: Texture2D = pacchetto.immagine(str(mappa.get("file", "")))
-		if t == null:
-			return
-		var nuovo: String = str(mappa["file"]).get_basename().trim_suffix("_muri") + "_muri.png"
-		pacchetto.file[nuovo] = EditorMappa.disegna_muri(t.get_image(), stanze).save_png_to_buffer()
-		mappa["file"] = nuovo
+		if pulita.is_empty():
+			_incidi_muri(mappa, str(mappa.get("file", "")))
+		else:
+			_togli_muri(mappa, pulita)
 		_segna_modificato()
 		_disegna())
 	testa.add_child(incidi)
@@ -1513,10 +1513,16 @@ func _stanze_mappa(mappa: Dictionary) -> void:
 			id_nuovo += "b"
 		stanze.append({"id": id_nuovo, "punti": punti, "luoghi": dentro_qui})
 		_stanza = id_nuovo
+		_ridisegna_muri(mappa)
 		_segna_modificato()
 		_disegna())
 	vista.stanza_scelta.connect(func(id): _stanza = id; _vertice = -1; _disegna())
-	vista.stanze_cambiate.connect(func(): _vertice = vista.vertice; _segna_modificato())
+	vista.stanze_cambiate.connect(func():
+		_vertice = vista.vertice
+		if _ridisegna_muri(mappa):
+			vista.immagine = pacchetto.immagine(str(mappa["file"]))
+			vista.queue_redraw()
+		_segna_modificato())
 	vista.stanza_disegnata.connect(func(area: Array):
 		var dentro: Array = []
 		for l in vista.luoghi:
@@ -1527,9 +1533,12 @@ func _stanze_mappa(mappa: Dictionary) -> void:
 			nuovo_id += "b"
 		stanze.append({"id": nuovo_id, "punti": [[area[0], area[1]], [area[2], area[1]], [area[2], area[3]], [area[0], area[3]]], "luoghi": dentro})
 		_stanza = nuovo_id
+		_ridisegna_muri(mappa)
 		_segna_modificato()
 		_disegna())
 	_dettaglio.add_child(vista)
+	if not _stanza.is_empty():
+		vista.grab_focus.call_deferred()      # per il tasto Canc
 	var st: Dictionary = {}
 	for n in stanze:
 		if n.get("id", "") == _stanza:
@@ -1546,19 +1555,68 @@ func _stanze_mappa(mappa: Dictionary) -> void:
 		if vista.vertice >= 0 and st["punti"].size() > 3:
 			st["punti"].remove_at(vista.vertice)
 			_vertice = -1
+			_ridisegna_muri(mappa)
 			_segna_modificato()
 			_disegna())
 	vista.stanze_cambiate.connect(func(): togli.disabled = vista.vertice < 0 or st.get("punti", []).size() <= 3)
 	togli.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	riga.add_child(togli)
-	var via: Button = Stile.bottone("Elimina", "piatto", Vector2(76, 40))
-	via.pressed.connect(func():
-		stanze.erase(st)
+	var via: Button = Stile.bottone("Elimina stanza", "normale", Vector2(120, 40))
+	var butta := func():
+		var tolte: int = EditorMappa.elimina_stanza(stanze, st)
 		_stanza = ""
+		_vertice = -1
+		_ridisegna_muri(mappa)
 		_segna_modificato()
-		_disegna())
+		_disegna()
+		_stato.text = "Stanza eliminata." if tolte < 2 else "Stanza eliminata, con %d copie che le stavano sotto." % (tolte - 1)
+	via.pressed.connect(butta)
+	vista.elimina_premuto.connect(butta)
 	via.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	riga.add_child(via)
+
+
+## L'immagine com'era prima di disegnarci i muri, "" se non ce ne sono.
+func mappa_pulita(mappa: Dictionary) -> String:
+	var ora: String = str(mappa.get("file", ""))
+	if pacchetto.file.has(str(mappa.get("file_pulito", ""))):
+		return str(mappa["file_pulito"])
+	# Muri disegnati quando l'editor non teneva il conto: l'originale e' ancora nello zip.
+	if ora.get_basename().ends_with("_muri"):
+		for fine in [".png", ".jpg", ".jpeg", ".webp"]:
+			var prima: String = ora.get_basename().trim_suffix("_muri") + fine
+			if pacchetto.file.has(prima):
+				return prima
+	return ""
+
+
+func _incidi_muri(mappa: Dictionary, pulita: String) -> void:
+	var t: Texture2D = pacchetto.immagine(pulita)
+	if t == null:
+		return
+	var nuovo: String = pulita.get_basename().trim_suffix("_muri") + "_muri.png"
+	if nuovo == pulita:
+		nuovo = pulita.get_basename() + "_2.png"
+	pacchetto.file[nuovo] = EditorMappa.disegna_muri(t.get_image(), mappa.get("stanze", [])).save_png_to_buffer()
+	mappa["file"] = nuovo
+	mappa["file_pulito"] = pulita
+
+
+func _togli_muri(mappa: Dictionary, pulita: String) -> void:
+	mappa["file"] = pulita
+	mappa.erase("file_pulito")
+
+
+## Se i muri sono disegnati nell'immagine, seguono le stanze che cambiano.
+func _ridisegna_muri(mappa: Dictionary) -> bool:
+	var pulita: String = mappa_pulita(mappa)
+	if pulita.is_empty():
+		return false
+	if mappa.get("stanze", []).is_empty():
+		_togli_muri(mappa, pulita)
+	else:
+		_incidi_muri(mappa, pulita)
+	return true
 
 
 func _immagini() -> void:

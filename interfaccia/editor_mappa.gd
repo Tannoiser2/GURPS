@@ -12,6 +12,7 @@ signal zona_scelta(id: String)
 signal stanza_scelta(id: String)
 signal stanza_disegnata(area: Array)
 signal stanze_cambiate
+signal elimina_premuto
 
 ## Luoghi: si trascinano al loro posto; con "da_posare" si posa un luogo
 ## toccando la mappa.
@@ -50,6 +51,7 @@ var _ora: Vector2 = Vector2(-1, -1)
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_CLICK
 	clip_contents = true
 	resized.connect(queue_redraw)
 
@@ -249,6 +251,11 @@ func _tocco_luoghi(premuto: bool, dove: Vector2) -> void:
 
 
 func _gui_input(evento: InputEvent) -> void:
+	if evento is InputEventKey:
+		if evento.pressed and not evento.echo and evento.keycode in [KEY_DELETE, KEY_BACKSPACE] and modo == "stanze" and not stanza.is_empty():
+			accept_event()
+			elimina_premuto.emit()
+		return
 	if _vista(evento):
 		accept_event()
 		return
@@ -293,7 +300,13 @@ func _gui_input(evento: InputEvent) -> void:
 		return
 	if modo == "stanze" and bacchetta:
 		if premuto:
-			bacchetta_toccata.emit(_in_frazioni(dove))
+			# Una stanza gia' fatta si sceglie: non se ne mette un'altra sopra.
+			var gia: String = _stanza_a(dove)
+			if gia.is_empty():
+				bacchetta_toccata.emit(_in_frazioni(dove))
+			else:
+				vertice = -1
+				stanza_scelta.emit(gia)
 		return
 	if modo == "stanze" and _tocco_stanze(premuto, rilasciato, dove):
 		return
@@ -310,18 +323,8 @@ func _gui_input(evento: InputEvent) -> void:
 			stanza_disegnata.emit([snappedf(minf(a.x, b.x), 0.001), snappedf(minf(a.y, b.y), 0.001), snappedf(maxf(a.x, b.x), 0.001), snappedf(maxf(a.y, b.y), 0.001)])
 		elif modo == "stanze":
 			# Un tocco: la stanza sotto il dito (la piu' piccola, se si sovrappongono).
-			var q: Rect2 = _quadro()
-			var trovata: String = ""
-			var area_min: float = INF
-			for st in stanze:
-				var punti: PackedVector2Array = _punti_stanza(st, q)
-				if punti.size() >= 3 and Geometry2D.is_point_in_polygon(dove, punti):
-					var area: float = absf(_area(punti))
-					if area < area_min:
-						area_min = area
-						trovata = str(st.get("id", ""))
 			vertice = -1
-			stanza_scelta.emit(trovata)
+			stanza_scelta.emit(_stanza_a(dove))
 		elif absf(a.x - b.x) > 0.02 and absf(a.y - b.y) > 0.02:
 			zona_disegnata.emit([snappedf(minf(a.x, b.x), 0.001), snappedf(minf(a.y, b.y), 0.001), snappedf(maxf(a.x, b.x), 0.001), snappedf(maxf(a.y, b.y), 0.001)])
 		else:
@@ -333,6 +336,39 @@ func _gui_input(evento: InputEvent) -> void:
 					zona_scelta.emit(str(nebbia[i].get("id", "")))
 					return
 			zona_scelta.emit("")
+
+
+func _stanza_a(dove: Vector2) -> String:
+	var q: Rect2 = _quadro()
+	var trovata: String = ""
+	var area_min: float = INF
+	for st in stanze:
+		var punti: PackedVector2Array = _punti_stanza(st, q)
+		if punti.size() >= 3 and Geometry2D.is_point_in_polygon(dove, punti):
+			var area: float = absf(_area(punti))
+			if area < area_min:
+				area_min = area
+				trovata = str(st.get("id", ""))
+	return trovata
+
+
+## Toglie la stanza e le sue copie (stanze quasi uguali, una sull'altra).
+static func elimina_stanza(le_stanze: Array, st: Dictionary) -> int:
+	var tolte: int = 0
+	var giro: PackedVector2Array = PackedVector2Array(st.get("punti", []).map(func(p): return Vector2(p[0], p[1]) * 1000.0))
+	for i in range(le_stanze.size() - 1, -1, -1):
+		var altra: Dictionary = le_stanze[i]
+		var via: bool = is_same(altra, st)
+		if not via and giro.size() >= 3 and altra.get("punti", []).size() >= 3:
+			var suo: PackedVector2Array = PackedVector2Array(altra["punti"].map(func(p): return Vector2(p[0], p[1]) * 1000.0))
+			var comune: float = 0.0
+			for pezzo in Geometry2D.intersect_polygons(giro, suo):
+				comune += absf(_area(pezzo))
+			via = comune > 0.9 * maxf(absf(_area(giro)), absf(_area(suo)))
+		if via:
+			le_stanze.remove_at(i)
+			tolte += 1
+	return tolte
 
 
 static func _area(punti: PackedVector2Array) -> float:

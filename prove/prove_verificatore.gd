@@ -137,3 +137,6 @@ func esegui() -> void:
 	for q in stanza:
 		x_max = maxf(x_max, q[0])
 	_p.uguale([stanza.size() >= 4, x_max > 0.47 and x_max < 0.54, EditorMappa.contorno(im, Vector2(0.04, 0.05))], [true, true, []], "la bacchetta trova la stanza e chiude la porta; fuori dai muri non trova niente")
+	# Eliminare una stanza toglie anche le copie che le stanno sotto, non le vicine.
+	var fatte: Array = [{"id": "a", "punti": [[0, 0], [0.4, 0], [0.4, 0.4], [0, 0.4]]}, {"id": "ab", "punti": [[0, 0], [0.4, 0], [0.4, 0.4], [0, 0.4]]}, {"id": "c", "punti": [[0.4, 0], [0.8, 0], [0.8, 0.4], [0.4, 0.4]]}, {"id": "d", "punti": [[0.1, 0.1], [0.2, 0.1], [0.2, 0.2], [0.1, 0.2]]}]
+	_p.uguale([EditorMappa.elimina_stanza(fatte, fatte[1]), fatte.map(func(x): return x["id"])], [2, ["c", "d"]], "si elimina la stanza con le sue copie")
