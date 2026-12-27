@@ -872,7 +872,12 @@ func _editor_nella_pagina() -> void:
 	_dalla_pagina = JavaScriptBridge.create_callback(func(argomenti): editor.ricevi_rilettura(JSON.parse_string(str(argomenti[0]))))
 	finestra.riceviRilettura = _dalla_pagina
 	add_child(editor)
-	editor._apri("controllo", "")
+	# La pagina puo' chiedere una sezione, e in quella una voce precisa.
+	var dove: Variant = JSON.parse_string(str(finestra.apriSu)) if finestra.apriSu != null else null
+	if dove is Array and dove.size() == 2:
+		editor._apri(str(dove[0]), str(dove[1]))
+	else:
+		editor._apri("panoramica", "")
 	finestra.editorDice("pronto", "")
 
 

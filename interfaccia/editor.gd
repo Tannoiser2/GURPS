@@ -22,9 +22,11 @@ const SEZIONI := [
 	{"id": "panoramica", "nome": "Panoramica"},
 	{"id": "controllo", "nome": "Controllo"},
 	{"id": "luoghi", "nome": "Luoghi", "cosa": "luogo", "chiave": "luoghi", "tipo": "dizionario", "campi": [["nome", "riga"], ["zona", "riga"], ["descrizione", "testo"], ["breve", "testo"]], "schede": [["contenuto", "Che cosa c'è"], ["dati", "Testi"], ["uscite", "Uscite"], ["json", "JSON"]]},
+	{"id": "collegamenti", "nome": "Collegamenti"},
+	{"id": "mappe", "nome": "Mappe e stanze"},
 	{"id": "azioni", "nome": "Azioni", "chiave": "azioni", "tipo": "elenco", "campi": [["etichetta", "riga"], ["luogo", "voce"], ["minuti", "numero"]], "schede": [["dati", "Testo e tiro"], ["quando", "Quando"], ["effetti", "Succede"], ["json", "JSON"]], "condizione": "condizione", "rami": ["sempre", "successo", "fallimento", "arduo", "estremo", "disastro"], "in": "esiti"},
 	{"id": "indizi", "nome": "Indizi e piste", "cosa": "indizio", "chiave": "indizi", "tipo": "dizionario", "campi": [["titolo", "riga"], ["testo", "testo"]], "schede": [["dati", "Testo e piste"], ["json", "JSON"]]},
-	{"id": "png", "nome": "Persone", "cosa": "png", "chiave": "png", "tipo": "dizionario", "campi": [["nome", "riga"], ["ruolo", "riga"], ["ritratto", "file"], ["descrizione", "testo"]], "schede": [["dati", "Chi è"], ["json", "JSON"]]},
+	{"id": "png", "nome": "Persone (PNG)", "cosa": "png", "chiave": "png", "tipo": "dizionario", "campi": [["nome", "riga"], ["ruolo", "riga"], ["ritratto", "file"], ["descrizione", "testo"]], "schede": [["dati", "Chi è"], ["json", "JSON"]]},
 	{"id": "eventi", "nome": "Eventi", "chiave": "eventi", "tipo": "elenco", "campi": [], "schede": [["quando", "Quando"], ["effetti", "Succede"], ["json", "JSON"]], "condizione": "quando", "rami": ["effetti"], "in": ""},
 	{"id": "orologi", "nome": "Orologi", "cosa": "orologio", "chiave": "orologi", "tipo": "dizionario", "campi": [["nome", "riga"], ["ogni_minuti", "numero"], ["massimo", "numero"]], "schede": [["dati", "Dati"], ["quando", "Quando corre"], ["effetti", "Passi"], ["json", "JSON"]], "condizione": "attivo_se", "rami": [], "in": "passi"},
 	{"id": "scontri", "nome": "Scontri", "cosa": "scontro", "chiave": "scontri", "tipo": "dizionario", "campi": [["nome", "riga"]], "schede": [["dati", "Chi c'è"], ["effetti", "Come va a finire"], ["json", "JSON"]], "rami": ["vittoria", "sconfitta", "fuga"], "in": ""},
@@ -32,8 +34,6 @@ const SEZIONI := [
 	{"id": "investigatori", "nome": "Personaggi", "chiave": "investigatori", "tipo": "elenco", "campi": [["nome", "riga"], ["professione", "riga"], ["ritratto", "file"]], "schede": [["dati", "Dati"], ["json", "JSON"]]},
 	{"id": "finali", "nome": "Finali", "cosa": "finale", "chiave": "finali", "tipo": "elenco", "campi": [["testo", "testo"]], "schede": [["dati", "Testo"], ["quando", "Scatta da solo"], ["json", "JSON"]], "condizione": "condizione"},
 	{"id": "documenti", "nome": "Documenti", "cosa": "documento", "chiave": "documenti", "tipo": "dizionario", "campi": [["titolo", "riga"], ["file", "file"]], "schede": [["dati", "Dati"], ["json", "JSON"]]},
-	{"id": "collegamenti", "nome": "Collegamenti"},
-	{"id": "mappe", "nome": "Mappe"},
 	{"id": "immagini", "nome": "Immagini"},
 ]
 const ANNULLA_MASSIMO := 30
