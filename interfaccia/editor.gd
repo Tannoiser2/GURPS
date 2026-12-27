@@ -1977,12 +1977,15 @@ func _controllo() -> void:
 	var testa := HBoxContainer.new()
 	testa.add_theme_constant_override("separation", 6)
 	_dettaglio.add_child(testa)
-	for f in [["tutti", "Tutto (%d)" % v.problemi.size()], ["0", "Errori (%d)" % v.quanti(0)], ["1", "Da guardare (%d)" % v.quanti(1)], ["2", "Note (%d)" % v.quanti(2)], ["prove", "Partite di prova"]] + ([["rilettura", ("Novità" if not _novita().is_empty() else "Rilettura") + ("" if _proposte.is_empty() else " (%d)" % _proposte.size())]] if nella_pagina else []):
-		var b: Button = Stile.bottone(f[1], "primario" if _vista_controllo == f[0] else "piatto", Vector2(100, 42))
+	for f in [["tutti", "Tutto (%d)" % v.problemi.size()], ["0", "Errori (%d)" % v.quanti(0)], ["1", "Avvisi (%d)" % v.quanti(1)], ["2", "Note (%d)" % v.quanti(2)], ["prove", "Prove"], ["correttore", "Correttore%s" % (" (%d)" % _correzioni.size() if not _correzioni.is_empty() else "")]] + ([["rilettura", ("Novità" if not _novita().is_empty() else "Rilettura") + ("" if _proposte.is_empty() else " (%d)" % _proposte.size())]] if nella_pagina else []):
+		var b: Button = Stile.bottone(f[1], "primario" if _vista_controllo == f[0] else "piatto", Vector2(70, 42))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var quale: String = f[0]
 		b.pressed.connect(func(): _vista_controllo = quale; _pagina_controllo = 0; _disegna())
 		testa.add_child(b)
+	if _vista_controllo == "correttore":
+		_vista_correttore()
+		return
 	if _vista_controllo == "prove":
 		_partite_di_prova()
 		return
@@ -2441,6 +2444,194 @@ func _ripara(v: Verificatore, rimedio: Dictionary, scelta: String) -> void:
 	_stato.text = "Corretto. Se non va bene, premi Annulla."
 
 
+# --- Il correttore: problemi con la correzione gia' pronta ------------------------------
+
+var _correzioni: Array = []
+var _corrette_per: String = ""       # il modulo com'era quando si sono preparate
+var _correttore: Correttore
+var _lasciate_stare: Dictionary = {}  # quelle rifiutate
+var _gruppo_correzioni: String = ""
+var _confronto: Dictionary = {}       # {"prima": Collaudo, "dopo": Collaudo}
+
+const CORREZIONI_PER_PAGINA := 4
+
+func _prepara_correzioni() -> void:
+	var com_e: String = str(JSON.stringify(avventura).hash()) + str(_collaudo.get_instance_id() if _collaudo != null else 0)
+	if com_e == _corrette_per:
+		return
+	_corrette_per = com_e
+	_correttore = Correttore.new(avventura, amb, pacchetto.file)
+	_correzioni = _correttore.proponi(_collaudo).filter(func(x): return not _lasciate_stare.has(x["chiave"]))
+
+
+func _vista_correttore() -> void:
+	var corre: bool = not _prove_in_corso.is_empty()
+	if not corre:
+		_prepara_correzioni()
+	_scritta_prove = Stile.a_capo(Stile.etichetta("", 14, Stile.TENUE, 300))
+	_dettaglio.add_child(_scritta_prove)
+	var giocate: bool = _collaudo != null and _collaudo.ragionano
+	if corre:
+		_scritta_prove.text = "Partita %d di %d" % [_prove_in_corso["fatte"], _prove_in_corso["quante"]]
+	elif not _confronto.is_empty():
+		_scritta_prove.add_theme_color_override("font_color", Stile.TESTO)
+		_scritta_prove.text = _testo_confronto()
+	elif not giocate:
+		_scritta_prove.text = "Per ogni punto sbagliato o senza uscita trovi qui la correzione già pronta: la prendi, la lasci o la apri per scriverla meglio. Fai giocare i gruppi e trovo anche dove si bloccano."
+	else:
+		_scritta_prove.text = "Correzioni preparate dal controllo e da %d partite. Quello che prendi si può annullare." % _collaudo.partite
+	var viste: Array = _correzioni.filter(func(x): return _gruppo_correzioni.is_empty() or x["gruppo"] == _gruppo_correzioni)
+	if viste.is_empty():
+		_gruppo_correzioni = ""
+		viste = _correzioni
+	if not corre and _correzioni.size() > 1:
+		var riga := HBoxContainer.new()
+		riga.add_theme_constant_override("separation", 6)
+		_dettaglio.add_child(riga)
+		for g in [["", "Tutte"]] + Correttore.GRUPPI:
+			var n: int = _correzioni.filter(func(x): return g[0].is_empty() or x["gruppo"] == g[0]).size()
+			if n == 0:
+				continue
+			var b: Button = Stile.bottone("%s (%d)" % [g[1], n], "primario" if g[0] == _gruppo_correzioni else "piatto", Vector2(60, 38))
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var quale: String = g[0]
+			b.pressed.connect(func(): _gruppo_correzioni = quale; _pagina_controllo = 0; _sicuro = ""; _disegna())
+			riga.add_child(b)
+	if not corre and viste.is_empty():
+		var niente: String = "Niente da correggere, per adesso." if giocate else "Il controllo non trova niente da correggere. Manca la prova più importante: far giocare i gruppi."
+		_dettaglio.add_child(Stile.a_capo(Stile.etichetta(niente, 16, Stile.TESTO, 300)))
+	var pagine: int = maxi(1, ceili(float(viste.size()) / CORREZIONI_PER_PAGINA))
+	_pagina_controllo = clampi(_pagina_controllo, 0, pagine - 1)
+	if not corre:
+		for x in viste.slice(_pagina_controllo * CORREZIONI_PER_PAGINA, (_pagina_controllo + 1) * CORREZIONI_PER_PAGINA):
+			_riga_correzione(x)
+	var riempi := Control.new()
+	riempi.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	riempi.size_flags_stretch_ratio = 0.001
+	_dettaglio.add_child(riempi)
+	if not corre and _correttore != null and not _correttore.a_mano.is_empty():
+		var mano := HBoxContainer.new()
+		_dettaglio.add_child(mano)
+		var l: Label = Stile.a_capo(Stile.etichetta("Un avviso ha bisogno di qualcuno che scriva: non basta una regola." if _correttore.a_mano.size() == 1 else "%d avvisi hanno bisogno di qualcuno che scriva: non basta una regola." % _correttore.a_mano.size(), 13, Stile.TENUE, 200))
+		mano.add_child(l)
+		var vedi: Button = Stile.bottone("Vedili", "piatto", Vector2(80, 38))
+		vedi.pressed.connect(func(): _vista_controllo = "1" if _controllato().quanti(1) > 0 else "0"; _pagina_controllo = 0; _disegna())
+		mano.add_child(vedi)
+	var piede := HBoxContainer.new()
+	piede.add_theme_constant_override("separation", 8)
+	_dettaglio.add_child(piede)
+	if corre:
+		var ferma: Button = Stile.bottone("Basta così", "normale", Vector2(110, 42))
+		ferma.pressed.connect(func(): _prove_in_corso["ferma"] = true)
+		piede.add_child(ferma)
+		return
+	if not viste.is_empty():
+		var tutte: Button = Stile.bottone("Sicuro?" if _sicuro == "correggi" else "Correggi tutto", "primario", Vector2(130, 42))
+		tutte.pressed.connect(func():
+			if _sicuro != "correggi":
+				_sicuro = "correggi"
+				_disegna()
+				return
+			_sicuro = ""
+			_correggi(viste.duplicate()))
+		piede.add_child(tutte)
+	var gioca: Button = Stile.bottone("Rigioca e confronta" if giocate else "Fai giocare 30 gruppi", "normale" if not viste.is_empty() else "primario", Vector2(172, 42))
+	gioca.pressed.connect(func(): _ragionano = true; _gioca_prove(_collaudo.partite if giocate else 30, giocate))
+	piede.add_child(gioca)
+	if pagine > 1:
+		var vuoto := Control.new()
+		vuoto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		piede.add_child(vuoto)
+		for d in [[-1, "Indietro"], [1, "Avanti"]]:
+			var b: Button = Stile.bottone(d[1], "normale", Vector2(84, 42))
+			var passo: int = d[0]
+			b.disabled = _pagina_controllo + passo < 0 or _pagina_controllo + passo >= pagine
+			b.pressed.connect(func(): _pagina_controllo += passo; _disegna())
+			piede.add_child(b)
+		piede.add_child(Stile.etichetta("%d di %d" % [_pagina_controllo + 1, pagine], 13, Stile.TENUE, 50))
+
+
+func _riga_correzione(x: Dictionary) -> void:
+	var pannello := PanelContainer.new()
+	var fondo: StyleBoxFlat = Stile.riquadro(Stile.PANNELLO, Stile.ACCENTO if x["gruppo"] in ["strade", "blocchi"] else Stile.OTTONE, 4, 0)
+	fondo.border_width_left = 5
+	fondo.set_content_margin_all(8)
+	fondo.content_margin_left = 14
+	pannello.add_theme_stylebox_override("panel", fondo)
+	_dettaglio.add_child(pannello)
+	var riga := HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 10)
+	pannello.add_child(riga)
+	var testi := VBoxContainer.new()
+	testi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	testi.add_theme_constant_override("separation", 2)
+	riga.add_child(testi)
+	for t in [[x["titolo"], 14, Stile.TESTO], [x["perche"], 13, Stile.TENUE], ["Correzione: " + x["proposta"], 13, Stile.OTTONE]]:
+		if str(t[0]).is_empty():
+			continue
+		var l: Label = Stile.a_capo(Stile.etichetta(t[0], t[1], t[2], 220))
+		l.max_lines_visible = 2
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.tooltip_text = t[0]
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		testi.add_child(l)
+	var tasti := VBoxContainer.new()
+	tasti.add_theme_constant_override("separation", 4)
+	tasti.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	riga.add_child(tasti)
+	var si: Button = Stile.bottone("Correggi", "primario", Vector2(92, 36))
+	si.pressed.connect(func(): _correggi([x]))
+	tasti.add_child(si)
+	var sotto := HBoxContainer.new()
+	sotto.add_theme_constant_override("separation", 4)
+	tasti.add_child(sotto)
+	var no: Button = Stile.bottone("No", "piatto", Vector2(40, 32))
+	no.pressed.connect(func(): _lasciate_stare[x["chiave"]] = true; _correzioni.erase(x); _disegna())
+	sotto.add_child(no)
+	var apri: Button = Stile.bottone("Apri", "piatto", Vector2(48, 32))
+	apri.disabled = str(x["sezione"]).is_empty()
+	apri.pressed.connect(func(): _apri(x["sezione"], x["id"]))
+	sotto.add_child(apri)
+
+
+func _correggi(lista: Array) -> void:
+	_registra()
+	for x in lista:
+		Correttore.applica(avventura, amb, x["mosse"], pacchetto.file)
+	_segna_modificato()
+	_confronto = {}
+	var restano: Array = _correzioni.filter(func(x): return not lista.has(x))
+	_corrette_per = ""
+	_prepara_correzioni()
+	# Le correzioni nate dalle partite valgono per com'era il modulo allora: le
+	# altre restano, ma non si ripropone quello che si e' appena corretto.
+	var chiavi: Array = restano.map(func(x): return x["chiave"])
+	_correzioni = _correzioni.filter(func(x): return chiavi.has(x["chiave"]))
+	_disegna()
+	_stato.text = "Corretto. Annulla torna indietro." if lista.size() == 1 else "Fatte %d correzioni. Annulla le toglie tutte insieme. Adesso premi «Rigioca e confronta»." % lista.size()
+
+
+func _testo_confronto() -> String:
+	var parti: Array = []
+	for c in [_confronto["prima"], _confronto["dopo"]]:
+		var finite: int = 0
+		var a_terra: int = 0
+		for e in c._chiusure:
+			if e == "finale: _perduti":
+				a_terra += c._chiusure[e]
+			elif e.begins_with("finale: "):
+				finite += c._chiusure[e]
+		var fermi: int = 0
+		for l in c._fermi:
+			fermi += c._fermi[l]["partite"]
+		var indizi: float = 0.0
+		for i in c._indizi:
+			indizi += c._indizi[i]
+		parti.append([c._percento(finite), c._percento(fermi), c._percento(a_terra), indizi / maxi(c.partite, 1)])
+	return "Prima e dopo, su %d gruppi. Arrivano a un finale: %d%%, adesso %d%%. Si arrendono: %d%%, adesso %d%%. Restano tutti a terra: %d%%, adesso %d%%. Indizi trovati in media: %s, adesso %s." % [
+		_confronto["dopo"].partite, parti[0][0], parti[1][0], parti[0][1], parti[1][1], parti[0][2], parti[1][2], ("%.1f" % parti[0][3]).replace(".", ","), ("%.1f" % parti[1][3]).replace(".", ",")]
+
+
 var _ragionano: bool = true
 var _vista_prove: String = "fermi"
 var _prove_in_corso: Dictionary = {}     # {"quante", "fatte", "ferma"}
@@ -2547,7 +2738,8 @@ func _mostra_giudizio() -> void:
 
 ## Le partite si giocano a pezzetti, cosi' la finestra resta viva; si puo'
 ## smettere prima e tenere quelle fatte.
-func _gioca_prove(quante: int) -> void:
+func _gioca_prove(quante: int, confronta: bool = false) -> void:
+	var prima: Collaudo = _collaudo
 	var c := Collaudo.new(avventura.duplicate(true), amb)
 	c.ragionano = _ragionano
 	_prove_in_corso = {"quante": quante, "fatte": 0, "ferma": false}
@@ -2571,7 +2763,8 @@ func _gioca_prove(quante: int) -> void:
 	_collaudo = c
 	_giudizio = c.giudizio() if c.ragionano else {}
 	_vista_prove = "fermi" if not _giudizio.get("fermi", []).is_empty() else "fine"
-	if _sezione == "controllo" and _vista_controllo == "prove":
+	_confronto = {"prima": prima, "dopo": c} if confronta else {}
+	if _sezione == "controllo" and _vista_controllo in ["prove", "correttore"]:
 		_disegna()
 
 

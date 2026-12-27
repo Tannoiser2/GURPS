@@ -31,6 +31,8 @@ var _fermi: Dictionary = {}       # luogo -> {"partite", "resta": {}}
 var _provate: Dictionary = {}     # azione -> partite in cui qualcuno l'ha tentata
 var _riuscite: Dictionary = {}
 var _per_stile: Dictionary = {}
+var _scontri: Dictionary = {}     # scontro -> quante volte
+var _letali: Dictionary = {}      # scontro -> quante volte il gruppo resta a terra
 
 
 func _init(av: Dictionary, ambientazione: Ambientazione) -> void:
@@ -81,6 +83,8 @@ func gioca(seme: int) -> void:
 				corsa.scegli(scelte_corsa[dadi.d(scelte_corsa.size()) - 1] if not scelte_corsa.is_empty() else {})
 			continue
 		if not p.scontro_richiesto.is_empty():
+			var quale: String = str(p.scontro_richiesto)
+			var in_piedi: int = gruppo.filter(func(m): return m.puo_agire()).size()
 			var s: Scontro = Scontro.avvia(p, p.scontro_richiesto)
 			var scelte: int = 0
 			while not s.finito and scelte < 300:
@@ -89,6 +93,9 @@ func gioca(seme: int) -> void:
 				# Quasi sempre come un giocatore sensato (attacca con l'arma
 				# migliore, schiva); ogni tanto a caso, per provare il resto.
 				s.scegli(GruppoProva.scelta_scontro(s, possibili) if g != null else Collaudo.scelta_sensata(s, possibili) if dadi.d(4) > 1 else possibili[dadi.d(possibili.size()) - 1])
+			_scontri[quale] = _scontri.get(quale, 0) + 1
+			if gruppo.filter(func(m): return m.puo_agire()).size() * 3 <= in_piedi:
+				_letali[quale] = _letali.get(quale, 0) + 1
 			continue
 		var vivi: Array = gruppo.filter(func(m): return m.puo_agire())
 		if vivi.is_empty() and p.in_sospeso.is_empty():

@@ -153,6 +153,26 @@ func esegui() -> void:
 		gioco.gioca(n + 1)
 	g = gioco.giudizio()
 	_p.uguale([g["fermi"].size() > 0 and g["fermi"][0]["livello"] == 0, g["fine"][0]["livello"]], [true, 0], "senza la strada per la cripta i gruppi si bloccano e si vede")
+	# Il correttore: con la strada tolta la rimette, e chi si blocca all'ora sbagliata trova l'orario.
+	a = pulito.duplicate(true)
+	for l in a["luoghi"].values():
+		l["uscite"] = l["uscite"].filter(func(u): return u["verso"] != "cripta")
+	var corr := Correttore.new(a, _amb)
+	var pronte: Array = corr.proponi()
+	_p.uguale([pronte.is_empty(), corr.a_mano.size()], [false, 0], "il correttore ha una proposta per ogni problema")
+	for x in pronte:
+		Correttore.applica(a, _amb, x["mosse"])
+	_p.uguale(_guarda(a).problemi.filter(func(x): return x["livello"] < 2).map(func(x): return x["testo"]), [], "applicate le correzioni non resta niente")
+	_p.uguale(Correttore._ore({"tutti": [{"ora_tra": ["11:30", "12:30"]}, {"non": {"ora_tra": ["08:00", "17:00"]}}]}), [["11:30", "12:30"], ["17:00", "08:00"]], "le fasce orarie si leggono, anche negate")
+	a = pulito.duplicate(true)
+	a["azioni"][1]["condizione"] = {"ora_tra": ["03:00", "03:20"]}
+	corr = Correttore.new(a, _amb)
+	corr._v = Verificatore.new(a, _amb)
+	corr._v.esamina()
+	var orario: Dictionary = corr._per_azione(a["azioni"][1]["id"], "ora", "x", "atrio")
+	Correttore.applica(a, _amb, orario["mosse"])
+	Correttore.applica(a, _amb, [{"m": "effetto", "dove": ["azione", a["azioni"][0]["id"], "fallimento"], "effetti": [{"tempo": 60}]}, {"m": "effetto", "dove": ["azione", a["azioni"][0]["id"], "fallimento"], "effetti": [{"tempo": 60}]}])
+	_p.uguale([orario["mosse"].size(), a["azioni"].size(), a["azioni"][0]["esiti"]["fallimento"].filter(func(x): return x.has("tempo")).size(), _guarda(a).quanti(0)], [2, 4, 1, 0], "orario da leggere, attesa e fallimento che costa tempo")
 	# La bacchetta: due stanze con una porta aperta fra loro.
 	var im := Image.create(400, 300, false, Image.FORMAT_RGB8)
 	im.fill(Color("eeeeee"))
