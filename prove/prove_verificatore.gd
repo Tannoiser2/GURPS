@@ -126,6 +126,12 @@ func esegui() -> void:
 	_p.uguale(_guarda(a).problemi.filter(func(x): return x["livello"] < 2).size(), 0, "dopo le proposte il modulo è ancora a posto")
 	_p.uguale([a["azioni"][0]["luogo"], a["luoghi"]["soffitta"]["uscite"], a["png"].has("custode")], ["atrio", [{"verso": "studio", "minuti": 3}], true], "le proposte finiscono al loro posto")
 	_p.uguale(ed.applica_proposta({"tipo": "cambia", "cosa": "indizio", "id": "boh", "campo": "testo", "proposta": "x"}), "non c'è più", "una proposta su una voce tolta non rompe niente")
+	# Le novita' di una traduzione rifatta: un luogo arriva con le sue azioni e le strade; due volte non raddoppia.
+	var pezzo: Dictionary = {"tipo": "innesta", "cosa": "luogo", "n": 0, "pagina": 0, "perche": "x", "dati": {"nome": "La torre", "testo": "Vento.", "luogo": ""}, "voci": {"luoghi": {"torre": {"nome": "La torre", "zona": "casa", "descrizione": "Vento e corvi neri.", "uscite": [], "mappa": {}}}, "indizi": {"penna": {"titolo": "La penna", "testo": "Una penna nera."}}},
+		"azioni": [{"id": "cerca", "luogo": "torre", "etichetta": "Guarda in terra", "minuti": 5, "esiti": {"sempre": [{"indizio": "penna"}]}}], "uscite": [["torre", {"verso": "atrio", "minuti": 2}], ["atrio", {"verso": "torre", "minuti": 2}], ["torre", {"verso": "luna", "minuti": 2}]]}
+	var azioni_prima: int = a["azioni"].size()
+	_p.uguale([ed.applica_proposta(pezzo), ed.applica_proposta(pezzo), a["azioni"].size() - azioni_prima, a["luoghi"]["torre"]["uscite"], a["azioni"][-1]["id"]], ["", "", 1, [{"verso": "atrio", "minuti": 2}], "cerca_2"], "un luogo nuovo si innesta una volta sola")
+	_p.uguale(_guarda(a).problemi.filter(func(x): return x["livello"] < 1).map(func(x): return x["testo"]), [], "il modulo con l'innesto sta in piedi")
 	ed.free()
 	# La bacchetta: due stanze con una porta aperta fra loro.
 	var im := Image.create(400, 300, false, Image.FORMAT_RGB8)
