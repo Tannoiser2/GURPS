@@ -20,6 +20,10 @@ signal luogo_spostato(id: String, dove: Vector2)
 signal luogo_scelto(id: String)
 ## Bacchetta: si tocca dentro una stanza e i muri si trovano da soli.
 signal bacchetta_toccata(dove: Vector2)
+## Porte: si tocca il muro fra due stanze per metterne una, si trascinano.
+signal porta_posata(dove: Vector2)
+signal porta_scelta(id: String)
+signal porta_spostata(id: String, dove: Vector2)
 
 ## Ingrandimento e spostamento della vista (rotella, due dita, tasto destro).
 var zoom: float = 1.0
@@ -33,6 +37,9 @@ var _trascina_luogo: bool = false
 
 ## "zone" (nebbia a rettangoli), "stanze" (muri) o "luoghi".
 var modo: String = "zone"
+var porte: Array = []
+var porta: String = ""
+var _trascina_porta: String = ""
 var stanze: Array = []
 var stanza: String = ""
 var vertice: int = -1
@@ -91,7 +98,7 @@ func _draw() -> void:
 	if immagine != null:
 		draw_texture_rect(immagine, q, false)
 	var carattere: Font = Stile.INTERFACCIA
-	if modo == "stanze":
+	if modo in ["stanze", "porte"]:
 		_disegna_stanze(q, carattere)
 	for n in (nebbia if modo == "zone" else []):
 		var punti: PackedVector2Array = NebbiaMappa.punti_di(n, q.size)
@@ -119,6 +126,8 @@ func _draw() -> void:
 		var misura: Vector2 = carattere.get_string_size(str(l["nome"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
 		draw_rect(Rect2(p + Vector2(grande + 2, -misura.y * 0.5 - 1), misura + Vector2(6, 2)), Color(Stile.FONDO, 0.82))
 		draw_string(carattere, p + Vector2(grande + 5, misura.y * 0.3), str(l["nome"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Stile.TESTO)
+	if modo == "porte":
+		_disegna_porte(q)
 	if _inizio.x >= 0 and _ora.x >= 0:
 		var r := Rect2(_inizio, _ora - _inizio).abs()
 		draw_rect(r, Color(Stile.ACCENTO, 0.25))
@@ -160,6 +169,58 @@ func _disegna_stanze(q: Rect2, carattere: Font) -> void:
 				draw_circle(punti[i], 8 if i == vertice else 6, Stile.SU_ACCENTO, false, 2.0)
 
 
+## Aperta: chiara. A chiave: scura con la toppa. Segreta: tratteggiata.
+func _disegna_porte(q: Rect2) -> void:
+	for p in porte:
+		var c: Vector2 = q.position + Vector2(p["punto"][0], p["punto"][1]) * q.size
+		var qui: bool = str(p.get("id", "")) == porta
+		var modo_porta: String = str(p.get("modo", "aperta"))
+		var r := Rect2(c - Vector2(9, 11), Vector2(18, 22))
+		if qui:
+			draw_rect(r.grow(5), Color(Stile.ACCENTO, 0.45))
+		draw_rect(r, {"aperta": Color("e9dfc8"), "segreta": Color(0.12, 0.14, 0.18, 0.85)}.get(modo_porta, Color("7a4a22")))
+		if modo_porta == "segreta":
+			for lato in [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.end.x, r.position.y), r.end], [r.end, Vector2(r.position.x, r.end.y)], [Vector2(r.position.x, r.end.y), r.position]]:
+				draw_dashed_line(lato[0], lato[1], Color("e9dfc8"), 2.0, 4.0)
+		else:
+			draw_rect(r, Color("1b2733"), false, 2.0)
+		if modo_porta in ["aperta", "segreta"]:
+			draw_circle(c + Vector2(5, 1), 2.0, Color("1b2733") if modo_porta == "aperta" else Color("e9dfc8"))
+		else:
+			draw_circle(c - Vector2(0, 2), 3.0, Color("f0d27a"))
+			draw_rect(Rect2(c - Vector2(1.5, 1), Vector2(3, 7)), Color("f0d27a"))
+
+
+func _porta_a(dove: Vector2) -> String:
+	var q: Rect2 = _quadro()
+	var trovata: String = ""
+	var distanza: float = 18.0
+	for p in porte:
+		var d: float = (q.position + Vector2(p["punto"][0], p["punto"][1]) * q.size).distance_to(dove)
+		if d < distanza:
+			distanza = d
+			trovata = str(p["id"])
+	return trovata
+
+
+func _tocco_porte(premuto: bool, dove: Vector2) -> void:
+	if premuto:
+		_inizio = dove
+		_trascina_porta = _porta_a(dove)
+	elif _inizio.x >= 0:
+		var mosso: bool = _inizio.distance_to(dove) > 6.0
+		var quale: String = _trascina_porta
+		_inizio = Vector2(-1, -1)
+		_trascina_porta = ""
+		if quale.is_empty():
+			if not mosso:
+				porta_posata.emit(_in_frazioni(dove))
+		elif mosso:
+			porta_spostata.emit(quale, _in_frazioni(dove))
+		else:
+			porta_scelta.emit(quale)
+
+
 ## Stanze: tocco, trascinamento di un vertice, "+" sui lati, stanza nuova.
 func _tocco_stanze(premuto: bool, rilasciato: bool, dove: Vector2) -> bool:
 	var q: Rect2 = _quadro()
@@ -197,6 +258,7 @@ func _vista(evento: InputEvent) -> bool:
 		_ora = Vector2(-1, -1)
 		_trascina_vertice = -1
 		_trascina_luogo = false
+		_trascina_porta = ""
 		if evento is InputEventScreenDrag and g["dita"] >= 2:
 			spostamento += g["sposta"]
 			ingrandisci(g["zoom"], g["centro"])
@@ -252,7 +314,7 @@ func _tocco_luoghi(premuto: bool, dove: Vector2) -> void:
 
 func _gui_input(evento: InputEvent) -> void:
 	if evento is InputEventKey:
-		if evento.pressed and not evento.echo and evento.keycode in [KEY_DELETE, KEY_BACKSPACE] and modo == "stanze" and not stanza.is_empty():
+		if evento.pressed and not evento.echo and evento.keycode in [KEY_DELETE, KEY_BACKSPACE] and ((modo == "stanze" and not stanza.is_empty()) or (modo == "porte" and not porta.is_empty())):
 			accept_event()
 			elimina_premuto.emit()
 		return
@@ -278,6 +340,13 @@ func _gui_input(evento: InputEvent) -> void:
 		rilasciato = not evento.pressed
 		dove = evento.position
 	elif (evento is InputEventMouseMotion and evento.button_mask & MOUSE_BUTTON_MASK_LEFT) or (evento is InputEventScreenDrag and evento.index == 0):
+		if modo == "porte":
+			for p in porte:
+				if not _trascina_porta.is_empty() and p["id"] == _trascina_porta and _inizio.distance_to(evento.position) > 6.0:
+					var qui: Vector2 = _in_frazioni(evento.position)
+					p["punto"] = [qui.x, qui.y]
+			queue_redraw()
+			return
 		if modo == "luoghi":
 			if _trascina_luogo:
 				for l in luoghi:
@@ -297,6 +366,9 @@ func _gui_input(evento: InputEvent) -> void:
 		return
 	if modo == "luoghi":
 		_tocco_luoghi(premuto, dove)
+		return
+	if modo == "porte":
+		_tocco_porte(premuto, dove)
 		return
 	if modo == "stanze" and bacchetta:
 		if premuto:
@@ -497,7 +569,7 @@ static func foglio(largo: int = 1200, alto: int = 900, passo: int = 30) -> Image
 
 
 ## Le stanze disegnate diventano muri veri dentro l'immagine.
-static func disegna_muri(im: Image, le_stanze: Array) -> Image:
+static func disegna_muri(im: Image, le_stanze: Array, le_porte: Array = []) -> Image:
 	im = im.duplicate()
 	if im.is_compressed():
 		im.decompress()
@@ -513,4 +585,42 @@ static func disegna_muri(im: Image, le_stanze: Array) -> Image:
 			for k in range(passi + 1):
 				var p: Vector2 = a.lerp(b, float(k) / passi)
 				im.fill_rect(Rect2i(int(p.x) - spesso / 2, int(p.y) - spesso / 2, spesso, spesso), Color("1b2733"))
+	# Le porte che si vedono; le segrete no.
+	for porta_qui in le_porte:
+		if str(porta_qui.get("modo", "aperta")) == "segreta":
+			continue
+		var c := Vector2i(Vector2(porta_qui["punto"][0], porta_qui["punto"][1]) * dim)
+		var m: int = spesso * 2
+		im.fill_rect(Rect2i(c - Vector2i(m, m), Vector2i(m, m) * 2), Color("1b2733"))
+		im.fill_rect(Rect2i(c - Vector2i(m, m) + Vector2i(1, 1) * maxi(2, spesso / 3), Vector2i(m, m) * 2 - Vector2i(2, 2) * maxi(2, spesso / 3)), Color("e9dfc8") if str(porta_qui.get("modo", "aperta")) == "aperta" else Color("7a4a22"))
 	return im
+
+
+## Il rettangolo dritto attorno a una stanza, dentro la mappa.
+static func squadrata(punti: Array) -> Array:
+	var r := Rect2(punti[0][0], punti[0][1], 0, 0)
+	for p in punti:
+		r = r.expand(Vector2(p[0], p[1]))
+	return [[r.position.x, r.position.y], [r.end.x, r.position.y], [r.end.x, r.end.y], [r.position.x, r.end.y]]
+
+
+## Quello che la bacchetta trova da sola, ripulito: una stanza quasi
+## rettangolare diventa un rettangolo; quello che tocca il margine del foglio
+## o copre una stanza gia' fatta non e' una stanza.
+static func stanza_da_sola(im: Image, punto: Vector2, gia: Array) -> Array:
+	var punti: Array = contorno(im, punto)
+	if punti.is_empty() or punti.any(func(p): return minf(p[0], p[1]) < 0.012 or maxf(p[0], p[1]) > 0.988):
+		return []
+	var giro := PackedVector2Array(punti.map(func(p): return Vector2(p[0], p[1]) * 1000.0))
+	var area: float = absf(_area(giro))
+	var dritta: Array = squadrata(punti)
+	if area > 0.82 * absf(_area(PackedVector2Array(dritta.map(func(p): return Vector2(p[0], p[1]) * 1000.0)))):
+		punti = dritta
+	for st in gia:
+		var suo := PackedVector2Array(st.get("punti", []).map(func(p): return Vector2(p[0], p[1]) * 1000.0))
+		var comune: float = 0.0
+		for pezzo in (Geometry2D.intersect_polygons(giro, suo) if suo.size() > 2 else []):
+			comune += absf(_area(pezzo))
+		if comune > 0.4 * minf(area, absf(_area(suo))):
+			return []
+	return punti

@@ -140,3 +140,28 @@ func esegui() -> void:
 	# Eliminare una stanza toglie anche le copie che le stanno sotto, non le vicine.
 	var fatte: Array = [{"id": "a", "punti": [[0, 0], [0.4, 0], [0.4, 0.4], [0, 0.4]]}, {"id": "ab", "punti": [[0, 0], [0.4, 0], [0.4, 0.4], [0, 0.4]]}, {"id": "c", "punti": [[0.4, 0], [0.8, 0], [0.8, 0.4], [0.4, 0.4]]}, {"id": "d", "punti": [[0.1, 0.1], [0.2, 0.1], [0.2, 0.2], [0.1, 0.2]]}]
 	_p.uguale([EditorMappa.elimina_stanza(fatte, fatte[1]), fatte.map(func(x): return x["id"])], [2, ["c", "d"]], "si elimina la stanza con le sue copie")
+	# Trovata da sola, una stanza quasi dritta diventa un rettangolo; due volte la stessa no.
+	var sola: Array = EditorMappa.stanza_da_sola(im, Vector2(0.3, 0.5), [])
+	_p.uguale([sola.size(), EditorMappa.stanza_da_sola(im, Vector2(0.3, 0.5), [{"punti": sola}])], [4, []], "le stanze trovate da sole sono squadrate e non si ripetono")
+	# Le porte: collegano, si chiudono, si trovano, e andandosene lasciano tutto com'era.
+	a = pulito.duplicate(true)
+	a["ambientazione"] = "gurps_4e" if str(_amb.dati.get("sistema", "d100")) == "gurps" else "cthulhu_7e"
+	a["luoghi"]["soffitta"] = {"nome": "La soffitta", "zona": "casa", "descrizione": "Travi.", "uscite": []}
+	a["mappe"] = {"m": {"titolo": "Casa", "file": "", "zone": ["casa"], "stanze": [{"id": "s1", "punti": [[0.1, 0.1], [0.4, 0.1], [0.4, 0.5], [0.1, 0.5]], "luoghi": ["studio"]}, {"id": "s2", "punti": [[0.43, 0.1], [0.8, 0.1], [0.8, 0.5], [0.43, 0.5]], "luoghi": ["soffitta"]}, {"id": "s3", "punti": [[0.1, 0.53], [0.4, 0.53], [0.4, 0.9], [0.1, 0.9]], "luoghi": ["atrio"]}]}}
+	var prima: String = JSON.stringify([a["luoghi"], a["azioni"]])
+	var quadro := Vector2(400, 300)
+	var due: Array = Porte.stanze_a(a["mappe"]["m"]["stanze"], Vector2(0.41, 0.3), quadro)
+	_p.uguale([due.map(func(x): return x["id"]), Porte.stanze_a(a["mappe"]["m"]["stanze"], Vector2(0.79, 0.9), quadro)], [["s1", "s2"], []], "una porta sta fra le due stanze vicine")
+	var porta: Dictionary = Porte.crea(a, "m", due[0], due[1], Porte.sul_muro(due[0], due[1], Vector2(0.41, 0.3), quadro))
+	_p.uguale([Porte.uscita(a, "studio", "soffitta"), Porte.uscita(a, "soffitta", "studio").get("verso", ""), str(porta["punto"])], [{"verso": "soffitta", "minuti": 1}, "studio", "[0.415, 0.3]"], "la porta collega i luoghi nei due versi")
+	for modo in ["chiave", "segreta"]:
+		Porte.imposta(a, porta, modo)
+		_p.uguale([Porte.uscita(a, "studio", "soffitta")["condizione"], a["azioni"].filter(func(x): return x["id"] == Porte.id_azione(porta)).size(), _guarda(a).problemi.filter(func(x): return x["livello"] == 0 or x["testo"].contains("abilità")).map(func(x): return x["testo"])], [{"fatto": Porte.fatto(porta)}, 1, []], "porta %s: condizione e azione, senza errori" % modo)
+	Porte.gira(a, porta)
+	_p.uguale(a["azioni"][-1]["luogo"], "soffitta", "la porta si apre dall'altro lato")
+	Porte.elimina(a, "m", porta)
+	_p.uguale([JSON.stringify([a["luoghi"], a["azioni"]]) == prima, a["mappe"]["m"]["porte"]], [true, []], "tolta la porta, tutto torna com'era")
+	_p.uguale([Porte.dai_collegamenti(a, "m", quadro), a["mappe"]["m"]["porte"][0]["lati"], Porte.dai_collegamenti(a, "m", quadro), JSON.stringify([a["luoghi"], a["azioni"]]) == prima], [1, ["studio", "atrio"], 0, true], "le porte dai collegamenti non cambiano la storia")
+	Verificatore.togli(a, "luogo", "atrio")
+	Porte.pulisci(a, "m")
+	_p.uguale(a["mappe"]["m"]["porte"], [], "senza il luogo sparisce la porta")

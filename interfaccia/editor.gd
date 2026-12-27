@@ -193,6 +193,10 @@ func _torna_indietro() -> void:
 	if not _accettate.is_empty() and _accettate[-1]["prima"] == _adesso:
 		_proposte.push_front(_accettate.pop_back()["proposta"])
 	pacchetto.avventura = avventura
+	# I muri disegnati stanno nelle immagini: si rifanno con le stanze di prima.
+	for m in avventura.get("mappe", {}).values():
+		if m.has("file_pulito"):
+			_ridisegna_muri(m)
 	_verificatore = null
 	_disegna()
 	_stato.text = "Ultima modifica annullata."
@@ -1356,8 +1360,8 @@ func _mappe() -> void:
 	var schede := HBoxContainer.new()
 	schede.add_theme_constant_override("separation", 6)
 	_dettaglio.add_child(schede)
-	for scheda in [["luoghi", "Luoghi"], ["stanze", "Stanze"], ["zone", "Nebbia"]]:
-		var b: Button = Stile.bottone(scheda[1], "primario" if _modo_mappa == scheda[0] else "piatto", Vector2(92, 40))
+	for scheda in [["luoghi", "Luoghi"], ["stanze", "Stanze"], ["porte", "Porte"], ["zone", "Nebbia"]]:
+		var b: Button = Stile.bottone(scheda[1], "primario" if _modo_mappa == scheda[0] else "piatto", Vector2(76, 40))
 		var m: String = scheda[0]
 		b.pressed.connect(func(): _modo_mappa = m; _posa = ""; _disegna())
 		schede.add_child(b)
@@ -1365,7 +1369,7 @@ func _mappe() -> void:
 	spazio.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	schede.add_child(spazio)
 	for z in [["Riduci", 1.0 / 1.4], ["Ingrandisci", 1.4]]:
-		var b: Button = Stile.bottone(z[0], "piatto", Vector2(98, 40))
+		var b: Button = Stile.bottone(z[0], "piatto", Vector2(72 if z[1] < 1.0 else 104, 40))
 		var quanto: float = z[1]
 		b.pressed.connect(func(): if is_instance_valid(_mappa_viva): _mappa_viva.ingrandisci(quanto))
 		schede.add_child(b)
@@ -1374,6 +1378,9 @@ func _mappe() -> void:
 		return
 	if _modo_mappa == "stanze":
 		_stanze_mappa(mappa)
+		return
+	if _modo_mappa == "porte":
+		_porte_mappa(mappa)
 		return
 	var nebbia: Array = mappa.get("nebbia", [])
 	_dettaglio.add_child(Stile.a_capo(Stile.etichetta("Trascina sulla mappa per coprire una zona: resta scura (buio) o tagliata via (ritaglio) finché qualcuno non entra in uno dei suoi luoghi. Tocca una zona per modificarla.", 13, Stile.TENUE, 300)))
@@ -1441,7 +1448,7 @@ func _mappe() -> void:
 
 
 ## I luoghi che scoprono una zona o una stanza: si toccano per toglierli.
-func _chi_scopre(riga: HBoxContainer, zona: Dictionary) -> void:
+func _chi_scopre(riga: HBoxContainer, zona: Dictionary, stanza_vera: bool = false) -> void:
 	var flusso := HFlowContainer.new()
 	flusso.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	flusso.add_theme_constant_override("h_separation", 6)
@@ -1455,6 +1462,12 @@ func _chi_scopre(riga: HBoxContainer, zona: Dictionary) -> void:
 		var quale: Variant = l
 		b.pressed.connect(func(): suoi.erase(quale); _segna_modificato(); _disegna())
 		flusso.add_child(b)
+	if stanza_vera and suoi.is_empty():
+		# Una stanza disegnata da zero: qui diventa un luogo dell'avventura.
+		var che: Button = Stile.bottone("Che luogo è?", "primario", Vector2(140, 40))
+		che.pressed.connect(func(): SceltaVoce.apri(self, "Che luogo è questa stanza?", EditorRegole.voci_di(_ver(), "luogo"), func(x): _stanza_luogo(zona, str(x)), "Crea nuovo"))
+		flusso.add_child(che)
+		return
 	var piu: Button = Stile.bottone("La scopre anche..." if not suoi.is_empty() else "Chi la scopre?", "piatto" if not suoi.is_empty() else "primario", Vector2(140, 40))
 	piu.pressed.connect(func(): SceltaVoce.apri(self, "Entrando in quale luogo si scopre?", EditorRegole.voci_di(_ver(), "luogo"), func(x): suoi.append(x); _segna_modificato(); _disegna()))
 	flusso.add_child(piu)
@@ -1469,7 +1482,13 @@ func _stanze_mappa(mappa: Dictionary) -> void:
 	var testa := HBoxContainer.new()
 	testa.add_theme_constant_override("separation", 8)
 	_dettaglio.add_child(testa)
-	testa.add_child(Stile.a_capo(Stile.etichetta("Tocca dentro una stanza: i muri li trovo io. Se la stanza c'è già, la scelgo." if _bacchetta else "Tocca una stanza per sceglierla, trascina i punti per spostare i muri, tocca un + per aggiungerne. Trascina sul vuoto per una stanza nuova.", 13, Stile.ACCENTO if _bacchetta else Stile.TENUE, 200)))
+	var spiega: Label = Stile.a_capo(Stile.etichetta("Tocca dentro una stanza: i muri li trovo io. Se la stanza c'è già, la scelgo." if _bacchetta else "Tocca una stanza per sceglierla, trascina i punti per spostare i muri, tocca un + per aggiungerne. Trascina sul vuoto per una stanza nuova.", 13, Stile.ACCENTO if _bacchetta else Stile.TENUE, 300))
+	_dettaglio.add_child(spiega)
+	_dettaglio.move_child(spiega, testa.get_index())
+	var tutte: Button = Stile.bottone("Trova tutte le stanze", "normale", Vector2(164, 40))
+	tutte.tooltip_text = "Cerca i muri attorno a ogni luogo posato sulla mappa"
+	tutte.pressed.connect(func(): _trova_tutte(mappa, tutte))
+	testa.add_child(tutte)
 	var magia: Button = Stile.bottone("Trova i muri", "primario" if _bacchetta else "normale", Vector2(110, 40))
 	magia.pressed.connect(func(): _bacchetta = not _bacchetta; _disegna())
 	testa.add_child(magia)
@@ -1548,7 +1567,17 @@ func _stanze_mappa(mappa: Dictionary) -> void:
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 8)
 	_dettaglio.add_child(riga)
-	_chi_scopre(riga, st)
+	_chi_scopre(riga, st, true)
+	var squadra: Button = Stile.bottone("Squadra", "normale", Vector2(80, 40))
+	squadra.tooltip_text = "Diventa un rettangolo dritto, da sistemare coi quattro angoli"
+	squadra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	squadra.pressed.connect(func():
+		st["punti"] = EditorMappa.squadrata(st["punti"])
+		_vertice = -1
+		_ridisegna_muri(mappa)
+		_segna_modificato()
+		_disegna())
+	riga.add_child(squadra)
 	var togli: Button = Stile.bottone("Togli punto", "normale", Vector2(98, 40))
 	togli.disabled = vista.vertice < 0 or st.get("punti", []).size() <= 3
 	togli.pressed.connect(func():
@@ -1564,6 +1593,9 @@ func _stanze_mappa(mappa: Dictionary) -> void:
 	var via: Button = Stile.bottone("Elimina stanza", "normale", Vector2(120, 40))
 	var butta := func():
 		var tolte: int = EditorMappa.elimina_stanza(stanze, st)
+		# Le sue porte spariscono dalla mappa; i collegamenti fra i luoghi restano.
+		if mappa.has("porte"):
+			mappa["porte"] = mappa["porte"].filter(func(p): return p.get("stanze", []).all(func(x): return stanze.any(func(n): return n.get("id", "") == x)))
 		_stanza = ""
 		_vertice = -1
 		_ridisegna_muri(mappa)
@@ -1574,6 +1606,212 @@ func _stanze_mappa(mappa: Dictionary) -> void:
 	vista.elimina_premuto.connect(butta)
 	via.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	riga.add_child(via)
+
+
+## La stanza diventa un luogo: uno che c'e' gia' o uno nuovo con quel nome.
+func _stanza_luogo(st: Dictionary, quale: String) -> void:
+	var luoghi: Dictionary = avventura.get("luoghi", {})
+	avventura["luoghi"] = luoghi
+	var mappa: Dictionary = avventura["mappe"][_scelto]
+	var centro := Vector2.ZERO
+	for p in st["punti"]:
+		centro += Vector2(p[0], p[1]) / st["punti"].size()
+	var giro := PackedVector2Array(st["punti"].map(func(p): return Vector2(p[0], p[1])))
+	if not Geometry2D.is_point_in_polygon(centro, giro):
+		var pezzi: PackedInt32Array = Geometry2D.triangulate_polygon(giro)
+		if pezzi.size() >= 3:
+			centro = (giro[pezzi[0]] + giro[pezzi[1]] + giro[pezzi[2]]) / 3.0
+	var id: String = quale
+	if not luoghi.has(id):
+		id = _ver()._libero("luoghi", quale.strip_edges().to_lower().replace(" ", "_").replace("'", "_").validate_node_name())
+		var zone: Array = mappa.get("zone", [])
+		if zone.is_empty():
+			zone.append(_scelto)
+			mappa["zone"] = zone
+		luoghi[id] = {"nome": quale.strip_edges(), "zona": zone[0], "descrizione": "", "breve": "", "uscite": []}
+	var posti: Dictionary = luoghi[id].get("mappa", {})
+	if not posti.has(_scelto):
+		posti[_scelto] = [snappedf(centro.x, 0.001), snappedf(centro.y, 0.001)]
+	luoghi[id]["mappa"] = posti
+	st["luoghi"] = [id]
+	_segna_modificato()
+	_disegna()
+
+
+## La bacchetta su tutti i luoghi posati che non hanno ancora una stanza.
+func _trova_tutte(mappa: Dictionary, pulsante: Button) -> void:
+	var pulita: String = mappa_pulita(mappa)
+	var t: Texture2D = pacchetto.immagine(pulita if not pulita.is_empty() else str(mappa.get("file", "")))
+	if t == null:
+		return
+	pulsante.disabled = true
+	var im: Image = t.get_image()
+	var id_mappa: String = _scelto
+	var stanze: Array = mappa["stanze"]
+	var posti: Dictionary = {}
+	for l in avventura.get("luoghi", {}):
+		var dove: Dictionary = avventura["luoghi"][l].get("mappa", {})
+		if dove.has(id_mappa):
+			posti[l] = Vector2(dove[id_mappa][0], dove[id_mappa][1])
+	var nuove: Array = []
+	var mancate: Array = []
+	var fatte: int = 0
+	for l in posti:
+		fatte += 1
+		if (stanze + nuove).any(func(st): return st.get("luoghi", []).has(l)):
+			continue
+		_stato.text = "Cerco i muri: luogo %d di %d." % [fatte, posti.size()]
+		await get_tree().process_frame
+		await get_tree().process_frame
+		# Intanto si puo' aver cambiato mappa o annullato: allora si lascia perdere.
+		if not is_instance_valid(pulsante) or not pulsante.is_inside_tree():
+			_stato.text = "Ricerca delle stanze interrotta."
+			return
+		var punti: Array = EditorMappa.stanza_da_sola(im, posti[l], stanze + nuove)
+		if punti.is_empty():
+			mancate.append(str(avventura["luoghi"][l].get("nome", l)))
+			continue
+		var giro := PackedVector2Array(punti.map(func(p): return Vector2(p[0], p[1])))
+		var dentro: Array = posti.keys().filter(func(x): return x == l or (Geometry2D.is_point_in_polygon(posti[x], giro) and not (stanze + nuove).any(func(st): return st.get("luoghi", []).has(x))))
+		var id: String = "stanza_" + str(l)
+		while (stanze + nuove).any(func(n): return n.get("id", "") == id):
+			id += "b"
+		nuove.append({"id": id, "punti": punti, "luoghi": dentro})
+	stanze.append_array(nuove)
+	_stanza = ""
+	_vertice = -1
+	if not nuove.is_empty():
+		_ridisegna_muri(mappa)
+		_segna_modificato()
+	_disegna()
+	var detto: String = "Sulla mappa non ci sono luoghi: posali prima nella scheda Luoghi." if posti.is_empty() else ("Trovate %d stanze." % nuove.size() if nuove.size() != 1 else "Trovata una stanza.")
+	if not mancate.is_empty():
+		detto += " Da disegnare a mano: %s%s." % [", ".join(mancate.slice(0, 4)), "" if mancate.size() <= 4 else " e altre %d" % (mancate.size() - 4)]
+	_stato.text = detto
+
+
+var _porta: String = ""
+
+## Le porte: toccando il muro fra due stanze si collegano i loro luoghi.
+func _porte_mappa(mappa: Dictionary) -> void:
+	var stanze: Array = mappa.get("stanze", [])
+	Porte.pulisci(avventura, _scelto)
+	var porte: Array = mappa.get("porte", [])
+	var id_mappa: String = _scelto
+	_dettaglio.add_child(Stile.a_capo(Stile.etichetta("Prima servono le stanze: falle nella scheda Stanze." if stanze.size() < 2 else "Tocca il muro fra due stanze per mettere una porta: i due luoghi si collegano da soli. Tocca una porta per cambiarla, trascinala per spostarla.", 13, Stile.TENUE, 300)))
+	var testa := HBoxContainer.new()
+	testa.add_theme_constant_override("separation", 8)
+	_dettaglio.add_child(testa)
+	var vista: EditorMappa = _vista_mappa()
+	vista.modo = "porte"
+	vista.immagine = pacchetto.immagine(str(mappa.get("file", "")))
+	var dim: Vector2 = vista.immagine.get_size() if vista.immagine != null else Vector2(1, 1)
+	var da_sole: Button = Stile.bottone("Porte dai collegamenti", "normale", Vector2(176, 40))
+	da_sole.tooltip_text = "Mette una porta fra le stanze vicine già collegate"
+	da_sole.disabled = stanze.size() < 2
+	da_sole.pressed.connect(func():
+		var messe: int = Porte.dai_collegamenti(avventura, id_mappa, dim)
+		if messe > 0:
+			_ridisegna_muri(mappa)
+			_segna_modificato()
+		_disegna()
+		_stato.text = "Messe %d porte. Trascina quelle fuori posto." % messe if messe > 1 else ("Messa una porta." if messe == 1 else "Nessuna porta da aggiungere fra stanze vicine."))
+	testa.add_child(da_sole)
+	vista.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vista.custom_minimum_size = Vector2(300, 240)
+	vista.stanze = stanze
+	vista.porte = porte
+	vista.porta = _porta
+	for l in avventura.get("luoghi", {}):
+		var dove: Dictionary = avventura["luoghi"][l].get("mappa", {})
+		if dove.has(id_mappa):
+			vista.luoghi.append({"id": l, "nome": avventura["luoghi"][l].get("nome", l), "pos": Vector2(dove[id_mappa][0], dove[id_mappa][1])})
+	vista.porta_scelta.connect(func(id): _porta = id; _disegna())
+	vista.porta_spostata.connect(func(id, dove: Vector2):
+		for p in porte:
+			if p["id"] == id:
+				var due: Array = stanze.filter(func(st): return p.get("stanze", []).has(st.get("id", "")))
+				p["punto"] = Porte.sul_muro(due[0], due[1], dove, dim) if due.size() == 2 else [dove.x, dove.y]
+		_porta = id
+		_ridisegna_muri(mappa)
+		_segna_modificato()
+		_disegna())
+	vista.porta_posata.connect(func(dove: Vector2):
+		var due: Array = Porte.stanze_a(stanze, dove, dim)
+		if due.is_empty():
+			_porta = ""
+			_disegna()
+			_stato.text = "Qui non ci sono due stanze vicine: tocca il muro che le divide."
+			return
+		var nuova: Dictionary = Porte.crea(avventura, id_mappa, due[0], due[1], Porte.sul_muro(due[0], due[1], dove, dim))
+		if nuova.is_empty():
+			var senza: Array = due.filter(func(st): return Porte.luogo_di(avventura, id_mappa, st, dove).is_empty())
+			_stato.text = "Le due stanze sono lo stesso luogo: non c'è niente da collegare." if senza.is_empty() else "Una delle due stanze non ha ancora un luogo: nella scheda Stanze toccala e premi «Che luogo è?»."
+			return
+		_porta = nuova["id"]
+		_ridisegna_muri(mappa)
+		_segna_modificato()
+		_disegna()
+		_stato.text = "Collegati: %s e %s." % [_nome_luogo(nuova["lati"][0]), _nome_luogo(nuova["lati"][1])] if not nuova["nuove"].is_empty() else "Porta messa: i due luoghi erano già collegati.")
+	_dettaglio.add_child(vista)
+	var scelte: Array = porte.filter(func(p): return p["id"] == _porta)
+	if scelte.is_empty():
+		return
+	vista.grab_focus.call_deferred()
+	var porta: Dictionary = scelte[0]
+	var riga := HBoxContainer.new()
+	riga.add_theme_constant_override("separation", 6)
+	_dettaglio.add_child(riga)
+	for m in [["aperta", "Aperta", 74], ["chiave", "A chiave", 80], ["segreta", "Segreta", 78]]:
+		var b: Button = Stile.bottone(m[1], "primario" if porta["modo"] == m[0] else "normale", Vector2(m[2], 40))
+		var quale: String = m[0]
+		b.pressed.connect(func():
+			Porte.imposta(avventura, porta, quale)
+			_ridisegna_muri(mappa)
+			_segna_modificato()
+			_disegna())
+		riga.add_child(b)
+	if porta["modo"] in ["chiave", "segreta"]:
+		var azione: Button = Stile.bottone("Come si apre" if porta["modo"] == "chiave" else "Come si trova", "piatto", Vector2(114, 40))
+		azione.pressed.connect(func(): _apri("azioni", Porte.id_azione(porta)))
+		riga.add_child(azione)
+		var lato: Button = Stile.bottone("Da: %s" % _nome_luogo(porta["lati"][0]), "piatto", Vector2(90, 40))
+		lato.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lato.tooltip_text = "Il lato da cui si apre: tocca per passare all'altro"
+		lato.pressed.connect(func(): Porte.gira(avventura, porta); _segna_modificato(); _disegna())
+		riga.add_child(lato)
+	else:
+		var condizione: Button = Stile.bottone("Condizione" if porta["modo"] == "aperta" else "Con condizione", "primario" if porta["modo"] == "condizione" else "piatto", Vector2(138, 40))
+		condizione.pressed.connect(func():
+			for verso in [[0, 1], [1, 0]]:
+				var uscite: Array = avventura["luoghi"][porta["lati"][verso[0]]].get("uscite", [])
+				for i in range(uscite.size()):
+					if str(uscite[i].get("verso", "")) == porta["lati"][verso[1]] and (porta["modo"] == "aperta" or uscite[i].has("condizione")):
+						_apri("luoghi", porta["lati"][verso[0]], "uscite")
+						_uscita_aperta = i
+						_disegna()
+						return)
+		riga.add_child(condizione)
+		var fra_chi: Label = Stile.etichetta("%s, %s" % [_nome_luogo(porta["lati"][0]), _nome_luogo(porta["lati"][1])], 13, Stile.TENUE, 90)
+		fra_chi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fra_chi.clip_text = true
+		riga.add_child(fra_chi)
+	var via: Button = Stile.bottone("Elimina porta", "normale", Vector2(112, 40))
+	var butta := func():
+		var sue: bool = not porta.get("nuove", []).is_empty()
+		Porte.elimina(avventura, id_mappa, porta)
+		_porta = ""
+		_ridisegna_muri(mappa)
+		_segna_modificato()
+		_disegna()
+		_stato.text = "Porta eliminata, col collegamento che aveva creato." if sue else "Porta eliminata. I due luoghi restano collegati."
+	via.pressed.connect(butta)
+	vista.elimina_premuto.connect(butta)
+	riga.add_child(via)
+
+
+func _nome_luogo(id: String) -> String:
+	return str(avventura.get("luoghi", {}).get(id, {}).get("nome", id))
 
 
 ## L'immagine com'era prima di disegnarci i muri, "" se non ce ne sono.
@@ -1597,7 +1835,7 @@ func _incidi_muri(mappa: Dictionary, pulita: String) -> void:
 	var nuovo: String = pulita.get_basename().trim_suffix("_muri") + "_muri.png"
 	if nuovo == pulita:
 		nuovo = pulita.get_basename() + "_2.png"
-	pacchetto.file[nuovo] = EditorMappa.disegna_muri(t.get_image(), mappa.get("stanze", [])).save_png_to_buffer()
+	pacchetto.file[nuovo] = EditorMappa.disegna_muri(t.get_image(), mappa.get("stanze", []), mappa.get("porte", [])).save_png_to_buffer()
 	mappa["file"] = nuovo
 	mappa["file_pulito"] = pulita
 

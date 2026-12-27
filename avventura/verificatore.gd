@@ -1064,7 +1064,7 @@ func _azione_nuova(luogo: String, etichetta: String, effetti: Array) -> Array:
 # --- Cambiare un identificativo dappertutto ---------------------------------------------------------------
 
 const CHIAVI := {
-	"luogo": {"valori": ["luogo", "verso", "sposta", "visitato", "scena_privata"], "elenchi": ["qualcuno_in", "qualcuno_attivo", "tutti_in", "luoghi"], "chiavi_di": ["luoghi"]},
+	"luogo": {"valori": ["luogo", "verso", "sposta", "visitato", "scena_privata"], "elenchi": ["qualcuno_in", "qualcuno_attivo", "tutti_in", "luoghi", "lati", "nuove"], "chiavi_di": ["luoghi"]},
 	"indizio": {"valori": ["indizio"], "elenchi": ["indizi"], "chiavi_di": []},
 	"fatto": {"valori": ["fatto", "togli_fatto"], "elenchi": ["fatti"], "chiavi_di": []},
 	"png": {"valori": ["incontra", "con", "png"], "elenchi": ["incontra", "alleati"], "chiavi_di": []},
