@@ -241,3 +241,54 @@ func _regole_casa() -> void:
 		Correttore.applica(a, _amb, x["mosse"])
 	_p.uguale([RegoleCasa.mancanze(a, _guarda(a)).size(), a["azioni"][0].get("nascosta", false), a["azioni"][0].get("importante", false), a["mappe"]["m"]["velo"], a["mappe"]["c"].has("uscite_anonime"), a["luoghi"]["archivio"]["aperto"]["condizione"], a["creature"]["s"].has("speciali"), _guarda(a).quanti(0)],
 		[0, true, true, true, false, {"ora_tra": ["09:00", "18:00"]}, not gurps, 0], "corrette, non manca piu' niente; l'azione che serve per finire e' importante")
+	_difese()
+
+
+## Chi le armi comuni non feriscono, e chi si rimargina, nei due sistemi.
+func _difese() -> void:
+	var gurps: bool = str(_amb.dati.get("sistema", "d100")) == "gurps"
+	var pistola: Dictionary = {"nome": "Revolver .38", "danno": "2d" if gurps else "1D10", "tipo": "pi" if gurps else "", "mischia": false, "trafigge": true, "abilita": "Armi da fuoco (Pistola)"}
+	var nat: Array = ["Revolver .38", "Torcia accesa", "Pugnale d'argento", "Coltello incantato", "Dinamite", "Frusta del fulmine"].map(func(n): return Difese.natura({"nome": n, "mischia": true, "tipo": "burn" if n.begins_with("Frusta") else ("imp" if n.begins_with("Pugnale") else "cr")}))
+	_p.uguale(nat, [["comuni", "mischia", "contundente"], ["fuoco"], ["argento", "comuni", "mischia", "trafigge"], ["magia"], ["esplosione"], ["elettrico"]], "la natura di un'arma dal nome e dal tipo")
+	_p.uguale(Difese.natura(pistola).slice(0, 2), ["comuni", "proiettile"], "un'arma da fuoco non e' di fuoco")
+	_p.uguale(["2D6+4", "2d-1", "1d-3", "1D10"].map(func(f): return Difese.minimo(f)), [6, 1, 1, 1], "il minimo dei dadi")
+	var car: Dictionary = {"ST": 12, "DX": 12, "IQ": 8, "HT": 12} if gurps else {"FOR": 60, "COS": 60, "TAG": 60, "DES": 60, "INT": 40, "POT": 50}
+	var tipo: Dictionary = {"nome": "Ombra", "caratteristiche": car, "pf_max": 20, "speciali": {"danni": {"comuni": "niente", "argento": "doppio", "fuoco": "pieno", "elettrico": "meta", "magia": "minimo"}, "rigenera": 3, "rigenera_ferma": ["fuoco"]}}
+	var c: Investigatore = Investigatore.crea(tipo, _amb)
+	_p.uguale([[pistola, 9], [{"nome": "Pugnale d'argento", "danno": "1D4"}, 3], [{"nome": "Torcia accesa"}, 5], [{"nome": "Taser"}, 5], [{"natura": ["magia"], "danno": "2D6+1"}, 9]].map(func(x): return Difese.riduci(c, x[0], x[1])), [0, 6, 5, 2, 3], "ogni arma fa quello che deve")
+	c.pf = 10
+	_p.uguale([Difese.rimargina(Dadi.new(1), c), Difese.rimargina(Dadi.new(1), c), c.pf], [0, 3, 13], "il fuoco ferma le ferite per un round, poi si richiudono")
+	c.pf = 19
+	_p.uguale([Difese.rimargina(Dadi.new(1), c), c.pf], [1, 20], "mai oltre il massimo")
+	# In uno scontro vero: a pistolettate non muore, col fuoco si'.
+	for prova in [["Revolver .38", false], ["Torcia accesa", true]]:
+		var morta: bool = false
+		for seme in range(12):
+			var a: Dictionary = _base()
+			a["ambientazione"] = "gurps_4e" if gurps else "cthulhu_7e"
+			a["creature"] = {"o": tipo.merged({"danno": "1" if gurps else "1", "abilita": {"Rissa": 1, "Combattere (Rissa)": 1, "Schivare": 1}, "schivata": 3}, true)}
+			a["scontri"] = {"s": {"nome": "Ombra", "creature": [{"tipo": "o", "numero": 1}], "vittoria": [{"fatto": "vinto"}]}}
+			var eroe: Investigatore = Investigatore.crea({"nome": "Bea", "caratteristiche": car, "pf_max": 60, "oggetti": [prova[0]], "abilita": {"Armi da fuoco (Pistola)": 16, "Ascia/Mazza": 16, "Armi da Fuoco (Pistola)": 80, "Combattere (Rissa)": 80}}, _amb)
+			var q := Partita.nuova(a, _amb, [eroe], Dadi.new(seme + 1))
+			var s: Scontro = Scontro.avvia(q, "s")
+			for i in range(60):
+				if s.finito:
+					break
+				var o: Array = s.opzioni()
+				var mie: Array = o.filter(func(x): return x.get("arma", "") == prova[0] and x.get("azione", "") in ["spara", "attacca"])
+				s.scegli(mie[0] if not mie.is_empty() else o[0])
+			morta = morta or s.esito == "vittoria"
+			if seme == 0 and not prova[1]:
+				_p.uguale(q.diario.any(func(v): return str(v.get("testo", "")).contains("ci vuole altro")), true, "il gioco lo dice, che quell'arma non serve")
+		_p.uguale(morta, prova[1], "contro chi le armi comuni non feriscono: %s" % prova[0])
+	# Il controllo dice quando nel modulo non c'e' niente che possa ferirlo.
+	var m: Dictionary = _base()
+	m["creature"] = {"o": tipo}
+	m["scontri"] = {"s": {"nome": "Ombra", "creature": [{"tipo": "o", "numero": 1}], "vittoria": [], "sconfitta": []}}
+	m["azioni"][0]["esiti"]["successo"].append({"scontro": "s"})
+	m["armi"] = {"Revolver .38": pistola}
+	_p.uguale(_testi(_guarda(m)).contains("non si può né ferire né evitare"), true, "nessuna arma e nessuna via di fuga: un avviso")
+	m["scontri"]["s"]["ritirata"] = "vicolo"
+	_p.uguale(_testi(_guarda(m)).contains("non c'è un'arma che ferisca"), true, "nessuna arma lo ferisce: una nota")
+	m["armi"]["Torcia accesa"] = {"nome": "Torcia accesa", "danno": "1D6"}
+	_p.uguale(_testi(_guarda(m)).contains("non c'è un'arma che ferisca"), false, "con una torcia la nota sparisce")

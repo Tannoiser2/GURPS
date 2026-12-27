@@ -512,7 +512,9 @@ func _che_restava(insieme: Array) -> void:
 ## Nello scontro si combatte con giudizio, e chi e' messo male scappa.
 static func scelta_scontro(s: Scontro, opzioni: Array) -> Dictionary:
 	var inv: Investigatore = s._investigatore(s.attesa.get("chi", ""))
-	if inv != null and inv.pf * 3 <= inv.pf_max:
+	# Messo male, o senza niente che possa ferire quello che ha davanti.
+	var inutile: bool = inv != null and str(s.attesa.get("tipo", "")) != "risposta" and s.creature_in_piedi().all(func(c): return s.armi_di(inv).all(func(a): return Difese.effetto(c, a["arma"]) == "niente"))
+	if inv != null and (inv.pf * 3 <= inv.pf_max or inutile):
 		for o in opzioni:
 			if o.get("azione", "") == "fuggi":
 				return o

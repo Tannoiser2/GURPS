@@ -81,6 +81,7 @@ static func attacco_mischia(dadi: Dadi, attaccante: Investigatore, difensore: In
 		var d: int = danno(dadi, arma.get("danno", "1D3"), attaccante.bonus_danno, estremo and opzioni.get("danno_estremo", true), arma.get("trafigge", false))
 		esito["esito"] = "colpito"
 		esito["estremo"] = estremo
+		d = Difese.riduci(difensore, arma, d)
 		esito["ferite"] = applica_danno(dadi, difensore, d, opzioni.get("ignora_armatura", false))
 		esito["danno"] = esito["ferite"]["danno"]
 	elif risposta == SCHIVATA and grado_att > Prove.FALLIMENTO:
@@ -91,6 +92,7 @@ static func attacco_mischia(dadi: Dadi, attaccante: Investigatore, difensore: In
 		var dc: int = danno(dadi, arma_c.get("danno", "1D3"), difensore.bonus_danno, false, false)
 		esito["esito"] = "contrattacco"
 		esito["danno_al_attaccante"] = dc
+		dc = Difese.riduci(attaccante, arma_c, dc)
 		esito["ferite_attaccante"] = applica_danno(dadi, attaccante, dc)
 	return esito
 
@@ -164,6 +166,7 @@ static func spara(dadi: Dadi, tiratore: Investigatore, bersaglio: Investigatore,
 			# Le armi da fuoco non aggiungono il Bonus al Danno.
 			var d: int = danno(dadi, formula, "0", estremo, arma.get("trafigge", true))
 			colpo["estremo"] = estremo
+			d = Difese.riduci(bersaglio, arma.merged({"mischia": false}), d)
 			colpo["ferite"] = applica_danno(dadi, bersaglio, d, opzioni.get("ignora_armatura", false))
 			colpo["danno"] = colpo["ferite"]["danno"]
 			totale += colpo["danno"]
@@ -285,6 +288,11 @@ static func _livello_arma(chi: Investigatore, arma: Dictionary, predefinita: Str
 
 ## Il danno di un'arma GURPS: "sw+2", "thr", "2d+1"; la ST di chi colpisce.
 static func _danno_gurps(dadi: Dadi, chi: Investigatore, arma: Dictionary) -> int:
+	return maxi(dadi.tira(_formula_gurps(chi, arma))["totale"], 0)
+
+
+## La formula in dadi: "sw+2" con la ST di chi colpisce.
+static func _formula_gurps(chi: Investigatore, arma: Dictionary) -> String:
 	var formula: String = str(arma.get("danno", "thr-1"))
 	var st: int = chi.car("ST")
 	var riga: Array = GurpsPersonaggio.DANNO_BASE[clampi(st, 1, 30)]
@@ -295,7 +303,7 @@ static func _danno_gurps(dadi: Dadi, chi: Investigatore, arma: Dictionary) -> in
 			var resto: String = f.substr(codice[0].length())
 			f = "%dd%+d" % [base[0], base[1] + (int(resto) if not resto.is_empty() else 0)]
 			break
-	return maxi(dadi.tira(f)["totale"], 0)
+	return f
 
 
 ## La difesa attiva: schivata, oppure parata con l'arma in mano.
@@ -343,7 +351,7 @@ static func _mischia_gurps(dadi: Dadi, attaccante: Investigatore, difensore: Inv
 			if r["riuscito"]:
 				esito["esito"] = "evitato"
 				return esito
-	var punti: int = _danno_gurps(dadi, attaccante, arma)
+	var punti: int = Difese.riduci(difensore, arma.merged({"danno": _formula_gurps(attaccante, arma)}, true), _danno_gurps(dadi, attaccante, arma))
 	esito["esito"] = "colpito"
 	esito["ferite"] = _ferita_gurps(dadi, difensore, punti, opzioni.get("ignora_armatura", false), str(arma.get("tipo", "cr")))
 	esito["danno"] = esito["ferite"]["danno"]
@@ -376,7 +384,7 @@ static func _spara_gurps(dadi: Dadi, tiratore: Investigatore, bersaglio: Investi
 	for i in range(colpi):
 		var colpo := {"tiro": _come_prova(att), "colpito": i < a_segno, "danno": 0, "estremo": att["livello"] == GurpsTiri.CRITICO, "ferite": {}}
 		if i < a_segno and not bersaglio.morto:
-			var punti: int = _danno_gurps(dadi, tiratore, arma)
+			var punti: int = Difese.riduci(bersaglio, arma.merged({"mischia": false, "danno": _formula_gurps(tiratore, arma)}, true), _danno_gurps(dadi, tiratore, arma))
 			colpo["ferite"] = _ferita_gurps(dadi, bersaglio, punti, opzioni.get("ignora_armatura", false), str(arma.get("tipo", "pi")))
 			colpo["danno"] = colpo["ferite"]["danno"]
 			totale += colpo["danno"]

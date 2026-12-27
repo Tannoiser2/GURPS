@@ -897,6 +897,14 @@ func _persone() -> void:
 	for c in _voci("creature"):
 		if not _produttori.has("creatura:" + c):
 			_segnala(NOTA, "Persone e regole", "%s non compare in nessuno scontro." % maiuscola(nome("creatura", c)), "", "creature", c)
+		var speciali: Dictionary = av["creature"][c].get("speciali", {})
+		if speciali.get("danni", {}).get("comuni", "") == "niente" and not speciali.has("debolezza") and not _armi_del_modulo().any(func(a): return Difese.ferisce(speciali, a)):
+			var chiusi: Array = _voci("scontri").keys().filter(func(s): return not av["scontri"][s].has("ritirata") and av["scontri"][s].get("creature", []).any(func(x): return str(x.get("tipo", "")) == c))
+			var rimedio: String = " Serve del fuoco, un'arma incantata, un incantesimo, una debolezza, o almeno una via di fuga."
+			if chiusi.is_empty():
+				_segnala(NOTA, "Persone e regole", "Nel modulo non c'è un'arma che ferisca %s." % nome("creatura", c), "Le armi comuni non gli fanno niente. Va bene se si deve fuggire o se si vince in un altro modo.", "creature", c)
+			else:
+				_segnala(AVVISO, "Persone e regole", "%s non si può né ferire né evitare." % maiuscola(nome("creatura", c)), "Le armi del modulo non gli fanno niente, e da %s non ci si può ritirare." % nome("scontro", chiusi[0]) + rimedio, "scontri", chiusi[0])
 	var gurps: bool = str(amb.dati.get("sistema", "d100")) == "gurps"
 	var visti: Dictionary = {}
 	for i in _elenco("investigatori"):
@@ -919,6 +927,20 @@ func _persone() -> void:
 
 
 # --- Mappe e immagini -----------------------------------------------------------------------------
+
+## Tutto quello con cui si puo' colpire: armi del modulo e oggetti che si
+## portano o si trovano, piu' la magia di chi conosce incantesimi.
+func _armi_del_modulo() -> Array:
+	var armi: Array = _voci("armi").values()
+	var oggetti: Array = stato["cose"].keys().filter(func(x): return x.begins_with("oggetto:")).map(func(x): return x.trim_prefix("oggetto:"))
+	for o in oggetti:
+		if not _voci("armi").has(o):
+			armi.append(amb.arma_per_nome(o))
+	for i in _elenco("investigatori"):
+		if not i.get("incantesimi", []).is_empty():
+			armi.append({"natura": ["magia", "fuoco"]})
+	return armi.filter(func(a): return not a.is_empty())
+
 
 func _mappe() -> void:
 	var sparse: Dictionary = {}

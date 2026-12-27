@@ -4772,6 +4772,49 @@
  "catalogo_armi": [
   {
    "cerca": [
+    "torcia accesa",
+    "torcia infuocata",
+    "tizzone"
+   ],
+   "arma": {
+    "nome": "Torcia accesa",
+    "danno": "1D6",
+    "abilita": "Combattere (Rissa)",
+    "mischia": true,
+    "trafigge": false
+   }
+  },
+  {
+   "cerca": [
+    "molotov",
+    "bottiglia incendiaria",
+    "bombe incendiarie"
+   ],
+   "arma": {
+    "nome": "Bottiglia incendiaria",
+    "danno": "2D6",
+    "abilita": "Lanciare",
+    "mischia": false,
+    "trafigge": false,
+    "colpi_round": 1,
+    "munizioni": 1
+   }
+  },
+  {
+   "cerca": [
+    "lama benedetta",
+    "lama incantata"
+   ],
+   "arma": {
+    "nome": "Lama benedetta",
+    "danno": "1D4+2",
+    "abilita": "Combattere (Rissa)",
+    "mischia": true,
+    "trafigge": true
+   }
+  },
+  {
+   "cerca": [
     "fucile .22",
     "carabina .22"
    ],

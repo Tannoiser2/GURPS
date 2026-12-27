@@ -225,11 +225,11 @@ static func _creature(av: Dictionary) -> Array:
 	var gurps: bool = str(av.get("ambientazione", "")) == "gurps_4e"
 	for c in av.get("creature", {}):
 		var x: Dictionary = av["creature"][c]
-		if x.has("speciali") or x.has("non_vivente") or not _c_e(NON_VIVI, str(x.get("nome", ""))):
+		if not Difese.solo_difese(x.get("speciali", {})) or x.has("non_vivente") or not _c_e(NON_VIVI, str(x.get("nome", ""))):
 			continue
 		var campi: Dictionary = {"non_vivente": true}
 		if not gurps:
-			campi["speciali"] = {"non_sviene": true}
+			campi["speciali"] = x.get("speciali", {}).merged({"non_sviene": true})
 		esito.append(_voce("creatura:" + c, "«%s» %s come una persona." % [x.get("nome", c), "si addormenta" if gurps else "può svenire"], "Non è vivo.", "La magia del sonno non lo tocca." if gurps else "Non sviene: a zero Punti Ferita è distrutto.",
 			[{"m": "casa", "cosa": "creatura", "id": c, "campi": campi}], "creature", c))
 	return esito

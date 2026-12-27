@@ -476,6 +476,11 @@ static func scelta_sensata(s: Scontro, opzioni: Array) -> Dictionary:
 			valore = 3.0 + float(Dadi.massimo(danno)) + (5.0 if o.get("mirato", false) else 0.0)
 		elif o.get("azione", "") == "libera":
 			valore = 50.0
+		if o.has("arma") and o.has("bersaglio") and s._creatura(o["bersaglio"]) != null:
+			# Dopo un colpo si capisce se quell'arma serve a qualcosa.
+			var chi: Investigatore = s._investigatore(s.attesa.get("chi", ""))
+			if chi != null:
+				valore *= {"niente": 0.01, "uno": 0.2, "minimo": 0.3, "meta": 0.6, "doppio": 1.8}.get(Difese.effetto(s._creatura(o["bersaglio"]), s._arma(chi, o["arma"])), 1.0)
 		if valore > punti:
 			punti = valore
 			migliore = o

@@ -2627,6 +2627,37 @@
  "catalogo_armi": [
   {
    "cerca": [
+    "torcia accesa",
+    "torcia infuocata",
+    "tizzone"
+   ],
+   "arma": {
+    "nome": "Torcia accesa",
+    "danno": "sw",
+    "tipo": "burn",
+    "abilita": "Ascia/Mazza",
+    "mischia": true
+   }
+  },
+  {
+   "cerca": [
+    "molotov",
+    "bottiglia incendiaria"
+   ],
+   "arma": {
+    "nome": "Bottiglia incendiaria",
+    "danno": "1d+1",
+    "tipo": "burn",
+    "abilita": "Lanciare",
+    "mischia": false,
+    "munizioni": 1,
+    "ricariche": 0,
+    "colpi_round": 1,
+    "rinculo": 1
+   }
+  },
+  {
+   "cerca": [
     "fucile a otturatore 7.62mm"
    ],
    "arma": {

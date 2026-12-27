@@ -89,7 +89,8 @@ static func avvia(p: Partita, id_scontro: String) -> Scontro:
 				var dati_s: Dictionary = tipo.duplicate(true)
 				dati_s["nome"] = superstite["nome"]
 				var c: Investigatore = Investigatore.crea(dati_s, p.ambientazione)
-				c.pf = int(superstite["pf"])
+				# Chi si rimargina, nel frattempo e' guarito.
+				c.pf = c.pf_max if c.has_meta("rigenera") else int(superstite["pf"])
 				s._aggiungi(c, tipo, id_tipo)
 		else:
 			var quante: int = int(schiera.get("numero", 1))
@@ -129,7 +130,7 @@ static func avvia(p: Partita, id_scontro: String) -> Scontro:
 
 func _aggiungi(c: Investigatore, tipo: Dictionary, id_tipo: String) -> void:
 	creature.append(c)
-	if Prove.gurps() and bool(tipo.get("persona", c.car("IQ") >= 7 and not tipo.has("speciali"))):
+	if Prove.gurps() and bool(tipo.get("persona", c.car("IQ") >= 7 and Difese.solo_difese(tipo.get("speciali", {})))):
 		c.set_meta("persona", true)
 	_tipi[c.nome] = tipo
 	_id_tipi[c.nome] = id_tipo
@@ -393,6 +394,10 @@ func _fine_round() -> void:
 			if chi.pf <= 0 and not chi.svenuto and not chi.morto:
 				if not GurpsCombattimento.resta_cosciente(partita.dadi, chi):
 					_nota("%s crolla privo di sensi." % chi.nome)
+	for c in creature:
+		var ripresi: int = Difese.rimargina(partita.dadi, c)
+		if ripresi > 0:
+			_nota("Le ferite di %s si richiudono (+%d Punti Ferita)." % [c.nome, ripresi])
 	for inv in investigatori:
 		if inv.morente:
 			Combattimento.tiro_morente(partita.dadi, inv)
@@ -558,9 +563,9 @@ func _attacca(inv: Investigatore, o: Dictionary) -> void:
 	match r["esito"]:
 		"colpito":
 			if r["danno"] > 0:
-				_racconta("ferito", c, inv, "%d danni" % r["danno"], r)
+				_racconta("ferito", c, inv, "%d danni%s" % [r["danno"], _come_regge(c, _arma(inv, o["arma"]))], r)
 			else:
-				_racconta("assorbito", c, inv, "colpo da %d contro corazza %d" % [r["ferite"].get("lordo", 0), c.armatura], r)
+				_regge(c, inv, _arma(inv, o["arma"]), "colpo da %d contro corazza %d" % [r["ferite"].get("lordo", 0), c.armatura], r)
 			_caduta(c)
 		"contrattacco":
 			_racconta("colpisce", c, inv, "%s contrattacca: %d danni a %s" % [c.nome, r["danno_al_attaccante"], inv.nome], r)
@@ -593,9 +598,9 @@ func _spara(inv: Investigatore, o: Dictionary) -> void:
 	if a_segno == 0:
 		_racconta("mancato", c, inv, spari, r)
 	elif r["danno_totale"] > 0:
-		_racconta("ferito", c, inv, "%s: %d danni" % [spari, r["danno_totale"]], r)
+		_racconta("ferito", c, inv, "%s: %d danni%s" % [spari, r["danno_totale"], _come_regge(c, _arma(inv, o["arma"]))], r)
 	else:
-		_racconta("assorbito", c, inv, "%s: %d contro corazza %d" % [spari, lordo, c.armatura], r)
+		_regge(c, inv, _arma(inv, o["arma"]), "%s: %d contro corazza %d" % [spari, lordo, c.armatura], r)
 	_caduta(c)
 
 
@@ -622,11 +627,11 @@ func _raffica(inv: Investigatore, o: Dictionary) -> void:
 		if c.morto:
 			break
 		var d: int = Combattimento.danno(partita.dadi, str(arma.get("danno", "1D10")), "0", false, false)
-		totale += int(Combattimento.applica_danno(partita.dadi, c, d)["danno"])
+		totale += int(Combattimento.applica_danno(partita.dadi, c, Difese.riduci(c, arma, d))["danno"])
 	if totale > 0:
 		_racconta("ferito", c, inv, "raffica di %d colpi, %d a segno: %d danni" % [colpi, a_segno, totale], r)
 	else:
-		_racconta("assorbito", c, inv, "raffica di %d colpi, %d a segno, fermati dalla corazza" % [colpi, a_segno], r)
+		_regge(c, inv, arma, "raffica di %d colpi, %d a segno, fermati dalla corazza" % [colpi, a_segno], r)
 	_caduta(c)
 
 
@@ -649,7 +654,7 @@ func _raffica_gurps(inv: Investigatore, c: Investigatore, arma: Dictionary, id_a
 	elif r["danno_totale"] > 0:
 		_racconta("ferito", c, inv, "raffica di %d colpi, %d a segno: %d danni" % [colpi, a_segno, r["danno_totale"]], tiro)
 	else:
-		_racconta("assorbito", c, inv, "raffica di %d colpi, %d a segno, fermati dall'armatura" % [colpi, a_segno], tiro)
+		_regge(c, inv, arma, "raffica di %d colpi, %d a segno, fermati dall'armatura" % [colpi, a_segno], tiro)
 	_caduta(c)
 
 
@@ -758,6 +763,7 @@ func _effetto_incantesimo(chi: Investigatore, b: Investigatore, inc: Dictionary,
 		"danno":
 			if b != null:
 				var punti: int = partita.dadi.tira(str(eff.get("danno", "1D6")))["totale"]
+				punti = Difese.riduci(b, {"natura": ["magia"], "danno": str(eff.get("danno", "1D6"))}, punti)
 				var f: Dictionary = Combattimento.applica_danno(partita.dadi, b, punti, true)
 				if da_creatura:
 					_nota("%s subisce %d danni dall'incantesimo" % [b.nome, f["danno"]])
@@ -962,17 +968,18 @@ func _addosso(chi: Investigatore, b: Investigatore, tipo: String, chiave: String
 func _danno_magico(chi: Investigatore, b: Investigatore, nome: String, eff: Dictionary, energia: int, da_creatura: bool) -> void:
 	var formula: String = GurpsMagia.formula_danno(eff, energia)
 	var tipo_danno: String = str(eff.get("danno_tipo", "burn"))
+	var fatto_di: Array = ["magia", "elettrico" if nome.to_lower().contains("fulmin") else "fuoco"] if tipo_danno == "burn" else (["magia", "acqua"] if nome.to_lower().contains("acqua") else ["magia"])
 	var danno: int = 0
 	var prova: Dictionary = {}
 	if eff.get("proiettile", false):
-		var r: Dictionary = Combattimento.spara(partita.dadi, chi, b, {"danno": formula, "tipo": tipo_danno, "abilita": GurpsMagia.PROIETTILE, "colpi_round": 1, "rinculo": 1}, {"colpi": 1})
+		var r: Dictionary = Combattimento.spara(partita.dadi, chi, b, {"danno": formula, "tipo": tipo_danno, "natura": fatto_di, "abilita": GurpsMagia.PROIETTILE, "colpi_round": 1, "rinculo": 1}, {"colpi": 1})
 		prova = r["colpi"][0]["tiro"]
 		if not r["colpi"][0]["colpito"]:
 			_nota("%s manca %s." % [nome, b.nome], prova)
 			return
 		danno = int(r["danno_totale"])
 	else:
-		danno = int(Combattimento.applica_danno(partita.dadi, b, maxi(partita.dadi.tira(formula)["totale"], 1), eff.get("ignora_rd", false), tipo_danno)["danno"])
+		danno = int(Combattimento.applica_danno(partita.dadi, b, Difese.riduci(b, {"natura": fatto_di, "danno": formula}, maxi(partita.dadi.tira(formula)["totale"], 1)), eff.get("ignora_rd", false), tipo_danno)["danno"])
 	if danno > 0:
 		_nota("%s colpisce %s: %d danni." % [nome, b.nome, danno], prova)
 	else:
@@ -983,7 +990,7 @@ func _danno_magico(chi: Investigatore, b: Investigatore, nome: String, eff: Dict
 		for altro in (attivi() if da_creatura else creature_in_piedi()):
 			if altro == b:
 				continue
-			var d: int = maxi(partita.dadi.tira(formula)["totale"], 1) / 3
+			var d: int = Difese.riduci(altro, {"natura": fatto_di, "danno": formula}, maxi(partita.dadi.tira(formula)["totale"], 1) / 3)
 			var f: Dictionary = Combattimento.applica_danno(partita.dadi, altro, d, false, tipo_danno)
 			if int(f["danno"]) > 0:
 				_nota("L'esplosione investe %s: %d danni." % [altro.nome, f["danno"]])
@@ -1096,6 +1103,20 @@ func _fuggi(inv: Investigatore) -> void:
 		_nota("%s riesce a fuggire" % inv.nome, r)
 	else:
 		_nota("%s non riesce a fuggire" % inv.nome, r)
+
+
+## "" oppure ", ma lo scalfisce appena": quando la natura della creatura conta.
+func _come_regge(c: Investigatore, arma: Dictionary) -> String:
+	var come: String = Difese.racconta(c, arma)
+	return "" if come.is_empty() else ", " + come
+
+
+## Un colpo a segno che non fa niente: per la corazza, o perche' quell'arma non lo tocca.
+func _regge(c: Investigatore, inv: Investigatore, arma: Dictionary, corazza: String, r: Dictionary) -> void:
+	if Difese.effetto(c, arma) == "niente":
+		_nota("%s va a segno, e %s non se ne accorge neanche. Contro di lui le armi così non servono: ci vuole altro%s." % ["Il colpo di %s" % inv.nome, c.nome, ", oppure bisogna andarsene" if definizione.has("ritirata") else ""], r)
+		return
+	_racconta("assorbito", c, inv, corazza, r)
 
 
 func _caduta(c: Investigatore) -> void:

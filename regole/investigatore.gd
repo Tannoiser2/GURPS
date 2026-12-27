@@ -133,6 +133,7 @@ static func crea(dati: Dictionary, ambientazione: Ambientazione = null) -> Inves
 	var tratti: Dictionary = dati.get("speciali", {})
 	if tratti.get("corazza_logora", false):
 		inv.set_meta("corazza_logora", true)
+	Difese.prepara(inv, tratti)
 	if tratti.get("non_sviene", false):
 		inv.set_meta("non_sviene", true)
 	inv.oggetti = dati.get("oggetti", []).duplicate()
@@ -186,6 +187,7 @@ static func _crea_gurps(inv: Investigatore, dati: Dictionary) -> void:
 	inv.pedina = str(dati.get("pedina", ""))
 	inv.eta = int(dati.get("eta", 0))
 	var tratti: Dictionary = dati.get("speciali", {})
+	Difese.prepara(inv, tratti)
 	if tratti.get("non_sviene", false):
 		inv.set_meta("non_sviene", true)
 	if dati.has("schivata"):
