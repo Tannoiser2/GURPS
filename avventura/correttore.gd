@@ -8,7 +8,7 @@ extends RefCounted
 ##   {"tipo": "correggi", "gruppo", "chiave", "titolo", "perche", "proposta",
 ##    "mosse": [...], "sezione", "id", "pagina": 0}
 
-const GRUPPI := [["strade", "Strade"], ["blocchi", "Blocchi"], ["scontri", "Scontri"], ["indizi", "Indizi"], ["altro", "Altro"]]
+const GRUPPI := [["strade", "Strade"], ["blocchi", "Blocchi"], ["scontri", "Scontri"], ["indizi", "Indizi"], ["casa", "Regole della casa"], ["altro", "Altro"]]
 
 var av: Dictionary
 var amb: Ambientazione
@@ -39,6 +39,9 @@ func proponi(collaudo: Collaudo = null) -> Array:
 		elif not _fatte.has(c["chiave"]):
 			_fatte[c["chiave"]] = true
 			elenco.append(c)
+	for x in RegoleCasa.mancanze(av, _v, file):
+		_fatte[x["chiave"]] = true
+		elenco.append(_nuova("casa", x["chiave"], x["testo"], x["perche"], x["proposta"], x["mosse"], x["sezione"], x["id"]))
 	# Quello che e' solo la conseguenza di un altro problema sparisce con lui.
 	if not a_mano.is_empty() and not elenco.is_empty():
 		var copia: Dictionary = av.duplicate(true)
@@ -65,6 +68,8 @@ static func applica(a: Dictionary, ambientazione: Ambientazione, mosse: Array, i
 	var v := Verificatore.new(a, ambientazione, immagini)
 	for m in mosse:
 		match m["m"]:
+			"casa":
+				RegoleCasa.applica(a, m, immagini)
 			"rimedio":
 				v.ripara(m["r"], str(m.get("scelta", "")))
 			"uscita":

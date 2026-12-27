@@ -12,7 +12,7 @@ func _init(prove: Object) -> void:
 
 func _base() -> Dictionary:
 	var d: String = "Una stanza con quattro mura e molta polvere dappertutto."
-	return {"id": "prova", "titolo": "Prova", "inizio": {"luogo": "atrio", "testo": "Si comincia."},
+	return {"id": "prova", "titolo": "Prova", "inizio": {"luogo": "atrio", "ora": "09:00", "testo": "Si comincia."},
 		"luoghi": {
 			"atrio": {"nome": "Atrio", "zona": "casa", "descrizione": d, "uscite": [{"verso": "studio", "minuti": 1}, {"verso": "cripta", "minuti": 5, "condizione": {"indizio": "chiave"}}]},
 			"studio": {"nome": "Studio", "zona": "casa", "descrizione": d, "uscite": [{"verso": "atrio", "minuti": 1}]},
@@ -211,3 +211,33 @@ func esegui() -> void:
 	Verificatore.togli(a, "luogo", "atrio")
 	Porte.pulisci(a, "m")
 	_p.uguale(a["mappe"]["m"]["porte"], [], "senza il luogo sparisce la porta")
+	_regole_casa()
+
+
+## Le regole della casa: che cosa manca, e che una volta messo a posto non lo dice piu'.
+func _regole_casa() -> void:
+	var gurps: bool = str(_amb.dati.get("sistema", "d100")) == "gurps"
+	var a: Dictionary = _base()
+	a["ambientazione"] = "gurps_4e" if gurps else "cthulhu_7e"
+	a["inizio"].erase("ora")
+	a["mappe"] = {"m": {"titolo": "Casa", "file": "", "zone": ["casa"], "velo": false}, "c": {"titolo": "Città", "file": "", "zone": ["citta"]}}
+	for l in [["atrio", 0.2], ["studio", 0.5], ["cripta", 0.8]]:
+		a["luoghi"][l[0]]["mappa"] = {"m": [l[1], 0.5]}
+	a["luoghi"]["archivio"] = {"nome": "L'archivio di Stato", "zona": "citta", "descrizione": "Faldoni fino al soffitto, e una scala.", "mappa": {"c": [0.2, 0.2]}, "uscite": [{"verso": "atrio", "minuti": 30}]}
+	a["luoghi"]["banca"] = {"nome": "La banca", "zona": "citta", "descrizione": "Sportelli di ottone, tutti lucidi.", "mappa": {"c": [0.6, 0.2]}, "uscite": [{"verso": "atrio", "minuti": 30}], "aperto": {"condizione": {"ora_tra": ["09:00", "13:00"]}}}
+	a["luoghi"]["atrio"]["uscite"].append_array([{"verso": "archivio", "minuti": 30}, {"verso": "banca", "minuti": 30}])
+	a["luoghi"]["studio"]["nome"] = "La biblioteca"
+	a["creature"] = {"s": {"nome": "Scheletro", "caratteristiche": {}}, "u": {"nome": "Uomo", "caratteristiche": {}}}
+	for i in range(12):
+		a["azioni"].append({"id": "x%d" % i, "luogo": "studio", "etichetta": "Guarda il libro %d" % i, "esiti": {"sempre": [{"testo": "Niente."}]}})
+	var v: Verificatore = _guarda(a)
+	var chiavi: Array = RegoleCasa.mancanze(a, v).map(func(x): return x["chiave"])
+	_p.uguale(chiavi, ["casa:mappa:m", "casa:ora", "casa:orario:archivio", "casa:nascoste", "casa:creatura:s"], "regole della casa: quello che manca")
+	_p.uguale(v.problemi.filter(func(x): return x["categoria"] == "Regole della casa").size(), 5, "le regole della casa sono note del controllo")
+	var c := Correttore.new(a, _amb)
+	var pronte: Array = c.proponi().filter(func(x): return x["gruppo"] == "casa")
+	_p.uguale(pronte.size(), 5, "e correzioni pronte")
+	for x in pronte:
+		Correttore.applica(a, _amb, x["mosse"])
+	_p.uguale([RegoleCasa.mancanze(a, _guarda(a)).size(), a["azioni"][0].get("nascosta", false), a["azioni"][0].get("importante", false), a["mappe"]["m"]["velo"], a["mappe"]["c"].has("uscite_anonime"), a["luoghi"]["archivio"]["aperto"]["condizione"], a["creature"]["s"].has("speciali"), _guarda(a).quanti(0)],
+		[0, true, true, true, false, {"ora_tra": ["09:00", "18:00"]}, not gurps, 0], "corrette, non manca piu' niente; l'azione che serve per finire e' importante")

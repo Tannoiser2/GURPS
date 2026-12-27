@@ -14,7 +14,7 @@ extends RefCounted
 const ERRORE := 0
 const AVVISO := 1
 const NOTA := 2
-const CATEGORIE := ["Strade chiuse", "Indizi", "Riferimenti", "Da rileggere", "Persone e regole", "Mappe e immagini"]
+const CATEGORIE := ["Strade chiuse", "Indizi", "Riferimenti", "Da rileggere", "Persone e regole", "Mappe e immagini", "Regole della casa"]
 const RAMI_RIUSCITA := ["successo", "arduo", "estremo"]
 ## Chiavi di effetti e condizioni che indicano qualcosa di definito altrove.
 const TABELLE := {"indizio": "indizi", "luogo": "luoghi", "scontro": "scontri", "finale": "finali", "png": "png", "documento": "documenti", "orologio": "orologi", "creatura": "creature", "scena": "scene", "inseguimento": "inseguimenti"}
@@ -51,6 +51,8 @@ func esamina() -> Array:
 	_testi()
 	_persone()
 	_mappe()
+	for x in RegoleCasa.mancanze(av, self):
+		_segnala(NOTA, "Regole della casa", x["testo"], x["perche"], x["sezione"], x["id"], [{"nome": "Metti a posto", "tipo": "casa", "mosse": x["mosse"]}])
 	problemi.sort_custom(func(a, b): return a["livello"] < b["livello"] if a["livello"] != b["livello"] else CATEGORIE.find(a["categoria"]) < CATEGORIE.find(b["categoria"]))
 	return problemi
 
@@ -1018,6 +1020,9 @@ func ripara(r: Dictionary, scelta: String = "") -> Array:
 					if str(av[r["tabella"]][i].get("id", av[r["tabella"]][i].get("nome", ""))) == r["id"]:
 						av[r["tabella"]].remove_at(i)
 						break
+		"casa":
+			for m in r["mosse"]:
+				RegoleCasa.applica(av, m, file)
 		"togli_mappa":
 			av["luoghi"][r["id"]]["mappa"].erase(r["mappa"])
 		"unisci":
