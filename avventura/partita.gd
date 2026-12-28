@@ -363,7 +363,7 @@ func _azioni_disponibili(inv: Investigatore) -> Array:
 		elenco.append(a)
 	if qui_chiuso:
 		var riapre: int = prossima_apertura(luogo_di(inv))
-		if riapre >= 0:
+		if riapre >= 0 and _prima_della_sveglia(minuti, riapre) == riapre:
 			var assoluto: int = _assoluti() - minuti + riapre
 			elenco.append({"id": "_aspetta_apertura", "luogo": luogo_di(inv), "regola": true, "minuti": 0, "una_volta": false,
 				"etichetta": "Aspettate che apra (%s)" % _quando_testo(riapre),
@@ -690,7 +690,7 @@ func _avvisa_stanchezza(inv: Investigatore, ore_prima: int) -> void:
 ## Dove si puo' dormire qui: "letto" (albergo, casa), "casa" (si torna a
 ## casa per la notte), "fortuna" (all'addiaccio, su una poltrona) o "".
 ## Il modulo lo dice con "dormire": {"luoghi": {id: tipo}, "casa_in": [zone],
-## "zone_fortuna": [zone]}; senza, si puo' dormire ovunque.
+## "zone_fortuna": [zone], "sveglia": [giorno, "hh:mm"]}; senza, si puo' dormire ovunque.
 func dove_dormire(inv: Investigatore) -> String:
 	var regole: Dictionary = avventura.get("dormire", {})
 	if regole.is_empty():
@@ -713,8 +713,18 @@ func _fine_sonno(inv: Investigatore) -> int:
 	var ora_del_giorno: int = assoluto % 1440
 	if ora_del_giorno >= 19 * 60 or ora_del_giorno < 5 * 60:
 		var mattina: int = assoluto - ora_del_giorno + 7 * 60 + (1440 if ora_del_giorno >= 19 * 60 else 0)
-		return t + (mattina - assoluto)
-	return t + 8 * 60
+		return _prima_della_sveglia(t, t + (mattina - assoluto))
+	return _prima_della_sveglia(t, t + 8 * 60)
+
+
+## "dormire": {"sveglia": [giorno, "hh:mm"]}: c'e' un treno da prendere, e chi
+## dorme non lo perde.
+func _prima_della_sveglia(da: int, fino: int) -> int:
+	var quando: Array = avventura.get("dormire", {}).get("sveglia", [])
+	if quando.size() < 2:
+		return fino
+	var suona: int = _momento(quando) - (_assoluti() - minuti)
+	return suona if da < suona and suona < fino else fino
 
 
 ## {"dormi": tipo}: chi e' qui dorme. Nel letto (o a casa) si recupera 1 PF
@@ -1464,7 +1474,8 @@ func applica(effetti: Array, inv: Investigatore = null) -> void:
 		if e.has("orologio"):
 			_avanza_orologio(e["orologio"][0], int(e["orologio"][1]), inv)
 		if e.has("sposta"):
-			for bersaglio in _bersagli(e.get("chi", "presenti"), inv):
+			var viaggia: String = "tutti" if not e.has("chi") and inv != null and _senza_ritorno(luogo_di(inv), str(e["sposta"])) else "presenti"
+			for bersaglio in _bersagli(e.get("chi", viaggia), inv):
 				posizioni[bersaglio.nome] = e["sposta"]
 				tempo_personale[bersaglio.nome] = minuti
 			_scrivi("spostamento", luogo(e["sposta"]).get("nome", e["sposta"]), {"luogo": e["sposta"]})
@@ -1564,15 +1575,56 @@ func applica(effetti: Array, inv: Investigatore = null) -> void:
 
 func chiudi_scontro(esito: String, combattenti: Array = []) -> void:
 	var definizione: Dictionary = avventura.get("scontri", {}).get(scontro_richiesto, {})
+	var quale: String = scontro_richiesto
 	_scrivi("scontro_fine", esito, {"scontro": scontro_richiesto})
 	scontro_richiesto = ""
 	var effetti: Variant = definizione.get(esito + "_esito", definizione.get(esito, []))
+	if esito != "vittoria":
+		_riapri_scontro(quale, effetti if typeof(effetti) == TYPE_ARRAY else [])
 	# Quello che segue lo scontro riguarda chi ha combattuto, non chi era altrove.
 	_coinvolti = combattenti.map(func(m): return m.nome)
 	applica(effetti if typeof(effetti) == TYPE_ARRAY else [], null)
 	_coinvolti = []
 	sincronizza()
 	_controlla_eventi(null)
+
+
+## Si vola in Egitto, e chi e' rimasto al villino non avrebbe piu' modo di
+## arrivarci: un viaggio che nessuno puo' rifare si fa tutti insieme.
+func _senza_ritorno(da: String, a: String) -> bool:
+	var strade: Dictionary = {}
+	for l in avventura.get("luoghi", {}):
+		strade[l] = avventura["luoghi"][l].get("uscite", []).map(func(u): return str(u.get("verso", "")))
+	for z in avventura.get("azioni", []):
+		if z.get("una_volta", true):
+			continue
+		for ramo in z.get("esiti", {}).values():
+			for e in ramo:
+				if typeof(e) == TYPE_DICTIONARY and e.has("sposta"):
+					for l in ([str(z["luogo"])] if str(z.get("luogo", "")) != "" else strade.keys()):
+						strade[l] = strade.get(l, []) + [str(e["sposta"])]
+	var visti: Dictionary = {da: true}
+	var coda: Array = [da]
+	while not coda.is_empty():
+		for v in strade.get(coda.pop_back(), []):
+			if v == a:
+				return false
+			if not visti.has(v):
+				visti[v] = true
+				coda.append(v)
+	return a != da
+
+
+## Chi scappa, o viene ricacciato indietro, puo' tornare: l'azione che apriva
+## lo scontro si puo' rifare (i nemici restano feriti come li hanno lasciati).
+## Se invece la fuga o la sconfitta hanno conseguenze scritte nel modulo, la
+## storia va avanti da li'.
+func _riapri_scontro(quale: String, effetti: Array) -> void:
+	if effetti.any(func(e): return typeof(e) == TYPE_DICTIONARY and (e.has("fatto") or e.has("finale") or e.has("scontro"))):
+		return
+	for a in avventura.get("azioni", []):
+		if azioni_fatte.has(a["id"]) and a.get("esiti", {}).values().any(func(ramo): return typeof(ramo) == TYPE_ARRAY and ramo.any(func(e): return typeof(e) == TYPE_DICTIONARY and str(e.get("scontro", "")) == quale)):
+			azioni_fatte.erase(a["id"])
 
 
 ## Chiude l'inseguimento: "seminati" o "raggiunti" quando si scappa,
@@ -2248,7 +2300,8 @@ func azioni_di_regola(inv: Investigatore) -> Array:
 			"esiti": {"successo": [{"rifletti": true}], "fallimento": [{"testo": "Non vi viene in mente niente. Forse bisogna guardare con altri occhi, o dire che cosa volete fare."}]}})
 	# Dormire: dove si puo', la sera o quando si e' stanchi o feriti.
 	var tipo_sonno: String = dove_dormire(inv)
-	var sera: bool = _fine_sonno(inv) - tempo_di(inv) != 8 * 60
+	var ora_ora: int = (_assoluti() - minuti + tempo_di(inv)) % 1440
+	var sera: bool = ora_ora >= 19 * 60 or ora_ora < 5 * 60
 	var serve: bool = (sera and ore_sveglio(inv) >= 12) or stanchezza(inv) > 0 or inv.pf < inv.pf_max or inv.follia_temporanea
 	if not tipo_sonno.is_empty() and serve and avventura.get("riposo", true):
 		var etichetta: String = {"casa": "Tornate a casa a dormire", "fortuna": "Dormite alla meglio, qui"}.get(tipo_sonno, "Dormite qui")

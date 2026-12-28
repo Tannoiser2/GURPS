@@ -38,7 +38,11 @@ var _intuite: Dictionary = {}   # azione nascosta -> le e' venuta in mente?
 var _ultima: Dictionary = {}    # l'ultima cosa fatta: {"tipo", "id", "perche"}
 var _parole: Dictionary = {}    # luogo -> parole che lo fanno riconoscere
 var _chiude: Dictionary = {}
+var _attese: Dictionary = {}    # azioni che fanno solo passare il tempo
 var _indizi_noti: int = 0
+var _aspettato: int = -100000
+var _verso_meta: Dictionary = {}    # luogo -> passi fatti per arrivarci dall'ultima novita'
+var _a_vuoto_qui: Dictionary = {}   # luogo -> quante volte l'hanno trovato chiuso o deserto
 
 
 func _init(partita: Partita, dadi: Dadi, quale: String) -> void:
@@ -58,7 +62,24 @@ func _init(partita: Partita, dadi: Dadi, quale: String) -> void:
 		for ramo in a.get("esiti", {}):
 			if typeof(a["esiti"][ramo]) == TYPE_ARRAY and a["esiti"][ramo].any(func(e): return typeof(e) == TYPE_DICTIONARY and e.has("finale")):
 				_chiude[a["id"]] = true
+		if _solo_attesa(a):
+			_attese[a["id"]] = true
 	_prima = _firma()
+
+
+## "Vai a dormire", "Lascia passare i giorni": non e' una cosa da provare
+## appena la si vede, si fa quando non c'e' altro o quando e' ora.
+static func _solo_attesa(a: Dictionary) -> bool:
+	var aspetta: bool = false
+	for ramo in a.get("esiti", {}):
+		for e in a["esiti"][ramo]:
+			if typeof(e) != TYPE_DICTIONARY:
+				continue
+			if e.has("aspetta_fino"):
+				aspetta = true
+			elif ["fatto", "indizio", "oggetto", "documento", "finale", "scontro", "incontra"].any(func(k): return e.has(k)):
+				return false
+	return aspetta
 
 
 ## Le parole dei nomi, senza quelle che stanno in troppi luoghi. Un luogo si
@@ -123,6 +144,7 @@ func osserva() -> void:
 			_vuoto += 1
 		return
 	_ferme = 0
+	_verso_meta = {}
 	if _vuoto >= A_VUOTO and p.finale.is_empty():
 		var luoghi: Array = _giro_vuoto.keys()
 		luoghi.sort_custom(func(a, b): return _giro_vuoto[a] > _giro_vuoto[b])
@@ -172,7 +194,7 @@ func gioca() -> String:
 				continue
 			azioni[a["id"]] = a
 			chi[a["id"]] = (chi.get(a["id"], []) + [m]) if _personali.has(a["id"]) else insieme
-			if not provate.has(a["id"]):
+			if not provate.has(a["id"]) and not _attese.has(a["id"]) and str(a.get("luogo", "")) != "":
 				_viste[a["id"]] = qui
 	# Una cosa nascosta viene in mente se quello che si e' letto qui la nomina.
 	if p.indagine_libera:
@@ -181,8 +203,9 @@ func gioca() -> String:
 				azioni[a["id"]] = a
 				chi[a["id"]] = insieme
 	# Chiuso, o di notte non c'e' nessuno: ci si torna di giorno.
-	if p.chiuso(qui) or (_notte() and azioni.is_empty()):
+	if p.chiuso(qui) or (_notte() and azioni.is_empty() and int(_a_vuoto_qui.get(qui, 0)) < 3):
 		_chiusi[qui] = true
+		_a_vuoto_qui[qui] = int(_a_vuoto_qui.get(qui, 0)) + 1
 	else:
 		_chiusi.erase(qui)
 	if _cura(capo, regole):
@@ -190,10 +213,15 @@ func gioca() -> String:
 	var buone: Array = []
 	for id in azioni:
 		var a: Dictionary = azioni[id]
-		if a.get("rara", false) or _chiude.has(id):
+		if a.get("rara", false) or _chiude.has(id) or _attese.has(id):
 			continue
 		if _ha_senso(a, chi[id]):
 			buone.append(a)
+	if _ferme >= SI_ARRENDE * 3:
+		_che_restava(insieme)
+		return "bloccati in " + qui
+	if _e_ora_di_chiudere() and _verso_la_fine(capo, qui, azioni, chi, regole):
+		return ""
 	var mete: Dictionary = _mete(capo, qui)
 	var chiama: bool = not _caldi.is_empty() and mete.values().any(func(m): return m["caldo"])
 	# Restare o andare: dipende dal gruppo.
@@ -243,6 +271,13 @@ func gioca() -> String:
 		if _chiude.has(id) and not provate.has(id) and strade.has(_viste[id]) and _viste[id] != qui and _d.d(3) > 1:
 			_vai(capo, qui, strade[_viste[id]]["passo"], _viste[id])
 			return ""
+	# Non c'e' altro da fare: si lascia passare il tempo.
+	for id in azioni:
+		if _attese.has(id) and not a_letto_da_poco():
+			_aspettato = p.minuti
+			_fai(azioni[id], chi[id], qui)
+			_ultima = {"tipo": "attesa", "id": qui, "perche": "tempo", "persa": _vuoto > 0 or int(provate[id]) > 1}
+			return ""
 	# Prima di arrendersi si torna da chi li ha mandati a dire com'e' andata.
 	if _vuoto >= A_VUOTO:
 		for a in p.avventura.get("azioni", []):
@@ -262,12 +297,74 @@ func gioca() -> String:
 	return _a_vuoto(capo, qui, strade, regole, azioni.values(), chi)
 
 
+func a_letto_da_poco() -> bool:
+	return p.minuti - _aspettato < 60
+
+
+## Un gruppo vero sa perche' e' li' ("bisogna prendere quel treno"): quando non
+## scopre piu' niente, o il tempo stringe, va a concludere.
+func _e_ora_di_chiudere() -> bool:
+	var massimo: float = float(p.avventura.get("collaudo", {}).get("minuti", 24 * 60))
+	return _ferme >= {"scrupolosi": 24, "curiosi": 18, "diretti": 12}[stile] or p.minuti > massimo * 0.7
+
+
+## Verso un'azione che chiude la storia: ci si va, e se e' presto si aspetta l'ora.
+func _verso_la_fine(capo: Investigatore, qui: String, azioni: Dictionary, chi: Dictionary, regole: Array) -> bool:
+	var strade: Dictionary = _strade(capo, qui)
+	var dopo: Dictionary = {}
+	for a in p.avventura.get("azioni", []):
+		var id: String = a["id"]
+		var l: String = str(a.get("luogo", ""))
+		if not _chiude.has(id) or a.get("rara", false) or a.get("nascosta", false) or int(provate.get(id, 0)) >= 2:
+			continue
+		if azioni.has(id):
+			_fai(a, chi[id], qui)
+			return true
+		if not l.is_empty() and not strade.has(l):
+			continue
+		var fra: int = _fra_quanto(a, capo)
+		if fra >= 0 and (dopo.is_empty() or fra < dopo["fra"]):
+			dopo = {"fra": fra, "luogo": l}
+	if dopo.is_empty():
+		return false
+	if not dopo["luogo"].is_empty() and dopo["luogo"] != qui:
+		_vai(capo, qui, strade[dopo["luogo"]]["passo"], dopo["luogo"])
+		return true
+	for a in regole:
+		if a["id"] == "_aspetta_apertura":
+			_ultima = {"tipo": "attesa", "id": qui, "perche": "tempo"}
+			p.esegui(a["id"], capo)
+			return true
+	if dopo["fra"] > 0:
+		# Sulla panchina della stazione, con un libro.
+		_ultima = {"tipo": "attesa", "id": qui, "perche": "tempo"}
+		p.impegna(p.insieme_a(capo), dopo["fra"], capo)
+		return true
+	return false
+
+
+## Fra quanti minuti si potra' fare, entro un giorno; -1 se non basta aspettare.
+func _fra_quanto(a: Dictionary, capo: Investigatore) -> int:
+	var adesso: int = p.minuti
+	var trovato: int = -1
+	for mezzora in range(0, 49):
+		p.minuti = adesso + mezzora * 30
+		if p.valuta(a.get("condizione", {}), capo):
+			trovato = mezzora * 30
+			break
+	p.minuti = adesso
+	return trovato
+
+
 ## Vale la pena? Le cose nuove si'; un tiro fallito si ritenta con un altro, o
 ## due volte; quello che si puo' rifare sempre, solo se intanto e' cambiato qualcosa.
 func _ha_senso(a: Dictionary, chi: Array) -> bool:
 	var volte: int = int(provate.get(a["id"], 0))
 	if volte == 0:
 		return true
+	# Uno scontro lasciato a meta': ci si torna, ma prima ci si rimette in sesto.
+	if a.get("una_volta", true) and a.get("esiti", {}).values().any(func(ramo): return ramo.any(func(e): return typeof(e) == TYPE_DICTIONARY and e.has("scontro"))):
+		return volte < 4 and (_ferme >= 10 or chi.all(func(m): return m.pf * 2 > m.pf_max))
 	if riuscite.has(a["id"]) or not a.has("prova"):
 		return false
 	var gia: Array = _provata_da.get(a["id"], [])
@@ -407,6 +504,9 @@ func _mete(capo: Investigatore, qui: String) -> Dictionary:
 	for l in strade:
 		if l == qui:
 			continue
+		# Ci hanno gia' provato tante volte e la strada non li porta li'.
+		if int(_verso_meta.get(l, 0)) >= 10:
+			continue
 		if _chiusi.has(l) and (p.chiuso(l) or _notte()):
 			continue
 		var voto: float = 9.0 if _chiusi.has(l) else 0.0
@@ -428,6 +528,7 @@ func _vai(capo: Investigatore, qui: String, passo: String, meta: String) -> void
 	for a in p.azioni_disponibili(capo):
 		possibili[a["id"]] = true
 	var prima: Dictionary = _lasciate.get(qui, {})
+	_verso_meta[meta] = int(_verso_meta.get(meta, 0)) + 1
 	_ultima = {"tipo": "luogo", "id": passo, "perche": "strada" if _ultima_visita.has(qui) and not prima.is_empty() and not prima.has(">" + passo) else "lontana"}
 	for u in p.uscite(capo):
 		possibili[">" + str(u.get("verso", ""))] = true

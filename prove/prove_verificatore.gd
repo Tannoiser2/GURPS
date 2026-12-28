@@ -48,6 +48,7 @@ func _difetto(a: Dictionary, livello: int, testo: String, cosa: String, scelta: 
 
 func esegui() -> void:
 	_amb = Ambientazione.carica("res://ambientazioni/%s.json" % ("gurps_4e" if FileAccess.file_exists("res://ambientazioni/gurps_4e.json") else "cthulhu_7e"))
+	_si_torna()
 	var abilita: String = "Osservazione" if str(_amb.dati.get("sistema", "d100")) == "gurps" else "Individuare"
 	var pulito: Dictionary = _base()
 	pulito["azioni"][0]["prova"]["abilita"] = [abilita]
@@ -341,3 +342,25 @@ func _testi_e_indizi() -> void:
 	_p.uguale([prima, p.valuta(c)], [false, true], "due indizi qualsiasi su tre")
 	var v := Verificatore.new(a, _amb)
 	_p.uguale([v._mancanze(c, {"cose": {"indizio:a": true}}).size(), v._mancanze(c, {"cose": {"indizio:a": true, "indizio:b": true}}).size()], [2, 0], "il controllo conta gli indizi che si possono avere")
+
+
+## Chi scappa puo' tornare, chi ha un treno si sveglia in tempo, e un viaggio
+## senza ritorno non lascia indietro nessuno.
+func _si_torna() -> void:
+	var a: Dictionary = {"inizio": {"luogo": "villino", "ora": "22:00"}, "dormire": {"luoghi": {"villino": "letto"}, "sveglia": [2, "05:30"]},
+		"luoghi": {"villino": {"nome": "Villino", "uscite": [{"verso": "strada"}]}, "strada": {"nome": "Strada", "uscite": [{"verso": "villino"}]}, "egitto": {"nome": "Egitto"}},
+		"scontri": {"s": {"nome": "S", "fuga": [{"testo": "Correte."}]}, "t": {"nome": "T", "fuga": [{"fatto": "sfuggito"}]}},
+		"azioni": [{"id": "lotta", "luogo": "villino", "etichetta": "Affronta", "minuti": 1, "esiti": {"sempre": [{"scontro": "s"}]}}, {"id": "lotta2", "luogo": "villino", "etichetta": "Affronta", "minuti": 1, "esiti": {"sempre": [{"scontro": "t"}]}},
+			{"id": "vola", "luogo": "villino", "etichetta": "Vola", "minuti": 1, "esiti": {"sempre": [{"sposta": "egitto"}]}}]}
+	var p: Partita = Partita.nuova(a, _amb, ["Ada", "Bea"].map(func(n): return Investigatore.crea({"nome": n}, _amb)), Dadi.new(1))
+	for id in ["lotta", "lotta2"]:
+		p.esegui(id, p.gruppo[0])
+		p.chiudi_scontro("fuga", p.gruppo)
+	_p.uguale([p.azioni_fatte.has("lotta"), p.azioni_fatte.has("lotta2")], [false, true], "chi scappa puo' tornare, se la fuga non ha altre conseguenze")
+	_p.uguale(p._fine_sonno(p.gruppo[0]) + 22 * 60, 1440 + 5 * 60 + 30, "chi ha un treno da prendere si sveglia in tempo")
+	p.posizioni["Bea"] = "strada"
+	p.applica([{"sposta": "strada"}], p.gruppo[0])
+	p.posizioni["Bea"] = "villino"
+	_p.uguale([p.posizioni["Ada"], p.posizioni["Bea"]], ["strada", "villino"], "da una stanza all'altra ognuno per se'")
+	p.applica([{"sposta": "egitto"}], p.gruppo[0])
+	_p.uguale(p.posizioni.values(), ["egitto", "egitto"], "in un viaggio senza ritorno si parte tutti")
