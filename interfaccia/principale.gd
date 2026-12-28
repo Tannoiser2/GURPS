@@ -3843,6 +3843,10 @@ func _pannello_collegamento(ritorno: Callable) -> void:
 		"altro": "Il Master è un'altra persona: qui giochi il tuo personaggio.",
 		"nessuno": "Nessuno è ancora il Master: puoi diventarlo da Biblioteca (Master)."}.get(ruolo, "")
 	colonna.add_child(Stile.a_capo(Stile.etichetta(stato, 15, Stile.TENUE, 620)))
+	if ruolo == "io":
+		var scrip: Button = Stile.bottone("Collega Scriptorium", "primario", Vector2(300, 50))
+		scrip.pressed.connect(func(): _pannello_scriptorium(func(): _pannello_collegamento(ritorno)))
+		colonna.add_child(scrip)
 	var tasti := HBoxContainer.new()
 	tasti.add_theme_constant_override("separation", 8)
 	colonna.add_child(tasti)
@@ -3867,6 +3871,25 @@ func _pannello_collegamento(ritorno: Callable) -> void:
 	var chiudi: Button = Stile.bottone("Chiudi", "piatto", Vector2(120, 48))
 	chiudi.pressed.connect(ritorno)
 	tasti.add_child(chiudi)
+
+
+## Il codice da scrivere in Scriptorium perche' i moduli arrivino qui.
+func _pannello_scriptorium(ritorno: Callable) -> void:
+	var colonna: VBoxContainer = _apri_velo("Collega Scriptorium")
+	colonna.add_child(Stile.etichetta("Preparo il codice", 16, Stile.TENUE, 400))
+	var questo: Control = _velo
+	var codice: String = await rete.invita_archivio()
+	if _velo != questo:
+		return
+	colonna = _apri_velo("Collega Scriptorium")
+	if codice.is_empty():
+		colonna.add_child(Stile.a_capo(Stile.etichetta("Il codice non arriva. Controlla la connessione e riprova.", 16, Stile.ACCENTO, 600)))
+	else:
+		colonna.add_child(Stile.titolo(codice.left(3) + " " + codice.substr(3), 48, Stile.ACCENTO, 320))
+		colonna.add_child(Stile.a_capo(Stile.etichetta("In Scriptorium premi «Collega i giochi» e scrivi questo codice. Vale %d minuti e una volta sola; poi i moduli arrivano qui con un clic." % Rete.MINUTI_INVITO, 16, Stile.TESTO, 600)))
+	var chiudi: Button = Stile.bottone("Indietro", "piatto", Vector2(140, 48))
+	chiudi.pressed.connect(ritorno)
+	colonna.add_child(chiudi)
 
 
 ## Per il Custode: gli investigatori di tutti gli archivi, anche di
