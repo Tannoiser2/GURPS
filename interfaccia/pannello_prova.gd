@@ -4,6 +4,7 @@ extends Control
 ## gruppo ha gia' scoperto e in quanti sono.
 
 signal gioca(partenza: Dictionary)
+signal rinuncia
 
 var ver: Verificatore
 var partenza: Dictionary
@@ -124,8 +125,8 @@ func _disegna() -> void:
 	var via: Button = Stile.bottone("Gioca", "primario", Vector2(180, 50))
 	via.pressed.connect(func(): queue_free(); gioca.emit(partenza))
 	r.add_child(via)
-	var chiudi: Button = Stile.bottone("Torna all'editor", "piatto", Vector2(160, 50))
-	chiudi.pressed.connect(queue_free)
+	var chiudi: Button = Stile.bottone("Annulla", "piatto", Vector2(160, 50))
+	chiudi.pressed.connect(func(): queue_free(); rinuncia.emit())
 	r.add_child(chiudi)
 
 

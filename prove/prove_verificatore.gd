@@ -293,6 +293,7 @@ func _difese() -> void:
 	m["armi"]["Torcia accesa"] = {"nome": "Torcia accesa", "danno": "1D6"}
 	_p.uguale(_testi(_guarda(m)).contains("non c'è un'arma che ferisca"), false, "con una torcia la nota sparisce")
 	_ricordi()
+	_prova_ripresa()
 
 
 ## Il modulo ricorda le correzioni fatte e i no: riaperto, non si ricomincia da capo.
@@ -308,3 +309,14 @@ func _ricordi() -> void:
 	c.proponi()
 	_p.uguale([c._ancora({"chiave": "k"}, "indizio:x", false).is_empty(), c._ancora({"chiave": "k"}, "indizio:x", true).is_empty(), c._ancora({"chiave": "k"}, "indizio:nuovo", false).is_empty()], [true, false, false], "un punto gia' corretto torna solo se e' ancora grave")
 	_p.uguale(_guarda(riletto).quanti(0), _guarda(_base()).quanti(0), "il ricordo non e' un errore")
+
+
+## La prova interrotta per correggere: quello che non c'e' piu' sparisce, il resto resta.
+func _prova_ripresa() -> void:
+	var a: Dictionary = {"inizio": {"luogo": "casa", "ora": "08:00"}, "luoghi": {"casa": {"nome": "Casa"}}, "indizi": {"i1": {"titolo": "La lettera"}}, "orologi": {"o": {"valore": 2}}, "azioni": []}
+	var d: Dictionary = {"posizioni": {"Ada": "cantina"}, "indizi": {"i1": {}, "via": {}}, "visitati": {"casa": true, "cantina": true}, "orologi": {"vecchio": 1}, "dialogo": {"png": "nessuno"}}
+	ProvaInCorso.sistema(d, a)
+	_p.uguale([d["posizioni"], d["indizi"].keys(), d["visitati"].keys(), d["orologi"], d["dialogo"]], [{"Ada": "casa"}, ["i1"], ["casa"], {"o": 2}, {}], "la prova ripresa si adatta al modulo corretto")
+	var p: Partita = Partita.nuova(a, _amb, [Investigatore.da_dizionario({"nome": "Ada"}, _amb)])
+	_p.uguale(ProvaInCorso.manca(p, {"tutti": [{"indizio": "i1"}, {"visitato": "casa"}, {"non": {"ora_tra": ["07:00", "09:00"]}}]}, p.gruppo[0]), "l'indizio «La lettera» (non lo dà nessuno), e che non valga più: l'orario fra le 07:00 e le 09:00", "si dice che cosa manca, non quello che c'e' gia'")
+	_p.uguale(ProvaInCorso.che_da(a, {"id": "x", "prova": {"abilita": ["Cercare"]}, "esiti": {"successo": [{"indizio": "i1"}, {"sposta": "casa"}]}}), "Tiro su Cercare. Può dare: l'indizio «La lettera», si va in «Casa».", "che cosa da' un'azione, in una riga")

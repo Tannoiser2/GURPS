@@ -9,6 +9,8 @@ signal chiudi
 ## Dentro il traduttore: al posto della biblioteca c'e' la pagina.
 ## Provare a giocare il modulo com'e' adesso, da un punto a scelta.
 signal prova(partenza: Dictionary)
+## Riprendere la prova lasciata a meta' per correggere.
+signal riprendi_prova
 ## Dentro il traduttore: chiede la rilettura con l'IA, o di vedere una pagina.
 signal rileggi(avventura_json: String)
 signal pagina_pdf(numero: int)
@@ -73,6 +75,8 @@ var _gruppo_novita: String = ""
 var _sicuro: String = ""
 var _rilettura: String = ""          # a che punto e', "" se non e' in corso
 var _dopo_rilettura: String = ""     # com'e' andata l'ultima
+var per_la_prova: bool = false       # aperto dalla pagina solo per giocare da un luogo
+var _riprendi: Button
 var _partenza: Dictionary = {}        # l'ultima prova giocata
 var _annulla: Button
 ## Nelle azioni: solo quelle di un luogo ("" = tutte).
@@ -116,6 +120,10 @@ func _ready() -> void:
 	var gioca: Button = Stile.bottone("Prova a giocare", "normale", Vector2(140, 44))
 	gioca.pressed.connect(_prova_a_giocare)
 	testa.add_child(gioca)
+	_riprendi = Stile.bottone("Riprendi la prova", "primario", Vector2(160, 44))
+	_riprendi.visible = false
+	_riprendi.pressed.connect(func(): _registra(); riprendi_prova.emit())
+	testa.add_child(_riprendi)
 	var salva: Button = Stile.bottone("Salva" if nella_pagina else "Salva nella biblioteca", "primario", Vector2(110 if nella_pagina else 200, 44))
 	salva.pressed.connect(_salva)
 	testa.add_child(salva)
@@ -150,18 +158,29 @@ func _ready() -> void:
 	_disegna()
 
 
+## La prova si puo' riprendere da dov'era, con le correzioni appena fatte.
+func si_riprende(si: bool) -> void:
+	_riprendi.visible = si
+	if si:
+		_stato.text = "La prova ti aspetta: correggi quello che serve, poi «Riprendi la prova»."
+
+
 ## Si parte dal luogo che si guarda, o da quello dell'azione aperta.
-func _prova_a_giocare() -> void:
+func _prova_a_giocare(da: String = "") -> void:
 	_registra()
 	var luogo: String = str(avventura.get("inizio", {}).get("luogo", ""))
-	if _sezione == "luoghi" and not _scelto.is_empty():
+	if not da.is_empty():
+		luogo = da
+	elif _sezione == "luoghi" and not _scelto.is_empty():
 		luogo = _scelto
 	elif _sezione == "azioni" and not _scelto.is_empty() and not str(_elemento(_scelto).get("luogo", "")).is_empty():
 		luogo = str(_elemento(_scelto)["luogo"])
 	if not avventura.get("luoghi", {}).has(luogo):
 		_stato.text = "Prima scegli un luogo di partenza che esista."
 		return
-	PannelloProva.apri(self, _controllato(), luogo, _partenza).gioca.connect(func(p): _partenza = p; prova.emit(p))
+	var p: PannelloProva = PannelloProva.apri(self, _controllato(), luogo, _partenza)
+	p.gioca.connect(func(x): _partenza = x; prova.emit(x))
+	p.rinuncia.connect(func(): if per_la_prova and not modificato and not _riprendi.visible: chiudi.emit())
 
 
 # --- Annulla ----------------------------------------------------------------
@@ -2434,6 +2453,16 @@ func _riga_problema(v: Verificatore, p: Dictionary) -> void:
 			else:
 				_ripara(v, rimedio, ""))
 		tasti.add_child(b)
+	if _vista_controllo == "prove" and p["sezione"] in ["luoghi", "azioni"]:
+		var da: String = p["id"] if p["sezione"] == "luoghi" else ""
+		for a in avventura.get("azioni", []):
+			if p["sezione"] == "azioni" and str(a.get("id", "")) == p["id"]:
+				da = str(a.get("luogo", ""))
+		if not da.is_empty():
+			var gioca: Button = Stile.bottone("Prova", "normale", Vector2(70, 40))
+			gioca.tooltip_text = "Gioca da qui"
+			gioca.pressed.connect(func(): _prova_a_giocare(da))
+			tasti.add_child(gioca)
 	if not str(p["sezione"]).is_empty():
 		var apri: Button = Stile.bottone("Apri", "piatto", Vector2(64, 40))
 		apri.pressed.connect(func(): _apri(p["sezione"], p["id"], "uscite" if p["sezione"] == "luoghi" and p["categoria"] == "Strade chiuse" else ""))

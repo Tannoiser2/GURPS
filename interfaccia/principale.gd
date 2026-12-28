@@ -407,22 +407,42 @@ var _editor_da_parte: EditorAvventura
 var _scala_editor: Vector2i
 
 
+## La prova in corso, o quella lasciata a meta' per correggere.
+var _prova: ProvaInCorso
+
+
 func _collega_prova(editor: EditorAvventura) -> void:
 	editor.prova.connect(func(partenza: Dictionary):
-		_editor_da_parte = editor
-		_scala_editor = get_window().content_scale_size
-		get_window().content_scale_size = Vector2i(1180, 820)
-		editor.visible = false
-		stanza = ""
-		percorso_avventura = ""
-		_pacchetto_locale = editor.pacchetto
-		var dati: Dictionary = editor.avventura.duplicate(true)
-		dati["inizio"]["luogo"] = partenza["luogo"]
-		if partenza["luogo"] != editor.avventura.get("inizio", {}).get("luogo", ""):
-			dati["inizio"]["testo"] = str(dati["luoghi"][partenza["luogo"]].get("descrizione", ""))
-			dati["inizio"].erase("scena")
-		dati["investigatori"] = dati.get("investigatori", []).slice(0, partenza["quanti"])
-		_avvia(dati, randi(), partenza))
+		_prova = ProvaInCorso.new(self, editor, partenza)
+		_entra_in_prova(editor)
+		_avvia(_dati_prova(editor, partenza), randi(), partenza))
+	editor.riprendi_prova.connect(func():
+		_entra_in_prova(editor)
+		_immagini = {}
+		_prova.riprendi(_dati_prova(editor, _prova.partenza)))
+
+
+func _entra_in_prova(editor: EditorAvventura) -> void:
+	_editor_da_parte = editor
+	_scala_editor = get_window().content_scale_size
+	get_window().content_scale_size = Vector2i(1180, 820)
+	editor.visible = false
+	stanza = ""
+	percorso_avventura = ""
+	_pacchetto_locale = editor.pacchetto
+
+
+func _dati_prova(editor: EditorAvventura, partenza: Dictionary) -> Dictionary:
+	var dati: Dictionary = editor.avventura.duplicate(true)
+	dati["inizio"] = dati.get("inizio", {})
+	if not dati.get("luoghi", {}).has(partenza["luogo"]):
+		return dati
+	dati["inizio"]["luogo"] = partenza["luogo"]
+	if partenza["luogo"] != editor.avventura.get("inizio", {}).get("luogo", ""):
+		dati["inizio"]["testo"] = str(dati["luoghi"][partenza["luogo"]].get("descrizione", ""))
+		dati["inizio"].erase("scena")
+	dati["investigatori"] = dati.get("investigatori", []).slice(0, partenza["quanti"])
+	return dati
 
 
 func _fine_prova() -> void:
@@ -438,6 +458,7 @@ func _fine_prova() -> void:
 	add_child(editor)
 	get_window().content_scale_size = _scala_editor
 	editor.visible = true
+	editor.si_riprende(_prova != null and not _prova.mosse.is_empty())
 	if editor.avventura.get("luoghi", {}).has(qui):
 		editor._apri("luoghi", qui)
 
@@ -503,6 +524,8 @@ func _mostra_riassunto() -> void:
 
 
 func _salva() -> void:
+	if partita != null and _editor_da_parte != null and _prova != null:
+		_prova.segna()
 	if partita == null or _senza_salvare or _editor_da_parte != null:
 		return
 	_salva_veterani()
@@ -875,7 +898,11 @@ func _editor_nella_pagina() -> void:
 	add_child(editor)
 	# La pagina puo' chiedere una sezione, e in quella una voce precisa.
 	var dove: Variant = JSON.parse_string(str(finestra.apriSu)) if finestra.apriSu != null else null
-	if dove is Array and dove.size() == 2:
+	if dove is Array and dove.size() == 2 and str(dove[0]) == "prova":
+		editor.per_la_prova = true
+		editor._apri("luoghi", str(dove[1]))
+		editor._prova_a_giocare()
+	elif dove is Array and dove.size() == 2:
 		editor._apri(str(dove[0]), str(dove[1]))
 	else:
 		editor._apri("panoramica", "")
@@ -1209,10 +1236,8 @@ func _mostra_gioco() -> void:
 	var menu: Button = Stile.bottone("Menu", "piatto", Vector2(96, 40))
 	menu.pressed.connect(_apri_menu)
 	if _editor_da_parte != null:
-		menu.text = "Torna all'editor"
-		menu.custom_minimum_size.x = 170
-		menu.pressed.disconnect(_apri_menu)
-		menu.pressed.connect(_fine_prova)
+		menu.visible = false
+		tutto.add_child(_prova.striscia())
 	riga.add_child(menu)
 	# Corpo a tre colonne.
 	var corpo := HBoxContainer.new()
@@ -4070,7 +4095,7 @@ func _apri_elenco(titolo: String, voci: Array, pagina: int) -> void:
 		if not str(voci[i]["testo"]).is_empty():
 			dentro.add_child(Stile.a_capo(Stile.etichetta(voci[i]["testo"], 15, Stile.TENUE, 600)))
 		if not str(voci[i]["nota"]).is_empty():
-			dentro.add_child(Stile.etichetta(voci[i]["nota"], 12, Stile.ACCENTO, 300))
+			dentro.add_child(Stile.a_capo(Stile.etichetta(voci[i]["nota"], 13, Stile.ACCENTO, 600)))
 		colonna.add_child(riquadro)
 	var tasti := HBoxContainer.new()
 	tasti.add_theme_constant_override("separation", 8)
