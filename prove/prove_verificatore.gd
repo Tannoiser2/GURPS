@@ -294,6 +294,7 @@ func _difese() -> void:
 	_p.uguale(_testi(_guarda(m)).contains("non c'è un'arma che ferisca"), false, "con una torcia la nota sparisce")
 	_ricordi()
 	_prova_ripresa()
+	_testi_e_indizi()
 
 
 ## Il modulo ricorda le correzioni fatte e i no: riaperto, non si ricomincia da capo.
@@ -320,3 +321,23 @@ func _prova_ripresa() -> void:
 	var p: Partita = Partita.nuova(a, _amb, [Investigatore.da_dizionario({"nome": "Ada"}, _amb)])
 	_p.uguale(ProvaInCorso.manca(p, {"tutti": [{"indizio": "i1"}, {"visitato": "casa"}, {"non": {"ora_tra": ["07:00", "09:00"]}}]}, p.gruppo[0]), "l'indizio «La lettera» (non lo dà nessuno), e che non valga più: l'orario fra le 07:00 e le 09:00", "si dice che cosa manca, non quello che c'e' gia'")
 	_p.uguale(ProvaInCorso.che_da(a, {"id": "x", "prova": {"abilita": ["Cercare"]}, "esiti": {"successo": [{"indizio": "i1"}, {"sposta": "casa"}]}}), "Tiro su Cercare. Può dare: l'indizio «La lettera», si va in «Casa».", "che cosa da' un'azione, in una riga")
+
+
+## Le proposte sui testi delle azioni, e tre indizi qualsiasi fra quelli giusti.
+func _testi_e_indizi() -> void:
+	var a: Dictionary = {"inizio": {"luogo": "casa", "testo": "Prima."}, "luoghi": {"casa": {"nome": "Casa", "descrizione": "Una casa vecchia e silenziosa in fondo alla strada."}}, "indizi": {"a": {"titolo": "A"}, "b": {"titolo": "B"}, "c": {"titolo": "C"}},
+		"azioni": [{"id": "x", "luogo": "casa", "etichetta": "Salta", "esiti": {"successo": [{"testo": "Ve la cavate."}], "sempre": [{"testo": "Una casa vecchia e silenziosa in fondo alla strada."}]}}]}
+	var e := EditorAvventura.new(Pacchetto.new(), null, _amb)
+	e.avventura = a
+	e.applica_proposta({"tipo": "cambia", "cosa": "azione", "id": "x", "campo": "esito.successo", "ora": "Ve la cavate.", "proposta": "Atterrate in piedi."})
+	e.applica_proposta({"tipo": "cambia", "cosa": "luogo", "id": "casa", "campo": "descrizione", "ora": "Una casa vecchia e silenziosa in fondo alla strada.", "proposta": "Una vecchia casa muta."})
+	e.applica_proposta({"tipo": "cambia", "cosa": "modulo", "id": "modulo", "campo": "inizio.testo", "ora": "Prima.", "proposta": "Dopo."})
+	_p.uguale([a["azioni"][0]["esiti"]["successo"][0]["testo"], a["azioni"][0]["esiti"]["sempre"][0]["testo"], a["luoghi"]["casa"]["descrizione"], a["inizio"]["testo"]], ["Atterrate in piedi.", "Una vecchia casa muta.", "Una vecchia casa muta.", "Dopo."], "le proposte sui testi arrivano dappertutto")
+	e.free()
+	var p: Partita = Partita.nuova(a, _amb, [Investigatore.da_dizionario({"nome": "Ada"}, _amb)])
+	var c: Dictionary = {"indizi_almeno": {"quanti": 2, "fra": ["a", "b", "c"]}}
+	var prima: bool = p.valuta(c)
+	p.indizi = {"a": {}, "c": {}}
+	_p.uguale([prima, p.valuta(c)], [false, true], "due indizi qualsiasi su tre")
+	var v := Verificatore.new(a, _amb)
+	_p.uguale([v._mancanze(c, {"cose": {"indizio:a": true}}).size(), v._mancanze(c, {"cose": {"indizio:a": true, "indizio:b": true}}).size()], [2, 0], "il controllo conta gli indizi che si possono avere")

@@ -189,6 +189,7 @@ static func _detta(av: Dictionary, c: Dictionary) -> String:
 			"indizio": return "l'indizio " + nome_di(av, "indizi", str(v)) + da_dove(av, k, str(v))
 			"fatto": return "il fatto «%s»" % str(v) + da_dove(av, k, str(v))
 			"oggetto": return "l'oggetto «%s»" % str(v) + da_dove(av, k, str(v))
+			"indizi_almeno": return "%d indizi fra %s" % [int(v.get("quanti", 1)), ", ".join(v.get("fra", []).map(func(x): return nome_di(av, "indizi", str(x))))]
 			"visitato": return "essere stati in " + nome_di(av, "luoghi", str(v))
 			"luogo": return "essere in " + nome_di(av, "luoghi", str(v))
 			"qualcuno_in", "qualcuno_attivo": return "qualcuno in " + " o ".join(v.map(func(x): return nome_di(av, "luoghi", str(x))))

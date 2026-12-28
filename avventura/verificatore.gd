@@ -19,7 +19,7 @@ const RAMI_RIUSCITA := ["successo", "arduo", "estremo"]
 ## Chiavi di effetti e condizioni che indicano qualcosa di definito altrove.
 const TABELLE := {"indizio": "indizi", "luogo": "luoghi", "scontro": "scontri", "finale": "finali", "png": "png", "documento": "documenti", "orologio": "orologi", "creatura": "creature", "scena": "scene", "inseguimento": "inseguimenti"}
 const SEZIONE_DI := {"azione": "azioni", "uscita": "luoghi", "evento": "eventi", "orologio": "orologi", "scontro": "scontri", "finale": "finali", "luogo": "luoghi", "indizio": "indizi", "png": "png", "creatura": "creature", "inseguimento": "", "documento": "documenti"}
-const CONDIZIONI_NOTE := ["tutti", "uno", "non", "fatto", "indizio", "visitato", "minuti_almeno", "giorno", "giorno_almeno", "dopo", "prima", "giorno_settimana", "ora_tra", "orologio", "luogo", "qualcuno_in", "qualcuno_attivo", "tutti_in", "professione", "abilita_almeno", "oggetto", "_scontro"]
+const CONDIZIONI_NOTE := ["tutti", "uno", "non", "fatto", "indizio", "indizi_almeno", "visitato", "minuti_almeno", "giorno", "giorno_almeno", "dopo", "prima", "giorno_settimana", "ora_tra", "orologio", "luogo", "qualcuno_in", "qualcuno_attivo", "tutti_in", "professione", "abilita_almeno", "oggetto", "_scontro"]
 const VUOTE := ["il", "lo", "la", "i", "gli", "le", "l", "un", "uno", "una", "di", "del", "dello", "della", "dei", "degli", "delle", "dell", "a", "al", "alla", "da", "dal", "in", "nel", "nella", "con", "su", "sul", "sulla", "e", "d", "the", "of", "and", "s", "dr", "det", "sir", "mr", "mrs", "dottor", "dottoressa", "signor", "signora"]
 const INGLESI := ["the", "and", "of", "with", "you", "is", "are", "was", "they", "their", "this", "that", "from", "will", "has", "have", "his", "her", "for", "it", "your", "if", "can"]
 
@@ -263,6 +263,9 @@ func _mancanze(c: Variant, st: Dictionary) -> Array:
 		if c.has(k):
 			var cosa: String = "%s:%s" % [k, c[k]]
 			return [] if st["cose"].has(cosa) or str(c[k]).begins_with("sorpresa:") else [cosa]
+	if c.has("indizi_almeno"):
+		var mancano: Array = c["indizi_almeno"].get("fra", []).filter(func(i): return not st["cose"].has("indizio:" + str(i)))
+		return [] if c["indizi_almeno"].get("fra", []).size() - mancano.size() >= int(c["indizi_almeno"].get("quanti", 1)) else mancano.map(func(i): return "indizio:" + str(i))
 	for k in ["visitato", "luogo"]:
 		if c.has(k):
 			return [] if st["cose"].has("luogo:" + str(c[k])) else ["luogo:" + str(c[k])]
@@ -344,6 +347,8 @@ func racconta(c: Variant) -> String:
 		return "è successo «%s»" % c["fatto"]
 	if c.has("indizio"):
 		return "avete " + nome("indizio", str(c["indizio"]))
+	if c.has("indizi_almeno"):
+		return "avete almeno %d indizi fra %s" % [int(c["indizi_almeno"].get("quanti", 1)), ", ".join(c["indizi_almeno"].get("fra", []).map(func(i): return nome("indizio", str(i)).trim_prefix("l'indizio ")))]
 	if c.has("oggetto"):
 		return "avete " + nome("oggetto", str(c["oggetto"]))
 	if c.has("visitato"):
@@ -412,6 +417,9 @@ func _cond_atomi(c: Variant, esito: Array) -> void:
 		_cond_atomi(c["non"], esito)
 	if c.has("indizio"):
 		esito.append(["indizio", str(c["indizio"])])
+	if c.has("indizi_almeno"):
+		for i in c["indizi_almeno"].get("fra", []):
+			esito.append(["indizio", str(i)])
 	for k in ["visitato", "luogo"]:
 		if c.has(k):
 			esito.append(["luogo", str(c[k])])
@@ -1092,7 +1100,7 @@ func _azione_nuova(luogo: String, etichetta: String, effetti: Array) -> Array:
 
 const CHIAVI := {
 	"luogo": {"valori": ["luogo", "verso", "sposta", "visitato", "scena_privata"], "elenchi": ["qualcuno_in", "qualcuno_attivo", "tutti_in", "luoghi", "lati", "nuove"], "chiavi_di": ["luoghi"]},
-	"indizio": {"valori": ["indizio"], "elenchi": ["indizi"], "chiavi_di": []},
+	"indizio": {"valori": ["indizio"], "elenchi": ["indizi", "fra"], "chiavi_di": []},
 	"fatto": {"valori": ["fatto", "togli_fatto"], "elenchi": ["fatti"], "chiavi_di": []},
 	"png": {"valori": ["incontra", "con", "png"], "elenchi": ["incontra", "alleati"], "chiavi_di": []},
 	"scontro": {"valori": ["scontro"], "elenchi": [], "chiavi_di": []},

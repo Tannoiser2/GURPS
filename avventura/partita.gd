@@ -377,6 +377,7 @@ func _azioni_disponibili(inv: Investigatore) -> Array:
 
 ## Condizioni: {"fatto": id}, {"indizio": id}, {"luogo": id}, {"visitato": id},
 ## {"minuti_almeno": n}, {"orologio": [id, n]}, {"oggetto": nome},
+## {"indizi_almeno": {"quanti": n, "fra": [id...]}},
 ## {"professione": nome}, {"abilita_almeno": [abilita, valore]},
 ## {"qualcuno_in": [luoghi]}, {"tutti_in": [luoghi]}, {"qualcuno_attivo": [luoghi]},
 ## {"giorno": n}, {"giorno_almeno": n} (il primo giorno e' 1), {"dopo": [giorno, "hh:mm"]},
@@ -402,6 +403,9 @@ func valuta(c: Dictionary, inv: Investigatore = null) -> bool:
 		return fatti.has(c["fatto"])
 	if c.has("indizio"):
 		return indizi.has(c["indizio"])
+	if c.has("indizi_almeno"):
+		# {"quanti": 3, "fra": [indizi]}: tre qualsiasi di quelli.
+		return c["indizi_almeno"].get("fra", []).filter(func(i): return indizi.has(i)).size() >= int(c["indizi_almeno"].get("quanti", 1))
 	if c.has("visitato"):
 		return visitati.has(c["visitato"])
 	if c.has("minuti_almeno"):

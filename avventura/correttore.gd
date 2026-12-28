@@ -145,6 +145,10 @@ static func applica(a: Dictionary, ambientazione: Ambientazione, mosse: Array, i
 				a["creature"][m["id"]]["pf_max"] = m["valore"]
 			"effetto":
 				var elenco: Array = _ramo(a, m["dove"])
+				# "Non trovate niente" non puo' restare accanto a "ci riuscite".
+				for vecchio in m.get("al_posto", []):
+					for e in elenco.filter(func(x): return typeof(x) == TYPE_DICTIONARY and str(x.get("testo", "")).contains(vecchio)):
+						elenco.erase(e)
 				for e in m["effetti"]:
 					if not elenco.any(func(x): return JSON.stringify(x) == JSON.stringify(e)):
 						elenco.append(e.duplicate(true))
@@ -367,7 +371,7 @@ func _tiro(a: Dictionary, testa: String, gruppo: String) -> Dictionary:
 		return {}
 	return _nuova(gruppo, "t:" + id, testa, "Il tiro di %s fallisce spesso, e senza quello la storia si ferma." % nome,
 		"Chi fallisce ci riesce lo stesso, ma perde un'ora: il tiro decide quanto costa, non se si va avanti.",
-		[{"m": "effetto", "dove": ["azione", id, "fallimento"], "effetti": porta + [{"testo": "Non è facile, e ci mettete molto più del previsto. Ma alla fine ci riuscite."}, {"tempo": 60}]}], "azioni", id)
+		[{"m": "effetto", "dove": ["azione", id, "fallimento"], "al_posto": ["Non trovate niente di utile, per ora.", "non si fida abbastanza di voi"], "effetti": porta + a["esiti"].get("successo", []).filter(func(e): return typeof(e) == TYPE_DICTIONARY and e.has("testo")) + [{"testo": "Non è stato facile: ci avete messo molto più del previsto."}, {"tempo": 60}]}], "azioni", id)
 
 
 ## Le fasce orarie dentro una condizione: [["11:30", "12:30"], ...]

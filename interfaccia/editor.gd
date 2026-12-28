@@ -12,6 +12,8 @@ signal prova(partenza: Dictionary)
 ## Riprendere la prova lasciata a meta' per correggere.
 signal riprendi_prova
 ## Dentro il traduttore: chiede la rilettura con l'IA, o di vedere una pagina.
+## Rivedere l'italiano: l'IA legge i testi del modulo, senza il PDF.
+signal rivedi(avventura: String)
 signal rileggi(avventura_json: String)
 signal pagina_pdf(numero: int)
 ## Novita' di una traduzione rifatta: {"restano": [n]} salvando, {"rifiutate": [n]} subito.
@@ -2056,7 +2058,7 @@ func _vista_rilettura() -> void:
 		return
 	if _proposte.is_empty():
 		_dettaglio.add_child(Stile.titolo("Seconda lettura", 22, Stile.ACCENTO, 300))
-		_dettaglio.add_child(Stile.a_capo(Stile.etichetta(_dopo_rilettura if not _dopo_rilettura.is_empty() else "L'IA rilegge il PDF e lo confronta col modulo com'è adesso: indizi legati alla persona sbagliata, pezzi saltati, date e nomi che non tornano, segreti finiti nei testi dei giocatori. Ogni differenza diventa una proposta che accetti o rifiuti: da sola non cambia niente.", 15, Stile.TENUE, 300)))
+		_dettaglio.add_child(Stile.a_capo(Stile.etichetta(_dopo_rilettura if not _dopo_rilettura.is_empty() else "L'IA rilegge il PDF e lo confronta col modulo com'è adesso: indizi legati alla persona sbagliata, pezzi saltati, date e nomi che non tornano, segreti finiti nei testi dei giocatori. «Rivedi i testi» invece non guarda il PDF: cerca frasi che suonano tradotte, «tu» e «voi» mescolati, inglese rimasto, regole finite nei testi. Tutto diventa proposte che accetti o rifiuti: da sola l'IA non cambia niente.", 15, Stile.TENUE, 300)))
 	else:
 		if not _novita().is_empty():
 			_barra_novita()
@@ -2076,6 +2078,10 @@ func _vista_rilettura() -> void:
 	var via: Button = Stile.bottone("Rileggi col PDF", "primario" if _proposte.is_empty() else "piatto", Vector2(160, 42))
 	via.pressed.connect(func(): rileggi.emit(JSON.stringify(avventura, "", false)))
 	piede.add_child(via)
+	var testi: Button = Stile.bottone("Rivedi i testi", "normale" if _proposte.is_empty() else "piatto", Vector2(140, 42))
+	testi.tooltip_text = "L'IA cerca frasi che suonano tradotte, tu e voi mescolati, parole inglesi, regole finite nei testi"
+	testi.pressed.connect(func(): rivedi.emit(JSON.stringify(avventura, "", false)))
+	piede.add_child(testi)
 	if not _novita().is_empty():
 		for t in [[true, "Prendi tutte"], [false, "Lascia tutte"]]:
 			var sicuro: bool = _sicuro == "%s %s" % [t[0], _gruppo_novita]
@@ -2152,6 +2158,7 @@ func _tutte_insieme(accetta: bool) -> void:
 			_accettate.append({"proposta": p, "prima": prima})
 		else:
 			no += 1
+	_dopo_rilettura = ""
 	_segna_modificato()
 	_disegna()
 	_stato.text = "Prese %d proposte. Annulla le rimette in lista." % (lista.size() - no) + (" %d non si possono applicare." % no if no > 0 else "")
@@ -2181,6 +2188,10 @@ func _titolo_proposta(p: Dictionary) -> String:
 			return "Manca %s «%s»%s" % [{"indizio": "l'indizio", "luogo": "il luogo", "png": "il personaggio"}[p["cosa"]], p["dati"]["nome"], (" vicino a %s" if p["cosa"] == "luogo" else " in %s") % v.nome("luogo", p["dati"]["luogo"])]
 		"togli":
 			return "%s nel PDF non c'è" % Verificatore.maiuscola(v.nome(p["cosa"], p["id"]))
+	if p["cosa"] == "modulo":
+		return {"inizio.testo": "Il testo che apre la storia", "presentazione": "La presentazione del modulo"}.get(p["campo"], p["campo"])
+	if str(p["campo"]).begins_with("esito."):
+		return "%s: %s" % [Verificatore.maiuscola(v.nome("azione", p["id"])), {"successo": "se riesce", "fallimento": "se fallisce"}.get(str(p["campo"]).get_slice(".", 1), "che cosa succede")]
 	if p["campo"] == "luogo":
 		return "%s sta nel luogo sbagliato" % Verificatore.maiuscola(v.nome("azione", p["id"]))
 	return "%s: %s" % [Verificatore.maiuscola(v.nome(p["cosa"], p["id"])), {"pf_max": "punti ferita", "rd": "protezione", "valori": "i numeri"}.get(p["campo"], str(p["campo"]).get_slice(".", 1) if str(p["campo"]).contains(".") else p["campo"])]
@@ -2251,6 +2262,18 @@ static func _firma(p: Dictionary) -> String:
 
 
 ## Applica una proposta al modulo. Restituisce "" o perche' non si puo' piu'.
+static func _ovunque(nodo: Variant, vecchio: String, nuovo: String) -> void:
+	if typeof(nodo) == TYPE_ARRAY:
+		for x in nodo:
+			_ovunque(x, vecchio, nuovo)
+	elif typeof(nodo) == TYPE_DICTIONARY:
+		for k in nodo:
+			if k == "testo" and typeof(nodo[k]) == TYPE_STRING and nodo[k] == vecchio:
+				nodo[k] = nuovo
+			else:
+				_ovunque(nodo[k], vecchio, nuovo)
+
+
 func applica_proposta(p: Dictionary) -> String:
 	var v := Verificatore.new(avventura, amb)
 	var luoghi: Dictionary = avventura.get("luoghi", {})
@@ -2267,6 +2290,15 @@ func applica_proposta(p: Dictionary) -> String:
 			tabella.erase(p["id"])
 			Verificatore.togli(avventura, p["cosa"], p["id"])
 		"cambia":
+			if typeof(p.get("ora")) == TYPE_STRING and str(p["ora"]).length() > 30:
+				# La stessa frase puo' stare anche altrove: chi arriva in un luogo ne legge la descrizione.
+				_ovunque(avventura.get("azioni", []), str(p["ora"]), str(p["proposta"]))
+			if p["cosa"] == "modulo":
+				if p["campo"] == "inizio.testo":
+					avventura["inizio"]["testo"] = p["proposta"]
+				else:
+					avventura[p["campo"]] = p["proposta"]
+				return ""
 			var voce: Dictionary = {}
 			var dove: Variant = avventura.get("azioni" if p["cosa"] == "azione" else Verificatore.TABELLE[p["cosa"]], {})
 			if typeof(dove) == TYPE_DICTIONARY:
@@ -2284,7 +2316,11 @@ func applica_proposta(p: Dictionary) -> String:
 					else:
 						voce[k] = p["valori"][k]
 				return ""
-			if str(p["campo"]).begins_with("caratteristiche."):
+			if str(p["campo"]).begins_with("esito."):
+				for e in voce.get("esiti", {}).get(str(p["campo"]).get_slice(".", 1), []):
+					if typeof(e) == TYPE_DICTIONARY and str(e.get("testo", "")) == str(p["ora"]):
+						e["testo"] = p["proposta"]
+			elif str(p["campo"]).begins_with("caratteristiche."):
 				voce["caratteristiche"][str(p["campo"]).get_slice(".", 1)] = p["proposta"]
 			else:
 				voce[p["campo"]] = p["proposta"]
@@ -2387,7 +2423,11 @@ func ricevi_rilettura(d: Dictionary) -> void:
 		_proposte = interi(d["novita"])
 		_gruppo_novita = ""
 		_pagina_controllo = 0
-		_dopo_rilettura = "La lettura nuova a confronto col tuo modulo. Le tue correzioni restano: prendi solo quello che ti serve."
+		_rilettura = ""
+		_dopo_rilettura = str(d["detto"]) if d.has("detto") else "La lettura nuova a confronto col tuo modulo. Le tue correzioni restano: prendi solo quello che ti serve."
+		if d.has("detto"):
+			_sezione = "controllo"
+			_vista_controllo = "rilettura"
 		if _sezione == "controllo" and _scelto == "novita":
 			_scelto = ""
 			_vista_controllo = "rilettura"

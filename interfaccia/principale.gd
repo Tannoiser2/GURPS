@@ -891,6 +891,7 @@ func _editor_nella_pagina() -> void:
 	editor.salvato.connect(func(zip): finestra.editorDice("salvato", Marshalls.raw_to_base64(zip)))
 	editor.chiudi.connect(func(): finestra.editorDice("chiudi", ""))
 	editor.rileggi.connect(func(a): finestra.editorDice("rileggi", a))
+	editor.rivedi.connect(func(a): finestra.editorDice("rivedi", a))
 	editor.decise.connect(func(d): finestra.editorDice("decise", d))
 	editor.pagina_pdf.connect(func(n): finestra.editorDice("pagina", str(n)))
 	_dalla_pagina = JavaScriptBridge.create_callback(func(argomenti): editor.ricevi_rilettura(JSON.parse_string(str(argomenti[0]))))
