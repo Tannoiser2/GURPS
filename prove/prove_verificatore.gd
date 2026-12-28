@@ -292,3 +292,19 @@ func _difese() -> void:
 	_p.uguale(_testi(_guarda(m)).contains("non c'è un'arma che ferisca"), true, "nessuna arma lo ferisce: una nota")
 	m["armi"]["Torcia accesa"] = {"nome": "Torcia accesa", "danno": "1D6"}
 	_p.uguale(_testi(_guarda(m)).contains("non c'è un'arma che ferisca"), false, "con una torcia la nota sparisce")
+	_ricordi()
+
+
+## Il modulo ricorda le correzioni fatte e i no: riaperto, non si ricomincia da capo.
+func _ricordi() -> void:
+	var a: Dictionary = _base()
+	var x: Dictionary = {"chiave": "t:prova", "soggetto": "indizio:x", "mosse": []}
+	Correttore.ricorda_fatta(a, x)
+	Correttore.ricorda_fatta(a, x)
+	Correttore.ricorda_no(a, {"chiave": "n:altro"})
+	_p.uguale(a["correttore"], {"fatte": {"indizio:x": 2}, "no": {"n:altro": true}}, "le correzioni fatte e i no restano nel modulo")
+	var riletto: Dictionary = EditorAvventura.interi(JSON.parse_string(JSON.stringify(a)))
+	var c := Correttore.new(riletto, _amb)
+	c.proponi()
+	_p.uguale([c._ancora({"chiave": "k"}, "indizio:x", false).is_empty(), c._ancora({"chiave": "k"}, "indizio:x", true).is_empty(), c._ancora({"chiave": "k"}, "indizio:nuovo", false).is_empty()], [true, false, false], "un punto gia' corretto torna solo se e' ancora grave")
+	_p.uguale(_guarda(riletto).quanti(0), _guarda(_base()).quanti(0), "il ricordo non e' un errore")

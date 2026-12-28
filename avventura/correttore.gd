@@ -24,7 +24,52 @@ func _init(avventura: Dictionary, ambientazione: Ambientazione, immagini: Dictio
 	file = immagini
 
 
+## Dentro il modulo restano le correzioni gia' fatte e quelle rifiutate: riaprendolo
+## non si ricomincia da capo. {"correttore": {"fatte": {soggetto: volte}, "no": {chiave: true}}}
+static func ricorda_fatta(a: Dictionary, x: Dictionary) -> void:
+	if str(x.get("soggetto", "")).is_empty():
+		return
+	var m: Dictionary = a.get("correttore", {})
+	var fatte: Dictionary = m.get("fatte", {})
+	fatte[x["soggetto"]] = int(fatte.get(x["soggetto"], 0)) + 1
+	m["fatte"] = fatte
+	a["correttore"] = m
+
+
+static func ricorda_no(a: Dictionary, x: Dictionary) -> void:
+	var m: Dictionary = a.get("correttore", {})
+	var no: Dictionary = m.get("no", {})
+	no[x["chiave"]] = true
+	m["no"] = no
+	a["correttore"] = m
+
+
+## Un punto gia' corretto torna solo se e' ancora grave: le partite sono tirate
+## a caso, e qualche gruppo sfortunato c'e' sempre.
+var gia_corrette: int = 0
+
+func _ancora(x: Dictionary, soggetto: String, grave: bool) -> Dictionary:
+	if x.is_empty():
+		return x
+	x["soggetto"] = soggetto
+	var volte: int = int(av.get("correttore", {}).get("fatte", {}).get(soggetto, 0))
+	if volte > 0 and not (grave and volte < 3):
+		_lasciate[soggetto] = true
+		return {}
+	return x
+
+
+var _lasciate: Dictionary = {}
+
 func proponi(collaudo: Collaudo = null) -> Array:
+	var no: Dictionary = av.get("correttore", {}).get("no", {})
+	_lasciate = {}
+	var elenco: Array = _tutte(collaudo).filter(func(x): return not no.has(x["chiave"]))
+	gia_corrette = _lasciate.size()
+	return elenco
+
+
+func _tutte(collaudo: Collaudo) -> Array:
 	_v = Verificatore.new(av, amb, file)
 	_v.esamina()
 	_fatte = {}
@@ -253,17 +298,18 @@ func _dai_blocchi(c: Collaudo) -> Array:
 	var elenco: Array = []
 	for l in c._fermi:
 		var quota: int = c._percento(c._fermi[l]["partite"])
-		if quota < 2 or not av.get("luoghi", {}).has(l):
+		# Un gruppo solo che si perde e' sfortuna, non un difetto del modulo.
+		if c._fermi[l]["partite"] < mini(2, c.partite) or quota < 5 or not av.get("luoghi", {}).has(l):
 			continue
 		var testa: String = "%s dei gruppi si ferma in %s." % [Collaudo._quota(quota, "Il"), _v.nome("luogo", l)]
-		var ritorno: Dictionary = _ritorno(l, testa)
+		var ritorno: Dictionary = _ancora(_ritorno(l, testa), "fermi:" + l, quota >= 15)
 		if not ritorno.is_empty():
 			elenco.append(ritorno)
 		var resta: Dictionary = c._fermi[l]["resta"]
 		var cose: Array = resta.keys()
 		cose.sort_custom(func(a, b): return Collaudo._somma(resta[a]) > Collaudo._somma(resta[b]))
 		for id in cose.slice(0, 2):
-			var x: Dictionary = _per_azione(id, Collaudo._piu_spesso(resta[id]), testa, l)
+			var x: Dictionary = _ancora(_per_azione(id, Collaudo._piu_spesso(resta[id]), testa, l), "azione:" + str(id), quota >= 15)
 			if not x.is_empty():
 				elenco.append(x)
 	var blocchi: Array = c._blocchi.values()
@@ -283,6 +329,7 @@ func _dai_blocchi(c: Collaudo) -> Array:
 				x = _verso_luogo(b["id"], testa)
 			"attesa":
 				x = _attesa(dove, testa, {})
+		x = _ancora(x, "%s:%s" % [b["tipo"], b.get("id", dove)], quota >= 20)
 		if not x.is_empty():
 			elenco.append(x)
 	return elenco
@@ -482,6 +529,7 @@ func _dagli_scontri(c: Collaudo) -> Array:
 			var pf: int = int(b.get("pf_max", 0))
 			if pf > 5:
 				x = _nuova("scontri", "s:" + id, testa, "È troppo duro per un gruppo normale.", "%s: da %d a %d punti ferita." % [Verificatore.maiuscola(_v.nome("creatura", tipo)), pf, pf * 3 / 4], [{"m": "pf", "id": tipo, "valore": pf * 3 / 4}], "creature", tipo)
+		x = _ancora(x, "scontro:" + str(id), quota >= 60)
 		if not x.is_empty():
 			elenco.append(x)
 	return elenco
@@ -527,6 +575,7 @@ func _dagli_indizi(c: Collaudo) -> Array:
 			x = _verso_luogo(fonte["luogo"], testa)
 			if not x.is_empty():
 				x["gruppo"] = "indizi"
+		x = _ancora(x, "indizio:" + str(i), quota < 8)
 		if not x.is_empty():
 			elenco.append(x)
 	return elenco

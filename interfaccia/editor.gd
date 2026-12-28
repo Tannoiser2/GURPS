@@ -78,6 +78,7 @@ var _annulla: Button
 ## Nelle azioni: solo quelle di un luogo ("" = tutte).
 var _filtro_luogo: String = ""
 var _collaudo: Collaudo
+var _salvato_com_e: int = 0
 
 
 func _init(p: Pacchetto, collegamento: Rete, ambientazione: Ambientazione) -> void:
@@ -2356,6 +2357,13 @@ func _accetta(p: Dictionary) -> void:
 ## Dalla pagina: {"passo": "..."} mentre legge, {"fermo": "..."} se non parte,
 ## o {"proposte", "saltate", "errore"} alla fine.
 func ricevi_rilettura(d: Dictionary) -> void:
+	if d.has("salvato") or d.has("non_salvato"):
+		# Lo dice la pagina, quando il file e' davvero scritto.
+		if d.has("salvato") and JSON.stringify(avventura).hash() == _salvato_com_e:
+			modificato = false
+		_stato.text = str(d.get("salvato", d.get("non_salvato", "")))
+		_stato.tooltip_text = _stato.text
+		return
 	if d.has("novita"):
 		_proposte = interi(d["novita"])
 		_gruppo_novita = ""
@@ -2480,6 +2488,8 @@ func _vista_correttore() -> void:
 		_scritta_prove.text = "Per ogni punto sbagliato o senza uscita trovi qui la correzione già pronta: la prendi, la lasci o la apri per scriverla meglio. Fai giocare i gruppi e trovo anche dove si bloccano."
 	else:
 		_scritta_prove.text = "Correzioni preparate dal controllo e da %d partite. Quello che prendi si può annullare." % _collaudo.partite
+	if not corre and _confronto.is_empty() and _correttore != null and _correttore.gia_corrette > 0:
+		_scritta_prove.text += " %s: %s." % (["Un punto già corretto resta un po' difficile", "va bene così"] if _correttore.gia_corrette == 1 else ["%d punti già corretti restano un po' difficili" % _correttore.gia_corrette, "vanno bene così"])
 	var viste: Array = _correzioni.filter(func(x): return _gruppo_correzioni.is_empty() or x["gruppo"] == _gruppo_correzioni)
 	if viste.is_empty():
 		_gruppo_correzioni = ""
@@ -2586,7 +2596,7 @@ func _riga_correzione(x: Dictionary) -> void:
 	sotto.add_theme_constant_override("separation", 4)
 	tasti.add_child(sotto)
 	var no: Button = Stile.bottone("No", "piatto", Vector2(40, 32))
-	no.pressed.connect(func(): _lasciate_stare[x["chiave"]] = true; _correzioni.erase(x); _disegna())
+	no.pressed.connect(func(): _lasciate_stare[x["chiave"]] = true; _registra(); Correttore.ricorda_no(avventura, x); _segna_modificato(); _corrette_per = ""; _disegna())
 	sotto.add_child(no)
 	var apri: Button = Stile.bottone("Apri", "piatto", Vector2(48, 32))
 	apri.disabled = str(x["sezione"]).is_empty()
@@ -2598,6 +2608,7 @@ func _correggi(lista: Array) -> void:
 	_registra()
 	for x in lista:
 		Correttore.applica(avventura, amb, x["mosse"], pacchetto.file)
+		Correttore.ricorda_fatta(avventura, x)
 	_segna_modificato()
 	_confronto = {}
 	var restano: Array = _correzioni.filter(func(x): return not lista.has(x))
@@ -2795,8 +2806,7 @@ func _salva() -> void:
 		_stato.text = pacchetto.errore
 		return
 	if nella_pagina:
-		modificato = false
-		_stato.text = "Salvato."
+		_salvato_com_e = JSON.stringify(avventura).hash()
 		if not _novita().is_empty() or not _accettate.is_empty():
 			decise.emit(JSON.stringify({"restano": _novita().map(func(p): return p["n"])}))
 		salvato.emit(byte)
@@ -2810,7 +2820,8 @@ func _salva() -> void:
 
 
 func _esci() -> void:
-	if modificato and not _uscire:
+	# Chi chiude mentre la pagina sta scrivendo non perde niente: la pagina aspetta.
+	if modificato and not _uscire and not (nella_pagina and JSON.stringify(avventura).hash() == _salvato_com_e):
 		_uscire = true
 		_stato.text = "Ci sono modifiche non salvate. Tocca di nuovo Chiudi per uscire senza salvarle."
 		return
